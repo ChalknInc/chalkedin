@@ -39,23 +39,13 @@ scripts/  Project setup script
 
 ## Running locally
 
-Start the server and the client in two separate terminals.
-
-Terminal 1, the server (runs on http://localhost:3000):
+From the repo root, start the server (http://localhost:3000) and the client (http://localhost:5173) together:
 
 ```bash
-cd server
 npm run dev
 ```
 
-Terminal 2, the client (runs on http://localhost:5173):
-
-```bash
-cd client
-npm run dev
-```
-
-Open http://localhost:5173. The page shows whether the client can reach the server and whether the server can reach the database.
+Press Ctrl+C to stop both. Open http://localhost:5173. The page shows whether the client can reach the server and whether the server can reach the database.
 
 ## API
 

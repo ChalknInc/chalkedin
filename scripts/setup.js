@@ -7,8 +7,8 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 
-for (const folder of ['server', 'client']) {
-  console.log(`\nInstalling ${folder} dependencies...`);
+for (const folder of ['.', 'server', 'client']) {
+  console.log(`\nInstalling ${folder === '.' ? 'root' : folder} dependencies...`);
   execSync('npm install', { cwd: path.join(root, folder), stdio: 'inherit' });
 }
 
@@ -25,6 +25,6 @@ if (fs.existsSync(envFile)) {
 console.log(`
 Setup complete. Next:
   1. Paste the team's Supabase connection string into DATABASE_URL in server/.env
-  2. Start the server:  cd server && npm run dev
-  3. Start the client:  cd client && npm run dev   (in a second terminal)
+  2. Start the app:  npm run dev
+  3. Open http://localhost:5173
 `);
