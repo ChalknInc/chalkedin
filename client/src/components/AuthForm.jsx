@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-function AuthForm({ mode }) {
+function AuthForm({ mode, onAuthenticated }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
@@ -23,8 +23,7 @@ function AuthForm({ mode }) {
         setMessage(data.error)
         return
       }
-      setMessage(isSignup ? `Account created for ${data.user.username}` : `Logged in as ${data.user.username}`)
-      setPassword('')
+      onAuthenticated(data.user)
     } catch {
       setMessage('Could not reach the server')
     }

@@ -1,6 +1,8 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../db');
+const requireAuth = require('../middleware/requireAuth');
+const { setTokenCookie, clearTokenCookie } = require('../token');
 
 const router = express.Router();
 
@@ -42,7 +44,9 @@ router.post('/register', async (req, res) => {
       'insert into users (username, password_hash) values ($1, $2) returning id, username, created_at',
       [username, passwordHash]
     );
-    res.status(201).json({ user: result.rows[0] });
+    const user = result.rows[0];
+    setTokenCookie(res, user);
+    res.status(201).json({ user });
   } catch (error) {
     if (error.code === UNIQUE_VIOLATION) {
       return res.status(409).json({ error: 'Username is already taken' });
@@ -70,11 +74,21 @@ router.post('/login', async (req, res) => {
     if (!passwordMatches) {
       return res.status(401).json({ error: 'Invalid username or password' });
     }
+    setTokenCookie(res, user);
     res.json({ user: { id: user.id, username: user.username } });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Could not log in' });
   }
+});
+
+router.get('/me', requireAuth, (req, res) => {
+  res.json({ user: req.user });
+});
+
+router.post('/logout', (req, res) => {
+  clearTokenCookie(res);
+  res.json({ message: 'Logged out' });
 });
 
 module.exports = router;

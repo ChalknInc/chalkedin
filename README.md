@@ -40,7 +40,16 @@ db/       SQL schema
    cp .env.example .env
    ```
 
-   Open `server/.env` and set `DATABASE_URL` to the team's Supabase connection string. Do not commit `.env`.
+   Open `server/.env` and fill in:
+
+   - `DATABASE_URL`: the team's Supabase connection string
+   - `JWT_SECRET`: any long random string (used to sign login tokens). Generate one with:
+
+     ```bash
+     node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+     ```
+
+   Do not commit `.env`.
 
 4. Create the database tables (first time only): open the Supabase SQL editor, paste in `db/schema.sql`, and run it.
 
@@ -69,5 +78,7 @@ Open http://localhost:5173. The page shows whether the client can reach the serv
 | Method | Route         | Description                                    |
 | ------ | ------------- | ---------------------------------------------- |
 | GET    | `/api/health` | Returns server status and database connection status |
-| POST   | `/api/auth/register` | Creates an account. Body: `{ "username", "password" }` |
-| POST   | `/api/auth/login`    | Checks credentials. Body: `{ "username", "password" }` |
+| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password" }` |
+| POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
+| GET    | `/api/auth/me`       | Returns the logged-in user, or 401 if not logged in |
+| POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
