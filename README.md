@@ -69,3 +69,5 @@ Open http://localhost:5173. The page shows whether the client can reach the serv
 | Method | Route         | Description                                    |
 | ------ | ------------- | ---------------------------------------------- |
 | GET    | `/api/health` | Returns server status and database connection status |
+| POST   | `/api/auth/register` | Creates an account. Body: `{ "username", "password" }` |
+| POST   | `/api/auth/login`    | Checks credentials. Body: `{ "username", "password" }` |

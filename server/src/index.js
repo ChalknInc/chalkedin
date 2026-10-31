@@ -1,11 +1,13 @@
 require('dotenv').config({ quiet: true });
 const express = require('express');
 const pool = require('./db');
+const authRouter = require('./routes/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use('/api/auth', authRouter);
 
 app.get('/api/health', async (req, res) => {
   try {
