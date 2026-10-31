@@ -12,7 +12,7 @@ db/       SQL schema
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) (includes npm)
+- [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (includes npm; check with `node -v`)
 - Access to the team's PostgreSQL database (Supabase connection string)
 
 ## Setup
