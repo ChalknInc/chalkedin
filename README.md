@@ -8,6 +8,7 @@ CS 35L group project. React client, Node.js/Express server, and a PostgreSQL dat
 client/   React app (Vite)
 server/   Express API
 db/       SQL schema
+scripts/  Project setup script
 ```
 
 ## Prerequisites
@@ -24,32 +25,15 @@ db/       SQL schema
    cd chalkedin
    ```
 
-2. Install dependencies for both the server and the client:
+2. Run the setup script. It installs the server and client dependencies and creates `server/.env`:
 
    ```bash
-   cd server
-   npm install
-   cd ../client
-   npm install
+   npm run setup
    ```
 
-3. Configure the server's environment variables:
+3. Open `server/.env` and set `DATABASE_URL` to the team's Supabase connection string. Do not commit `.env`.
 
-   ```bash
-   cd ../server
-   cp .env.example .env
-   ```
-
-   Open `server/.env` and fill in:
-
-   - `DATABASE_URL`: the team's Supabase connection string
-   - `JWT_SECRET`: any long random string (used to sign login tokens). Generate one with:
-
-     ```bash
-     node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-     ```
-
-   Do not commit `.env`.
+   `JWT_SECRET` can stay empty: the server generates one on first run and saves it to `server/.jwt-secret` (ignored by Git).
 
 4. Create the database tables (first time only): open the Supabase SQL editor, paste in `db/schema.sql`, and run it.
 
