@@ -8,16 +8,18 @@ const router = express.Router();
 
 const SALT_ROUNDS = 10;
 const UNIQUE_VIOLATION = '23505';
+const ROLES = ['student', 'teacher'];
 
 function readCredentials(body) {
-  const { username, password } = body ?? {};
+  const { username, password, role } = body ?? {};
   return {
     username: typeof username === 'string' ? username.trim() : username,
     password,
+    role,
   };
 }
 
-function validateCredentials(username, password) {
+function validateCredentials(username, password, role) {
   if (typeof username !== 'string' || typeof password !== 'string') {
     return 'Username and password are required';
   }
@@ -27,13 +29,16 @@ function validateCredentials(username, password) {
   if (password.length < 8) {
     return 'Password must be at least 8 characters';
   }
+  if (role !== undefined && !ROLES.includes(role)) {
+    return 'Role must be "student" or "teacher"';
+  }
   return null;
 }
 
 router.post('/register', async (req, res) => {
-  const { username, password } = readCredentials(req.body);
+  const { username, password, role } = readCredentials(req.body);
 
-  const validationError = validateCredentials(username, password);
+  const validationError = validateCredentials(username, password, role);
   if (validationError) {
     return res.status(400).json({ error: validationError });
   }
@@ -41,8 +46,10 @@ router.post('/register', async (req, res) => {
   try {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const result = await pool.query(
-      'insert into users (username, password_hash) values ($1, $2) returning id, username, created_at',
-      [username, passwordHash]
+      role === undefined
+        ? 'insert into users (username, password_hash) values ($1, $2) returning id, username, role, created_at'
+        : 'insert into users (username, password_hash, role) values ($1, $2, $3) returning id, username, role, created_at',
+      role === undefined ? [username, passwordHash] : [username, passwordHash, role]
     );
     const user = result.rows[0];
     setTokenCookie(res, user);
@@ -65,7 +72,7 @@ router.post('/login', async (req, res) => {
 
   try {
     const result = await pool.query(
-      'select id, username, password_hash from users where username = $1',
+      'select id, username, password_hash, role from users where username = $1',
       [username]
     );
     const user = result.rows[0];
@@ -75,7 +82,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid username or password' });
     }
     setTokenCookie(res, user);
-    res.json({ user: { id: user.id, username: user.username } });
+    res.json({ user: { id: user.id, username: user.username, role: user.role } });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Could not log in' });

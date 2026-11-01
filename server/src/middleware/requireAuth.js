@@ -7,8 +7,8 @@ function requireAuth(req, res, next) {
   }
 
   try {
-    const { id, username } = verifyToken(token);
-    req.user = { id, username };
+    const { id, username, role } = verifyToken(token);
+    req.user = { id, username, role };
     next();
   } catch {
     res.status(401).json({ error: 'Not logged in' });

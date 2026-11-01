@@ -27,7 +27,7 @@ function loadSecret() {
 const JWT_SECRET = loadSecret();
 
 function signToken(user) {
-  return jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, {
+  return jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, {
     expiresIn: TOKEN_LIFETIME_MS / 1000,
   });
 }
