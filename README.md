@@ -1,6 +1,6 @@
 # ChalkedIn
 
-CS 35L group project. React client, Node.js/Express server, and a PostgreSQL database (hosted on Supabase).
+CS 35L group project. React client, Node.js/Express server, and a local MySQL database.
 
 ## Project structure
 
@@ -14,7 +14,7 @@ scripts/  Project setup script
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (includes npm; check with `node -v`)
-- A Supabase account invited to the team project, and the database connection string (ask a team lead for both — never commit it to the repo)
+- [MySQL](https://dev.mysql.com/downloads/) 8.0.16+ running locally. On macOS: `brew install mysql`, then `brew services start mysql`
 
 ## Setup
 
@@ -31,13 +31,18 @@ scripts/  Project setup script
    npm run setup
    ```
 
-3. Ask a team lead for the Supabase connection string (and to be added to the Supabase project, under Project Settings → Team). Open `server/.env` and set `DATABASE_URL` to it. Do not commit `.env`.
+3. Create the database and its tables:
 
-   If your password has special characters, they need to be [URL-encoded](https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding) in the connection string (for example `@` becomes `%40`), or the connection will fail to parse.
+   ```bash
+   mysql -u root -e "create database chalkedin"
+   mysql -u root chalkedin < db/schema.sql
+   ```
+
+   Each developer has their own local database. `db/schema.sql` is the source of truth for the tables.
+
+4. If your MySQL `root` user has a password, set it in `DATABASE_URL` in `server/.env`: `mysql://root:PASSWORD@127.0.0.1:3306/chalkedin`. Do not commit `.env`.
 
    `JWT_SECRET` can stay empty: the server generates one on first run and saves it to `server/.jwt-secret` (ignored by Git).
-
-4. The database tables already exist in the shared Supabase project — you don't need to run `db/schema.sql` yourself. It's kept in the repo as the source of truth for the schema; if you change it, also apply the matching change in the Supabase SQL editor and tell the team.
 
 ## Running locally
 

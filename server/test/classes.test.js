@@ -15,10 +15,10 @@ test.after(async () => {
   if (createdUsernames.length > 0) {
     // classes.teacher_id references users(id), so classes must go first
     await pool.query(
-      'delete from classes where teacher_id in (select id from users where username = any($1))',
+      'delete from classes where teacher_id in (select id from users where username in (?))',
       [createdUsernames]
     );
-    await pool.query('delete from users where username = any($1)', [createdUsernames]);
+    await pool.query('delete from users where username in (?)', [createdUsernames]);
   }
   await pool.end();
 });

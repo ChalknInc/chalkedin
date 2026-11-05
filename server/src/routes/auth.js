@@ -7,7 +7,7 @@ const { setTokenCookie, clearTokenCookie } = require('../token');
 const router = express.Router();
 
 const SALT_ROUNDS = 10;
-const UNIQUE_VIOLATION = '23505';
+const DUPLICATE_ENTRY = 'ER_DUP_ENTRY';
 const ROLES = ['student', 'teacher'];
 
 function readCredentials(body) {
@@ -45,17 +45,19 @@ router.post('/register', async (req, res) => {
 
   try {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-    const result = await pool.query(
-      role === undefined
-        ? 'insert into users (username, password_hash) values ($1, $2) returning id, username, role, created_at'
-        : 'insert into users (username, password_hash, role) values ($1, $2, $3) returning id, username, role, created_at',
-      role === undefined ? [username, passwordHash] : [username, passwordHash, role]
+    const [result] = await pool.execute(
+      'insert into users (username, password_hash, role) values (?, ?, ?)',
+      [username, passwordHash, role ?? 'student']
     );
-    const user = result.rows[0];
+    const [rows] = await pool.execute(
+      'select id, username, role, created_at from users where id = ?',
+      [result.insertId]
+    );
+    const user = rows[0];
     setTokenCookie(res, user);
     res.status(201).json({ user });
   } catch (error) {
-    if (error.code === UNIQUE_VIOLATION) {
+    if (error.code === DUPLICATE_ENTRY) {
       return res.status(409).json({ error: 'Username is already taken' });
     }
     console.error(error);
@@ -71,11 +73,11 @@ router.post('/login', async (req, res) => {
   }
 
   try {
-    const result = await pool.query(
-      'select id, username, password_hash, role from users where username = $1',
+    const [rows] = await pool.execute(
+      'select id, username, password_hash, role from users where username = ?',
       [username]
     );
-    const user = result.rows[0];
+    const user = rows[0];
     const passwordMatches = user && (await bcrypt.compare(password, user.password_hash));
 
     if (!passwordMatches) {

@@ -24,7 +24,7 @@ if (fs.existsSync(envFile)) {
 
 console.log(`
 Setup complete. Next:
-  1. Paste the team's Supabase connection string into DATABASE_URL in server/.env
+  1. Create the database (see Setup in the README) and check DATABASE_URL in server/.env
   2. Start the app:  npm run dev
   3. Open http://localhost:5173
 `);

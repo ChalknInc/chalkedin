@@ -1,6 +1,6 @@
 // Shared helpers for tests. Tests run against the real database (DATABASE_URL
 // in server/.env), so every test uses a random username and cleans up after
-// itself to avoid leaving junk in the shared Supabase project.
+// itself to avoid leaving junk in your local database.
 
 const crypto = require('crypto');
 const app = require('../src/app');

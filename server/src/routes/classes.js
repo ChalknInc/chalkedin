@@ -6,7 +6,7 @@ const requireRole = require('../middleware/requireRole');
 
 const router = express.Router();
 
-const UNIQUE_VIOLATION = '23505';
+const DUPLICATE_ENTRY = 'ER_DUP_ENTRY';
 const MAX_JOIN_CODE_ATTEMPTS = 5;
 
 function generateJoinCode() {
@@ -23,13 +23,17 @@ router.post('/', requireAuth, requireRole('teacher'), async (req, res) => {
   for (let attempt = 0; attempt < MAX_JOIN_CODE_ATTEMPTS; attempt++) {
     const joinCode = generateJoinCode();
     try {
-      const result = await pool.query(
-        'insert into classes (name, teacher_id, join_code) values ($1, $2, $3) returning id, name, join_code, created_at',
+      const [result] = await pool.execute(
+        'insert into classes (name, teacher_id, join_code) values (?, ?, ?)',
         [name, req.user.id, joinCode]
       );
-      return res.status(201).json({ class: result.rows[0] });
+      const [rows] = await pool.execute(
+        'select id, name, join_code, created_at from classes where id = ?',
+        [result.insertId]
+      );
+      return res.status(201).json({ class: rows[0] });
     } catch (error) {
-      if (error.code === UNIQUE_VIOLATION) {
+      if (error.code === DUPLICATE_ENTRY) {
         continue; // join_code collision, try another
       }
       console.error(error);
@@ -41,11 +45,11 @@ router.post('/', requireAuth, requireRole('teacher'), async (req, res) => {
 
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const result = await pool.query(
-      'select id, name, join_code, created_at from classes where teacher_id = $1 order by created_at desc',
+    const [rows] = await pool.execute(
+      'select id, name, join_code, created_at from classes where teacher_id = ? order by created_at desc, id desc',
       [req.user.id]
     );
-    res.json({ classes: result.rows });
+    res.json({ classes: rows });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Could not load classes' });
