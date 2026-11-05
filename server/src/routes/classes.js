@@ -32,17 +32,18 @@ async function createClass(req, res) {
 }
 router.post('/', requireAuth, requireRole('teacher'), createClass);
 
-router.get('/', requireAuth, async (req, res) => {
+// Gets the classes the user teaches.
+async function getTaughtClasses(req, res) {
   try {
     const [rows] = await pool.execute(
-      'select id, name, join_code, created_at from classes where teacher_id = ? order by created_at desc, id desc',
+      'select * from classes where teacher_id = ? order by created_at desc, id desc',
       [req.user.id]
     );
     res.json({ classes: rows });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Could not load classes' });
+  } catch {
+    res.status(500).json({ error: 'Could not get classes' });
   }
-});
+}
+router.get('/', requireAuth, getTaughtClasses);
 
 module.exports = router;

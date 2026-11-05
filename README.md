@@ -66,7 +66,7 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page shows whether th
 | GET    | `/api/auth/me`       | Returns the logged-in user, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
 | POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }` |
-| GET    | `/api/classes`       | Returns the logged-in teacher's classes |
+| GET    | `/api/classes`       | Gets the classes the user teaches |
 
 ## Tests
 
