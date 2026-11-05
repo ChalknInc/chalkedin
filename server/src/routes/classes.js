@@ -46,4 +46,24 @@ async function getTaughtClasses(req, res) {
 }
 router.get('/', requireAuth, getTaughtClasses);
 
+// Gets the classes the user is enrolled in.
+async function getEnrolledClasses(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select c.id, c.name, c.teacher_id, c.created_at, e.enrolled_at,
+              u.username as teacher_username, u.display_name as teacher_display_name
+         from enrollments e
+         join classes c on c.id = e.class_id
+         join users u on u.id = c.teacher_id
+        where e.student_id = ?
+        order by e.enrolled_at desc, c.id desc`,
+      [req.user.id]
+    );
+    res.json({ classes: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get classes' });
+  }
+}
+router.get('/enrolled', requireAuth, getEnrolledClasses);
+
 module.exports = router;
