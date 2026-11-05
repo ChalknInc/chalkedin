@@ -10,6 +10,7 @@ const SALT_ROUNDS = 10;
 const DUPLICATE_ENTRY = 'ER_DUP_ENTRY';
 const ROLES = ['student', 'teacher'];
 
+// Pulls the credential fields out of a request body and trims the username.
 function readCredentials(body) {
   const { username, password, role } = body ?? {};
   return {
@@ -19,6 +20,7 @@ function readCredentials(body) {
   };
 }
 
+// Returns an error message if the signup fields are invalid, otherwise null.
 function validateCredentials(username, password, role) {
   if (typeof username !== 'string' || typeof password !== 'string') {
     return 'Username and password are required';
@@ -35,6 +37,7 @@ function validateCredentials(username, password, role) {
   return null;
 }
 
+// Creates an account and logs the user in.
 router.post('/register', async (req, res) => {
   const { username, password, role } = readCredentials(req.body);
 
@@ -65,6 +68,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
+// Logs a user in and sets the login cookie.
 router.post('/login', async (req, res) => {
   const { username, password } = readCredentials(req.body);
 
@@ -91,10 +95,12 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// Returns the user stored in the login cookie.
 router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user });
 });
 
+// Clears the login cookie.
 router.post('/logout', (req, res) => {
   clearTokenCookie(res);
   res.json({ message: 'Logged out' });
