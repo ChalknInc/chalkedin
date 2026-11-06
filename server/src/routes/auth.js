@@ -120,4 +120,16 @@ async function getProfile(req, res) {
 }
 router.get('/profile', requireAuth, getProfile);
 
+// Saves the logged-in user's display name and bio.
+async function updateProfile(req, res) {
+  try {
+    const { display_name: displayName = null, bio = null } = req.body;
+    await pool.execute('update users set display_name = ?, bio = ? where id = ?', [displayName, bio, req.user.id]);
+    res.json({ updated: true });
+  } catch {
+    res.status(500).json({ error: 'Could not update profile' });
+  }
+}
+router.put('/profile', requireAuth, updateProfile);
+
 module.exports = router;
