@@ -3,8 +3,13 @@ const crypto = require('crypto');
 const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
+const { requireClassMember, requireClassRole } = require('../middleware/classAccess');
 
 const router = express.Router();
+
+const members = [requireAuth, requireClassMember];
+const teachers = [...members, requireClassRole('teacher')];
+const students = [...members, requireClassRole('student')];
 
 
 // Returns an 8-character join code, e.g. "A1B2C3D4".
@@ -65,5 +70,23 @@ async function getEnrolledClasses(req, res) {
   }
 }
 router.get('/enrolled', requireAuth, getEnrolledClasses);
+
+// Gets a class and its teacher, for the class page and its tabs.
+async function getClass(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select c.id, c.name, c.teacher_id, c.created_at,
+              u.username as teacher_username, u.display_name as teacher_display_name
+         from classes c
+         join users u on u.id = c.teacher_id
+        where c.id = ?`,
+      [req.params.classId]
+    );
+    res.json({ class: rows[0], my_role: req.classRole });
+  } catch {
+    res.status(500).json({ error: 'Could not get class' });
+  }
+}
+router.get('/:classId', members, getClass);
 
 module.exports = router;

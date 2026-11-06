@@ -68,6 +68,7 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page shows whether th
 | POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }` |
 | GET    | `/api/classes`       | Gets the classes the user teaches |
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
+| GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
 
 ## Tests
 
