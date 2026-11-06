@@ -122,4 +122,23 @@ async function getStudents(req, res) {
 }
 router.get('/:classId/students', teachers, getStudents);
 
+// Searches the class's students by username or display name. Role restricted to class teacher.
+async function searchStudents(req, res) {
+  try {
+    const pattern = `%${req.query.q}%`;
+    const [rows] = await pool.execute(
+      `select u.id, u.username, u.display_name, u.bio, u.created_at, e.enrolled_at
+         from enrollments e
+         join users u on u.id = e.student_id
+        where e.class_id = ? and (u.username like ? or u.display_name like ?)
+        order by u.username`,
+      [req.params.classId, pattern, pattern]
+    );
+    res.json({ students: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not search students' });
+  }
+}
+router.get('/:classId/students/search', teachers, searchStudents);
+
 module.exports = router;
