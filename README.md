@@ -54,7 +54,7 @@ From the repo root, start the server (http://localhost:3000) and the client (htt
 npm run dev
 ```
 
-Press Ctrl+C to stop both. Open http://localhost:5173. The page shows whether the client can reach the server and whether the server can reach the database.
+Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and input fields for every backend endpoint, and shows each response. Logging in sets the login cookie for the other buttons.
 
 ## API
 

@@ -1,61 +1,100 @@
-import { useEffect, useState } from 'react'
-import AuthForm from './components/AuthForm.jsx'
+import { useState } from 'react'
 
-function App() {
-  const [serverStatus, setServerStatus] = useState('checking...')
-  const [databaseStatus, setDatabaseStatus] = useState('checking...')
-  const [authMode, setAuthMode] = useState('login')
-  const [user, setUser] = useState(null)
-  const [checkingLogin, setCheckingLogin] = useState(true)
+const endpoints = [
+  { name: 'Health', method: 'GET', path: '/api/health' },
+  { name: 'Sign up', method: 'POST', path: '/api/auth/register', body: ['username', 'password', 'role'] },
+  { name: 'Log in', method: 'POST', path: '/api/auth/login', body: ['username', 'password'] },
+  { name: 'Current user', method: 'GET', path: '/api/auth/me' },
+  { name: 'Log out', method: 'POST', path: '/api/auth/logout' },
+  { name: 'Get profile', method: 'GET', path: '/api/auth/profile' },
+  { name: 'Update profile', method: 'PUT', path: '/api/auth/profile', body: ['display_name', 'bio'] },
+  { name: 'Create class', method: 'POST', path: '/api/classes', body: ['name'] },
+  { name: 'Get taught classes', method: 'GET', path: '/api/classes' },
+  { name: 'Get enrolled classes', method: 'GET', path: '/api/classes/enrolled' },
+  { name: 'Get class', method: 'GET', path: '/api/classes/:classId' },
+  { name: 'Add student', method: 'POST', path: '/api/classes/:classId/students', body: ['username'] },
+  { name: 'Get students', method: 'GET', path: '/api/classes/:classId/students' },
+  { name: 'Search students', method: 'GET', path: '/api/classes/:classId/students/search', query: ['q'] },
+  {
+    name: 'Create assignment',
+    method: 'POST',
+    path: '/api/classes/:classId/assignments',
+    body: ['title', 'description', 'due_date', 'points_possible'],
+  },
+  { name: 'Get assignments', method: 'GET', path: '/api/classes/:classId/assignments' },
+]
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data) => {
-        setServerStatus(data.status)
-        setDatabaseStatus(data.database)
-      })
-      .catch(() => {
-        setServerStatus('unreachable')
-        setDatabaseStatus('unknown')
-      })
+const NUMBER_FIELDS = ['points_possible']
 
-    fetch('/api/auth/me')
-      .then((res) => (res.ok ? res.json() : { user: null }))
-      .then((data) => setUser(data.user))
-      .catch(() => setUser(null))
-      .finally(() => setCheckingLogin(false))
-  }, [])
+// Returns the names of the :params in a path.
+function getPathParams(path) {
+  return [...path.matchAll(/:(\w+)/g)].map((match) => match[1])
+}
 
-  async function handleLogout() {
-    await fetch('/api/auth/logout', { method: 'POST' })
-    setUser(null)
+// Builds the request URL from the values typed into the form.
+function buildUrl(endpoint, values) {
+  const path = endpoint.path.replace(/:(\w+)/g, (_, param) => encodeURIComponent(values[param] ?? ''))
+  const query = new URLSearchParams((endpoint.query ?? []).map((field) => [field, values[field] ?? '']))
+  return endpoint.query ? `${path}?${query}` : path
+}
+
+// Builds the JSON request body, leaving out empty fields.
+function buildBody(endpoint, values) {
+  const body = {}
+  for (const field of endpoint.body ?? []) {
+    if (values[field]) {
+      body[field] = NUMBER_FIELDS.includes(field) ? Number(values[field]) : values[field]
+    }
   }
+  return body
+}
+
+// Sends the request and returns the status and response as text.
+async function callEndpoint(endpoint, values) {
+  try {
+    const res = await fetch(buildUrl(endpoint, values), {
+      method: endpoint.method,
+      headers: endpoint.body ? { 'Content-Type': 'application/json' } : undefined,
+      body: endpoint.body ? JSON.stringify(buildBody(endpoint, values)) : undefined,
+    })
+    return `${res.status}\n${await res.text()}`
+  } catch {
+    return 'Could not reach the server'
+  }
+}
+
+// Shows one endpoint: its input fields, a button to call it, and the response.
+function EndpointTester({ endpoint }) {
+  const [values, setValues] = useState({})
+  const [response, setResponse] = useState('')
+  const fields = [...getPathParams(endpoint.path), ...(endpoint.query ?? []), ...(endpoint.body ?? [])]
 
   return (
-    <main>
-      <h1>ChalkedIn</h1>
-      <p>Server: {serverStatus}</p>
-      <p>Database: {databaseStatus}</p>
+    <fieldset>
+      <legend>{endpoint.name}</legend>
+      <p>{endpoint.method} {endpoint.path}</p>
+      {fields.map((field) => (
+        <input
+          key={field}
+          placeholder={field}
+          value={values[field] ?? ''}
+          onChange={(event) => setValues({ ...values, [field]: event.target.value })}
+        />
+      ))}
+      <button onClick={async () => setResponse(await callEndpoint(endpoint, values))}>{endpoint.name}</button>
+      <pre>{response}</pre>
+    </fieldset>
+  )
+}
 
-      {checkingLogin ? null : user ? (
-        <div>
-          <p>Logged in as {user.username}</p>
-          <button onClick={handleLogout}>Log out</button>
-        </div>
-      ) : (
-        <>
-          <div>
-            <button onClick={() => setAuthMode('login')} disabled={authMode === 'login'}>
-              Log in
-            </button>
-            <button onClick={() => setAuthMode('signup')} disabled={authMode === 'signup'}>
-              Sign up
-            </button>
-          </div>
-          <AuthForm key={authMode} mode={authMode} onAuthenticated={setUser} />
-        </>
-      )}
+// Lists a tester for every backend endpoint.
+function App() {
+  return (
+    <main>
+      <h1>ChalkedIn API tester</h1>
+      {endpoints.map((endpoint) => (
+        <EndpointTester key={endpoint.name} endpoint={endpoint} />
+      ))}
     </main>
   )
 }
