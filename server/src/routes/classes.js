@@ -104,4 +104,22 @@ async function addStudent(req, res) {
 }
 router.post('/:classId/students', teachers, addStudent);
 
+// Gets the class's students. Role restricted to class teacher.
+async function getStudents(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select u.id, u.username, u.display_name, u.bio, u.created_at, e.enrolled_at
+         from enrollments e
+         join users u on u.id = e.student_id
+        where e.class_id = ?
+        order by u.username`,
+      [req.params.classId]
+    );
+    res.json({ students: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get students' });
+  }
+}
+router.get('/:classId/students', teachers, getStudents);
+
 module.exports = router;
