@@ -73,6 +73,7 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page shows whether th
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
 | GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }` |
+| GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments |
 
 ## Tests
 

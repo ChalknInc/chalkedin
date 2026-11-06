@@ -156,4 +156,15 @@ async function createAssignment(req, res) {
 }
 router.post('/:classId/assignments', teachers, createAssignment);
 
+// Gets the class's assignments.
+async function getAssignments(req, res) {
+  try {
+    const [rows] = await pool.execute('select * from assignments where class_id = ?', [req.params.classId]);
+    res.json({ assignments: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get assignments' });
+  }
+}
+router.get('/:classId/assignments', members, getAssignments);
+
 module.exports = router;
