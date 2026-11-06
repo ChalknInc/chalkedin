@@ -69,6 +69,7 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page shows whether th
 | GET    | `/api/classes`       | Gets the classes the user teaches |
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
 | GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
+| POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student |
 
 ## Tests
 
