@@ -106,4 +106,18 @@ router.post('/logout', (req, res) => {
   res.json({ message: 'Logged out' });
 });
 
+// Gets the logged-in user's profile.
+async function getProfile(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      'select id, username, role, display_name, bio, created_at from users where id = ?',
+      [req.user.id]
+    );
+    res.json({ profile: rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Could not get profile' });
+  }
+}
+router.get('/profile', requireAuth, getProfile);
+
 module.exports = router;
