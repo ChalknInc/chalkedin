@@ -141,4 +141,19 @@ async function searchStudents(req, res) {
 }
 router.get('/:classId/students/search', teachers, searchStudents);
 
+// Creates an assignment in the class. Role restricted to class teacher.
+async function createAssignment(req, res) {
+  try {
+    const { title, description = null, due_date: dueDate = null, points_possible: points = 100 } = req.body;
+    const [result] = await pool.execute(
+      'insert into assignments (class_id, title, description, due_date, points_possible) values (?, ?, ?, ?, ?)',
+      [req.params.classId, title, description, dueDate && new Date(dueDate), points]
+    );
+    res.status(201).json({ id: result.insertId });
+  } catch {
+    res.status(500).json({ error: 'Could not create assignment' });
+  }
+}
+router.post('/:classId/assignments', teachers, createAssignment);
+
 module.exports = router;
