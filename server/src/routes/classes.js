@@ -251,4 +251,20 @@ async function getSubmissions(req, res) {
 }
 router.get('/:classId/assignments/:assignmentId/submissions', teachers, requireClassAssignment, getSubmissions);
 
+// PUT route that lets the teacher grade a submission
+async function gradeSubmission(req, res) {
+  try {
+    const { score, feedback = null } = req.body;
+    const [result] = await pool.execute(
+      `update submissions set score = ?, feedback = ?, graded_at = current_timestamp
+        where id = ? and assignment_id = ?`,
+      [score, feedback, req.params.submissionId, req.params.assignmentId]
+    );
+    res.json({ graded: result.affectedRows });
+  } catch {
+    res.status(500).json({ error: 'Could not grade submission' });
+  }
+}
+router.put('/:classId/assignments/:assignmentId/submissions/:submissionId/grade', teachers, requireClassAssignment, gradeSubmission);
+
 module.exports = router;

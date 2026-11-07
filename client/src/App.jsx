@@ -25,9 +25,15 @@ const endpoints = [
   { name: 'Submit assignment', method: 'PUT', path: '/api/classes/:classId/assignments/:assignmentId/submission', body: ['text'] },
   { name: 'Get my submissions', method: 'GET', path: '/api/classes/:classId/my-submissions' },
   { name: 'Get submissions', method: 'GET', path: '/api/classes/:classId/assignments/:assignmentId/submissions' },
+  {
+    name: 'Grade submission',
+    method: 'PUT',
+    path: '/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade',
+    body: ['score', 'feedback'],
+  },
 ]
 
-const NUMBER_FIELDS = ['points_possible']
+const NUMBER_FIELDS = ['score', 'points_possible']
 
 // Returns the names of the :params in a path.
 function getPathParams(path) {
