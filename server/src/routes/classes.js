@@ -48,41 +48,6 @@ async function createClass(req, res) {
 }
 router.post('/', requireAuth, requireRole('teacher'), createClass);
 
-
-async function requireClassMember(req, res, next) {
-  try {
-    const classId = req.params.classId;
-    const [classes] = await pool.execute(
-      'select id, teacher_id from classes where id = ?',
-      [classId]
-    );
-    if (classes.length === 0) {
-      return res.status(404).json({ error: 'Class not found' });
-    }
-
-    if (classes[0].teacher_id === req.user.id) {
-      req.classRole = 'teacher';
-      return next();
-    }
-
-    const [enrollments] = await pool.execute(
-      'select 1 from enrollments where class_id = ? and student_id = ? limit 1',
-      [classId, req.user.id]
-    );
-    if (enrollments.length > 0) {
-      req.classRole = 'student';
-      return next();
-    }
-
-    return res.status(403).json({
-      error: req.user.role === 'teacher'
-        ? 'You are not the instructor of this class'
-        : 'You are not enrolled in this class',
-    });
-  } catch {
-    res.status(500).json({ error: 'Could not check class access' });
-  }
-}
 // Gets the classes the user teaches.
 async function getTaughtClasses(req, res) {
   try {
