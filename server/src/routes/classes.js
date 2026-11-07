@@ -152,7 +152,7 @@ async function searchStudents(req, res) {
 }
 router.get('/:classId/students/search', teachers, searchStudents);
 
-// Checks if the due_date is valid, rejecting days that don't exist like 2026-02-31. A date with no time means the end of that day.
+// Checks if the due_date is valid and not in the past, rejecting days that don't exist like 2026-02-31. A date with no time means the end of that day.
 function parseDueDate(value) {
   if (value == null || value === '') return { date: null };
 
@@ -174,6 +174,7 @@ function parseDueDate(value) {
   if (year < thisYear - 1 || year > thisYear + 5) {
     return { error: `due_date year ${year} looks wrong` };
   }
+  if (date < new Date()) return { error: 'due_date cannot be in the past' };
 
   return { date };
 }
@@ -190,10 +191,7 @@ async function createAssignment(req, res) {
       'insert into assignments (class_id, title, description, due_date, points_possible) values (?, ?, ?, ?, ?)',
       [req.params.classId, title, description, dueDate, points]
     );
-    res.status(201).json({ 
-      id: result.insertId,
-      due_date_in_past: dueDate !== null && dueDate < new Date(),
-     });
+    res.status(201).json({ id: result.insertId });
   } catch {
     res.status(500).json({ error: 'Could not create assignment' });
   }
