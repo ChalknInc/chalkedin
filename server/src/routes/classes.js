@@ -152,7 +152,7 @@ async function searchStudents(req, res) {
 }
 router.get('/:classId/students/search', teachers, searchStudents);
 
-// Checks if the due_date is valid, rejecting days that don't exist like 2026-02-31.
+// Checks if the due_date is valid, rejecting days that don't exist like 2026-02-31. A date with no time means the end of that day.
 function parseDueDate(value) {
   if (value == null || value === '') return { date: null };
 
@@ -161,7 +161,7 @@ function parseDueDate(value) {
     return { error: 'due_date must be a full date like 2026-12-15, or an ISO 8601 timestamp with a time zone' };
   }
 
-  const date = new Date(value);
+  const date = new Date(isDateOnly ? `${value}T23:59:59` : value);
   if (Number.isNaN(date.getTime())) return { error: 'due_date is not a valid date' };
 
   const day = value.slice(0, 10);
