@@ -23,15 +23,25 @@ async function createClass(req, res) {
   if (typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ error: 'Class name is required' });
   }
-
+  const trimmedName = name.trim();
+  const [existing] = await pool.execute(
+      'select id from classes where teacher_id = ? and name = ? limit 1',
+      [req.user.id, trimmedName]
+    );
+    if (existing.length > 0) {
+      return res.status(409).json({ error: 'You already have a class with that name' });
+    }
   try {
     const joinCode = generateJoinCode();
     const [result] = await pool.execute(
       'insert into classes (name, teacher_id, join_code) values (?, ?, ?)',
-      [name.trim(), req.user.id, joinCode]
+      [trimmedName, req.user.id, joinCode]
     );
-    res.status(201).json({ class: { id: result.insertId, name: name.trim(), join_code: joinCode } });
-  } catch {
+    res.status(201).json({ class: { id: result.insertId, name: trimmedName, join_code: joinCode } });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'You already have a class with that name' });
+    }
     res.status(500).json({ error: 'Could not create class' });
   }
 }
