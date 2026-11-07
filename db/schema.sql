@@ -1,15 +1,56 @@
 create table users (
-  id            bigint generated always as identity primary key,
-  username      text unique not null,
-  password_hash text not null,
-  role          text not null default 'student' check (role in ('student', 'teacher')),
-  created_at    timestamptz not null default now()
+  id            bigint auto_increment primary key,
+  username      varchar(30) not null unique,
+  password_hash varchar(255) not null,
+  role          enum('student', 'teacher') not null default 'student',
+  display_name  varchar(100),
+  bio           text,
+  created_at    datetime not null default current_timestamp
 );
 
 create table classes (
-  id         bigint generated always as identity primary key,
-  name       text not null,
-  teacher_id bigint not null references users(id),
-  join_code  text unique not null,
-  created_at timestamptz not null default now()
+  id         bigint auto_increment primary key,
+  name       varchar(100) not null,
+  teacher_id bigint not null,
+  join_code  char(8) not null unique,
+  created_at datetime not null default current_timestamp,
+  foreign key (teacher_id) references users(id)
+);
+
+-- Which students belong to which class.
+create table enrollments (
+  class_id    bigint not null,
+  student_id  bigint not null,
+  enrolled_at datetime not null default current_timestamp,
+  primary key (class_id, student_id),
+  foreign key (class_id) references classes(id),
+  foreign key (student_id) references users(id)
+);
+
+create table assignments (
+  id              bigint auto_increment primary key,
+  class_id        bigint not null,
+  title           varchar(200) not null,
+  description     text,
+  due_date        datetime,
+  points_possible int not null default 100 check (points_possible between 1 and 10000),
+  created_at      datetime not null default current_timestamp,
+  foreign key (class_id) references classes(id)
+);
+
+-- One row per student per assignment. Resubmitting overwrites the text until
+-- the work is graded. score and graded_at are always set together.
+create table submissions (
+  id            bigint auto_increment primary key,
+  assignment_id bigint not null,
+  student_id    bigint not null,
+  text          mediumtext not null,
+  submitted_at  datetime not null default current_timestamp,
+  score         decimal(7, 2) check (score >= 0),
+  feedback      text,
+  graded_at     datetime,
+  unique (assignment_id, student_id),
+  check ((score is null) = (graded_at is null)),
+  foreign key (assignment_id) references assignments(id),
+  foreign key (student_id) references users(id)
 );

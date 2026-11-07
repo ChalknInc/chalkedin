@@ -21,4 +21,9 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+// Returns JSON for anything a route didn't handle, such as a malformed request body.
+app.use((error, req, res, next) => {
+  res.status(error.status ?? 500).json({ error: 'Could not process request' });
+});
+
 module.exports = app;

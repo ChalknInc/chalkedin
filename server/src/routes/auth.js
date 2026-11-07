@@ -7,9 +7,10 @@ const { setTokenCookie, clearTokenCookie } = require('../token');
 const router = express.Router();
 
 const SALT_ROUNDS = 10;
-const UNIQUE_VIOLATION = '23505';
+const DUPLICATE_ENTRY = 'ER_DUP_ENTRY';
 const ROLES = ['student', 'teacher'];
 
+// Pulls the credential fields out of a request body and trims the username.
 function readCredentials(body) {
   const { username, password, role } = body ?? {};
   return {
@@ -19,6 +20,7 @@ function readCredentials(body) {
   };
 }
 
+// Returns an error message if the signup fields are invalid, otherwise null.
 function validateCredentials(username, password, role) {
   if (typeof username !== 'string' || typeof password !== 'string') {
     return 'Username and password are required';
@@ -35,6 +37,7 @@ function validateCredentials(username, password, role) {
   return null;
 }
 
+// Creates an account and logs the user in.
 router.post('/register', async (req, res) => {
   const { username, password, role } = readCredentials(req.body);
 
@@ -45,17 +48,19 @@ router.post('/register', async (req, res) => {
 
   try {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-    const result = await pool.query(
-      role === undefined
-        ? 'insert into users (username, password_hash) values ($1, $2) returning id, username, role, created_at'
-        : 'insert into users (username, password_hash, role) values ($1, $2, $3) returning id, username, role, created_at',
-      role === undefined ? [username, passwordHash] : [username, passwordHash, role]
+    const [result] = await pool.execute(
+      'insert into users (username, password_hash, role) values (?, ?, ?)',
+      [username, passwordHash, role ?? 'student']
     );
-    const user = result.rows[0];
+    const [rows] = await pool.execute(
+      'select id, username, role, created_at from users where id = ?',
+      [result.insertId]
+    );
+    const user = rows[0];
     setTokenCookie(res, user);
     res.status(201).json({ user });
   } catch (error) {
-    if (error.code === UNIQUE_VIOLATION) {
+    if (error.code === DUPLICATE_ENTRY) {
       return res.status(409).json({ error: 'Username is already taken' });
     }
     console.error(error);
@@ -63,6 +68,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
+// Logs a user in and sets the login cookie.
 router.post('/login', async (req, res) => {
   const { username, password } = readCredentials(req.body);
 
@@ -71,11 +77,11 @@ router.post('/login', async (req, res) => {
   }
 
   try {
-    const result = await pool.query(
-      'select id, username, password_hash, role from users where username = $1',
+    const [rows] = await pool.execute(
+      'select id, username, password_hash, role from users where username = ?',
       [username]
     );
-    const user = result.rows[0];
+    const user = rows[0];
     const passwordMatches = user && (await bcrypt.compare(password, user.password_hash));
 
     if (!passwordMatches) {
@@ -89,13 +95,41 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// Returns the user stored in the login cookie.
 router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user });
 });
 
+// Clears the login cookie.
 router.post('/logout', (req, res) => {
   clearTokenCookie(res);
   res.json({ message: 'Logged out' });
 });
+
+// Gets the logged-in user's profile.
+async function getProfile(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      'select id, username, role, display_name, bio, created_at from users where id = ?',
+      [req.user.id]
+    );
+    res.json({ profile: rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Could not get profile' });
+  }
+}
+router.get('/profile', requireAuth, getProfile);
+
+// Saves the logged-in user's display name and bio.
+async function updateProfile(req, res) {
+  try {
+    const { display_name: displayName = null, bio = null } = req.body;
+    await pool.execute('update users set display_name = ?, bio = ? where id = ?', [displayName, bio, req.user.id]);
+    res.json({ updated: true });
+  } catch {
+    res.status(500).json({ error: 'Could not update profile' });
+  }
+}
+router.put('/profile', requireAuth, updateProfile);
 
 module.exports = router;

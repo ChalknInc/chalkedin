@@ -1,6 +1,6 @@
 # ChalkedIn
 
-CS 35L group project. React client, Node.js/Express server, and a PostgreSQL database (hosted on Supabase).
+CS 35L group project. React client, Node.js/Express server, and a local MySQL database.
 
 ## Project structure
 
@@ -14,7 +14,7 @@ scripts/  Project setup script
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (includes npm; check with `node -v`)
-- A Supabase account invited to the team project, and the database connection string (ask a team lead for both — never commit it to the repo)
+- [MySQL](https://dev.mysql.com/downloads/) 8.0.16+ running locally. On macOS: `brew install mysql`, then `brew services start mysql`
 
 ## Setup
 
@@ -31,13 +31,20 @@ scripts/  Project setup script
    npm run setup
    ```
 
-3. Ask a team lead for the Supabase connection string (and to be added to the Supabase project, under Project Settings → Team). Open `server/.env` and set `DATABASE_URL` to it. Do not commit `.env`.
+3. Create the database and its tables:
 
-   If your password has special characters, they need to be [URL-encoded](https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding) in the connection string (for example `@` becomes `%40`), or the connection will fail to parse.
+   ```bash
+   mysql -u root -e "create database chalkedin"
+   mysql -u root chalkedin < db/schema.sql
+   ```
+
+   Each developer has their own local database. `db/schema.sql` is the source of truth for the tables.
+
+   To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123`.
+
+4. If your MySQL `root` user has a password, set it in `DATABASE_URL` in `server/.env`: `mysql://root:PASSWORD@127.0.0.1:3306/chalkedin`. Do not commit `.env`.
 
    `JWT_SECRET` can stay empty: the server generates one on first run and saves it to `server/.jwt-secret` (ignored by Git).
-
-4. The database tables already exist in the shared Supabase project — you don't need to run `db/schema.sql` yourself. It's kept in the repo as the source of truth for the schema; if you change it, also apply the matching change in the Supabase SQL editor and tell the team.
 
 ## Running locally
 
@@ -47,7 +54,7 @@ From the repo root, start the server (http://localhost:3000) and the client (htt
 npm run dev
 ```
 
-Press Ctrl+C to stop both. Open http://localhost:5173. The page shows whether the client can reach the server and whether the server can reach the database.
+Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and input fields for every backend endpoint, and shows each response. Logging in sets the login cookie for the other buttons.
 
 ## API
 
@@ -59,7 +66,16 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page shows whether th
 | GET    | `/api/auth/me`       | Returns the logged-in user, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
 | POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }` |
-| GET    | `/api/classes`       | Returns the logged-in teacher's classes |
+| GET    | `/api/classes`       | Gets the classes the user teaches |
+| GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
+| GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
+| POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student |
+| GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
+| GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
+| POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }` |
+| GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments |
+| GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
+| PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Body: `{ "display_name"?, "bio"? }` |
 
 ## Tests
 

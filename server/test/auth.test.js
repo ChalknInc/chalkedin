@@ -13,7 +13,7 @@ test.before(async () => {
 test.after(async () => {
   await server.stop();
   if (createdUsernames.length > 0) {
-    await pool.query('delete from users where username = any($1)', [createdUsernames]);
+    await pool.query('delete from users where username in (?)', [createdUsernames]);
   }
   await pool.end();
 });
