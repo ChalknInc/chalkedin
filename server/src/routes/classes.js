@@ -217,4 +217,21 @@ async function submitAssignment(req, res) {
 }
 router.put('/:classId/assignments/:assignmentId/submission', students, requireClassAssignment, submitAssignment);
 
+// GET route that gets a student's own submissions and grades
+async function getMySubmissions(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select s.*
+         from submissions s
+         join assignments a on a.id = s.assignment_id
+        where a.class_id = ? and s.student_id = ?`,
+      [req.params.classId, req.user.id]
+    );
+    res.json({ submissions: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get submissions' });
+  }
+}
+router.get('/:classId/my-submissions', members, getMySubmissions);
+
 module.exports = router;

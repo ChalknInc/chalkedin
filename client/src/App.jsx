@@ -23,6 +23,7 @@ const endpoints = [
   },
   { name: 'Get assignments', method: 'GET', path: '/api/classes/:classId/assignments' },
   { name: 'Submit assignment', method: 'PUT', path: '/api/classes/:classId/assignments/:assignmentId/submission', body: ['text'] },
+  { name: 'Get my submissions', method: 'GET', path: '/api/classes/:classId/my-submissions' },
 ]
 
 const NUMBER_FIELDS = ['points_possible']
