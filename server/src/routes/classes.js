@@ -152,7 +152,7 @@ async function searchStudents(req, res) {
 }
 router.get('/:classId/students/search', teachers, searchStudents);
 
-// Checks if the due_date is valid
+// Checks if the due_date is valid, rejecting days that don't exist like 2026-02-31.
 function parseDueDate(value) {
   if (value == null || value === '') return { date: null };
 
@@ -164,8 +164,8 @@ function parseDueDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return { error: 'due_date is not a valid date' };
 
-  // Catch rollovers like 2026-02-31 -> Mar 3
-  if (isDateOnly && date.toISOString().slice(0, 10) !== value) {
+  const day = value.slice(0, 10);
+  if (new Date(day).toISOString().slice(0, 10) !== day) {
     return { error: 'due_date is not a valid calendar date' };
   }
 
