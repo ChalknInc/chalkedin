@@ -74,6 +74,7 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and
 | GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }` |
 | GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments |
+| PUT    | `/api/classes/:classId/assignments/:assignmentId/submission` | Enrolled students only. Saves their text. Body: `{ "text" }` |
 | GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
 | PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Body: `{ "display_name"?, "bio"? }` |
 

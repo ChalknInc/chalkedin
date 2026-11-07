@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
-const { requireClassMember, requireClassRole } = require('../middleware/classAccess');
+const { requireClassMember, requireClassRole, requireClassAssignment } = require('../middleware/classAccess');
 
 const router = express.Router();
 
@@ -201,5 +201,20 @@ async function getAssignments(req, res) {
   }
 }
 router.get('/:classId/assignments', members, getAssignments);
+
+// PUT route that lets students submit text for an assignment
+async function submitAssignment(req, res) {
+  try {
+    await pool.execute(
+      `insert into submissions (assignment_id, student_id, text) values (?, ?, ?) as new
+       on duplicate key update text = new.text, submitted_at = current_timestamp`,
+      [req.params.assignmentId, req.user.id, req.body.text]
+    );
+    res.json({ submitted: true });
+  } catch {
+    res.status(500).json({ error: 'Could not submit assignment' });
+  }
+}
+router.put('/:classId/assignments/:assignmentId/submission', students, requireClassAssignment, submitAssignment);
 
 module.exports = router;
