@@ -14,6 +14,7 @@ create table classes (
   teacher_id bigint not null,
   join_code  char(8) not null unique,
   created_at datetime not null default current_timestamp,
+  unique (teacher_id, name),
   foreign key (teacher_id) references users(id)
 );
 

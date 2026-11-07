@@ -26,13 +26,6 @@ async function createClass(req, res) {
   }
   const trimmedName = name.trim();
   try{
-    const [existing] = await pool.execute(
-      'select id from classes where teacher_id = ? and name = ? limit 1',
-      [req.user.id, trimmedName]
-    );
-    if (existing.length > 0) {
-      return res.status(409).json({ error: 'You already have a class with that name' });
-    }
     const joinCode = generateJoinCode();
     const [result] = await pool.execute(
       'insert into classes (name, teacher_id, join_code) values (?, ?, ?)',
