@@ -234,4 +234,21 @@ async function getMySubmissions(req, res) {
 }
 router.get('/:classId/my-submissions', members, getMySubmissions);
 
+// GET route that gets all submissions for an assignment (teacher only)
+async function getSubmissions(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select s.*, u.username, u.display_name
+         from submissions s
+         join users u on u.id = s.student_id
+        where s.assignment_id = ?`,
+      [req.params.assignmentId]
+    );
+    res.json({ submissions: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get submissions' });
+  }
+}
+router.get('/:classId/assignments/:assignmentId/submissions', teachers, requireClassAssignment, getSubmissions);
+
 module.exports = router;

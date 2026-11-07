@@ -76,6 +76,7 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and
 | GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments |
 | PUT    | `/api/classes/:classId/assignments/:assignmentId/submission` | Enrolled students only. Saves their text. Body: `{ "text" }` |
 | GET    | `/api/classes/:classId/my-submissions` | Members only. Gets the user's own submissions and grades |
+| GET    | `/api/classes/:classId/assignments/:assignmentId/submissions` | Role restricted to class teacher. Gets every submission for an assignment |
 | GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
 | PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Body: `{ "display_name"?, "bio"? }` |
 
