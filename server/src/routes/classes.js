@@ -10,8 +10,8 @@ const router = express.Router();
 const members = [requireAuth, requireClassMember];
 const teachers = [...members, requireClassRole('teacher')];
 const students = [...members, requireClassRole('student')];
-const ISO_DATE = /^\d{4}[-/]\d{2}[-/]\d{2}$/;
-const ISO_DATETIME = /^\d{4}[-/]\d{2}[-/]\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+const ISO_DATE = /^\d{4}[-]\d{2}[-]\d{2}$/;
+const ISO_DATETIME = /^\d{4}[-]\d{2}[-]\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
 // Returns an 8-character join code, e.g. "A1B2C3D4".
 function generateJoinCode() {
@@ -25,14 +25,14 @@ async function createClass(req, res) {
     return res.status(400).json({ error: 'Class name is required' });
   }
   const trimmedName = name.trim();
-  const [existing] = await pool.execute(
+  try{
+    const [existing] = await pool.execute(
       'select id from classes where teacher_id = ? and name = ? limit 1',
       [req.user.id, trimmedName]
     );
     if (existing.length > 0) {
       return res.status(409).json({ error: 'You already have a class with that name' });
     }
-  try {
     const joinCode = generateJoinCode();
     const [result] = await pool.execute(
       'insert into classes (name, teacher_id, join_code) values (?, ?, ?)',
@@ -48,6 +48,41 @@ async function createClass(req, res) {
 }
 router.post('/', requireAuth, requireRole('teacher'), createClass);
 
+
+async function requireClassMember(req, res, next) {
+  try {
+    const classId = req.params.classId;
+    const [classes] = await pool.execute(
+      'select id, teacher_id from classes where id = ?',
+      [classId]
+    );
+    if (classes.length === 0) {
+      return res.status(404).json({ error: 'Class not found' });
+    }
+
+    if (classes[0].teacher_id === req.user.id) {
+      req.classRole = 'teacher';
+      return next();
+    }
+
+    const [enrollments] = await pool.execute(
+      'select 1 from enrollments where class_id = ? and student_id = ? limit 1',
+      [classId, req.user.id]
+    );
+    if (enrollments.length > 0) {
+      req.classRole = 'student';
+      return next();
+    }
+
+    return res.status(403).json({
+      error: req.user.role === 'teacher'
+        ? 'You are not the instructor of this class'
+        : 'You are not enrolled in this class',
+    });
+  } catch {
+    res.status(500).json({ error: 'Could not check class access' });
+  }
+}
 // Gets the classes the user teaches.
 async function getTaughtClasses(req, res) {
   try {
@@ -158,7 +193,7 @@ function parseDueDate(value) {
 
   const isDateOnly = typeof value === 'string' && ISO_DATE.test(value);
   if (!isDateOnly && !(typeof value === 'string' && ISO_DATETIME.test(value))) {
-    return { error: 'due_date must be a full date like 2026-12-15 or 2026/12/15, or an ISO 8601 timestamp with a time zone' };
+    return { error: 'due_date must be a full date like 2026-12-15, or an ISO 8601 timestamp with a time zone' };
   }
 
   const date = new Date(value);

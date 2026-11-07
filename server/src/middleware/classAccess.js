@@ -4,17 +4,26 @@ const pool = require('../db');
 async function requireClassMember(req, res, next) {
   try {
     const [rows] = await pool.execute(
-      `select if(c.teacher_id = ?, 'teacher', 'student') as class_role
+      `select c.teacher_id = ? as is_teacher,
+              exists (select 1 from enrollments e
+                       where e.class_id = c.id and e.student_id = ?) as is_student
          from classes c
-        where c.id = ?
-          and (c.teacher_id = ?
-               or exists (select 1 from enrollments e where e.class_id = c.id and e.student_id = ?))`,
-      [req.user.id, req.params.classId, req.user.id, req.user.id]
+        where c.id = ?`,
+      [req.user.id, req.user.id, req.params.classId]
     );
     if (rows.length === 0) {
       return res.status(404).json({ error: 'Class not found' });
     }
-    req.classRole = rows[0].class_role;
+    const { is_teacher: isTeacher, is_student: isStudent } = rows[0];
+    if (!isTeacher && !isStudent) {
+      return res.status(403).json({
+        error: req.user.role === 'teacher'
+          ? 'You are not the instructor of this class'
+          : 'You are not enrolled in this class',
+      });
+    }
+
+    req.classRole = isTeacher ? 'teacher' : 'student';
     next();
   } catch {
     res.status(500).json({ error: 'Could not check class access' });
