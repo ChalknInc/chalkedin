@@ -26,13 +26,6 @@ async function createClass(req, res) {
   }
   const trimmedName = name.trim();
   try{
-    const [existing] = await pool.execute(
-      'select id from classes where teacher_id = ? and name = ? limit 1',
-      [req.user.id, trimmedName]
-    );
-    if (existing.length > 0) {
-      return res.status(409).json({ error: 'You already have a class with that name' });
-    }
     const joinCode = generateJoinCode();
     const [result] = await pool.execute(
       'insert into classes (name, teacher_id, join_code) values (?, ?, ?)',
@@ -152,7 +145,7 @@ async function searchStudents(req, res) {
 }
 router.get('/:classId/students/search', teachers, searchStudents);
 
-// Checks if the due_date is valid
+// Checks if the due_date is valid and not in the past, rejecting days that don't exist like 2026-02-31. A date with no time means the end of that day.
 function parseDueDate(value) {
   if (value == null || value === '') return { date: null };
 
@@ -161,11 +154,11 @@ function parseDueDate(value) {
     return { error: 'due_date must be a full date like 2026-12-15, or an ISO 8601 timestamp with a time zone' };
   }
 
-  const date = new Date(value);
+  const date = new Date(isDateOnly ? `${value}T23:59:59` : value);
   if (Number.isNaN(date.getTime())) return { error: 'due_date is not a valid date' };
 
-  // Catch rollovers like 2026-02-31 -> Mar 3
-  if (isDateOnly && date.toISOString().slice(0, 10) !== value) {
+  const day = value.slice(0, 10);
+  if (new Date(day).toISOString().slice(0, 10) !== day) {
     return { error: 'due_date is not a valid calendar date' };
   }
 
@@ -174,6 +167,7 @@ function parseDueDate(value) {
   if (year < thisYear - 1 || year > thisYear + 5) {
     return { error: `due_date year ${year} looks wrong` };
   }
+  if (date < new Date()) return { error: 'due_date cannot be in the past' };
 
   return { date };
 }
@@ -190,10 +184,7 @@ async function createAssignment(req, res) {
       'insert into assignments (class_id, title, description, due_date, points_possible) values (?, ?, ?, ?, ?)',
       [req.params.classId, title, description, dueDate, points]
     );
-    res.status(201).json({ 
-      id: result.insertId,
-      due_date_in_past: dueDate !== null && dueDate < new Date(),
-     });
+    res.status(201).json({ id: result.insertId });
   } catch {
     res.status(500).json({ error: 'Could not create assignment' });
   }
