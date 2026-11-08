@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {Link} from 'react-router'
 
 // Login page for students and teachers.
 function SignupPage() {
@@ -62,7 +63,7 @@ function SignupPage() {
             id="password"
             name="password"
             type="password"
-            autoComplete="current-password"
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -74,10 +75,15 @@ function SignupPage() {
             id="confirm-password"
             name="confirm-password"
             type="password"
+            autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
           />
         </div>
+
+        <p>
+          or <Link to="/login">Login</Link>
+        </p>
 
         <button type="submit">Submit</button>
       </form>

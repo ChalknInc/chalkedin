@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {Link} from 'react-router'
 
 // Login page for students and teachers.
 function LoginPage() {
@@ -65,6 +66,10 @@ function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
+
+        <p>
+          or <Link to="/signup">Sign Up</Link>
+        </p>
 
         <button type="submit">Submit</button>
         <button type="button" className="forgot-password">

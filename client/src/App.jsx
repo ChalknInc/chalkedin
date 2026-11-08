@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router'
+import LoginPage from './LoginPage.jsx'
+import SignupPage from './SignupPage.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
@@ -88,14 +91,25 @@ function EndpointTester({ endpoint }) {
 }
 
 // Lists a tester for every backend endpoint.
+// function App() {
+//   return (
+//     <main>
+//       <h1>ChalkedIn API tester</h1>
+//       {endpoints.map((endpoint) => (
+//         <EndpointTester key={endpoint.name} endpoint={endpoint} />
+//       ))}
+//     </main>
+//   )
+// }
+
+// Shows the page that matches the address bar. Any other address goes to /login.
 function App() {
   return (
-    <main>
-      <h1>ChalkedIn API tester</h1>
-      {endpoints.map((endpoint) => (
-        <EndpointTester key={endpoint.name} endpoint={endpoint} />
-      ))}
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
   )
 }
 

@@ -2,6 +2,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import LoginPage from '../LoginPage.jsx'
 
 afterEach(() => {
@@ -22,7 +23,12 @@ test('clicking Submit sends the username and password to POST /api/auth/login', 
 
   // User Input Section
   const user = userEvent.setup()
-  render(<LoginPage />)
+  // LoginPage contains a <Link>, which only works inside a router.
+  render(
+    <MemoryRouter>
+      <LoginPage />
+    </MemoryRouter>,
+  )
   await user.type(screen.getByLabelText('Username'), 'alex_kim')
   await user.type(screen.getByLabelText('Password'), 'password123')
   await user.click(screen.getByRole('button', { name: 'Submit' }))
