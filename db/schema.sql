@@ -55,3 +55,39 @@ create table submissions (
   foreign key (assignment_id) references assignments(id),
   foreign key (student_id) references users(id)
 );
+
+-- Feedback students post on their class's feedback board. When is_anonymous is
+-- set, the API never shows who wrote it, not even to the teacher. author_id is
+-- still stored so authors can delete their own posts and can't vote on them.
+create table feedback_posts (
+  id           bigint auto_increment primary key,
+  class_id     bigint not null,
+  author_id    bigint not null,
+  is_anonymous boolean not null default false,
+  body         text not null,
+  created_at   datetime not null default current_timestamp,
+  foreign key (class_id) references classes(id),
+  foreign key (author_id) references users(id)
+);
+
+-- One vote per student per post: 1 is an upvote, -1 a downvote.
+create table feedback_votes (
+  post_id  bigint not null,
+  voter_id bigint not null,
+  value    tinyint not null check (value in (-1, 1)),
+  primary key (post_id, voter_id),
+  foreign key (post_id) references feedback_posts(id),
+  foreign key (voter_id) references users(id)
+);
+
+-- Comments on a feedback post. Anonymous comments work like anonymous posts.
+create table feedback_comments (
+  id           bigint auto_increment primary key,
+  post_id      bigint not null,
+  author_id    bigint not null,
+  is_anonymous boolean not null default false,
+  body         text not null,
+  created_at   datetime not null default current_timestamp,
+  foreign key (post_id) references feedback_posts(id),
+  foreign key (author_id) references users(id)
+);
