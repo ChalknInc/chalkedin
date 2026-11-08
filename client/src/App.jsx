@@ -28,9 +28,22 @@ const endpoints = [
     body: ['title', 'description', 'due_date', 'points_possible'],
   },
   { name: 'Get assignments', method: 'GET', path: '/api/classes/:classId/assignments' },
+  { name: 'Post feedback', method: 'POST', path: '/api/classes/:classId/feedback', body: ['body', 'anonymous'] },
+  { name: 'Get feedback', method: 'GET', path: '/api/classes/:classId/feedback', query: ['sort'] },
+  { name: 'Delete feedback', method: 'DELETE', path: '/api/classes/:classId/feedback/:postId' },
+  { name: 'Vote on feedback', method: 'PUT', path: '/api/classes/:classId/feedback/:postId/vote', body: ['value'] },
+  {
+    name: 'Comment on feedback',
+    method: 'POST',
+    path: '/api/classes/:classId/feedback/:postId/comments',
+    body: ['body', 'anonymous'],
+  },
+  { name: 'Get feedback comments', method: 'GET', path: '/api/classes/:classId/feedback/:postId/comments' },
 ]
 
-const NUMBER_FIELDS = ['points_possible']
+const NUMBER_FIELDS = ['points_possible', 'value']
+// Typing "true" or "false" into these fields sends a real true or false.
+const BOOLEAN_FIELDS = ['anonymous']
 
 // Returns the names of the :params in a path.
 function getPathParams(path) {
@@ -48,8 +61,14 @@ function buildUrl(endpoint, values) {
 function buildBody(endpoint, values) {
   const body = {}
   for (const field of endpoint.body ?? []) {
-    if (values[field]) {
-      body[field] = NUMBER_FIELDS.includes(field) ? Number(values[field]) : values[field]
+    const value = values[field]
+    if (!value) continue
+    if (NUMBER_FIELDS.includes(field)) {
+      body[field] = Number(value)
+    } else if (BOOLEAN_FIELDS.includes(field) && (value === 'true' || value === 'false')) {
+      body[field] = value === 'true'
+    } else {
+      body[field] = value
     }
   }
   return body

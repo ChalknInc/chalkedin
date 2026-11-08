@@ -42,9 +42,9 @@ router.post('/', students, createPost);
 
 // Gets the class's feedback posts with their vote totals and comment counts.
 // Anonymous posts never include who wrote them, for anyone, including the teacher.
-// ?sort=new (default) is newest first; ?sort=top is highest score first.
+// ?sort=new (the default, also used when sort is empty) is newest first; ?sort=top is highest score first.
 async function getPosts(req, res) {
-  const sort = req.query.sort ?? 'new';
+  const sort = req.query.sort || 'new';
   if (!SORT_ORDERS[sort]) {
     return res.status(400).json({ error: 'sort must be "new" or "top"' });
   }
