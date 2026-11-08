@@ -8,10 +8,11 @@ function LoginPage() {
 
   function handleSubmit(e) {
     e.preventDefault();
-    console.log("Submit Clicked!");
-    console.log(`Role: ${role}`);
-    console.log(`Username: ${username}`)
-    console.log(`Password: ${password}`);
+    fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
   }
   return (
     <main className="login-page">
