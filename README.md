@@ -74,7 +74,7 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and
 | GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }` |
 | GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments |
-| PUT    | `/api/classes/:classId/assignments/:assignmentId/submission` | Enrolled students only. Saves their text. Body: `{ "text" }`. Returns 409 once the work is graded |
+| PUT    | `/api/classes/:classId/assignments/:assignmentId/submission` | Enrolled students only. Saves their text. Body: `{ "text" }`. Returns 403 after the due date and 409 once the work is graded |
 | GET    | `/api/classes/:classId/my-submissions` | Members only. Gets the user's own submissions and grades |
 | GET    | `/api/classes/:classId/assignments/:assignmentId/submissions` | Role restricted to class teacher. Gets every submission for an assignment |
 | PUT    | `/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade` | Role restricted to class teacher. Saves a grade. Body: `{ "score", "feedback"? }`. Returns `{ "graded" }`: 0 if there's no such submission |

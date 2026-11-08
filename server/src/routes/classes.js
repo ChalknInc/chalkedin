@@ -204,6 +204,9 @@ router.get('/:classId/assignments', members, getAssignments);
 
 // PUT route that lets students submit text for an assignment
 async function submitAssignment(req, res) {
+  if (req.assignment.due_date && req.assignment.due_date < new Date()) {
+    return res.status(403).json({ error: 'The due date has passed' });
+  }
   try {
     const [rows] = await pool.execute(
       'select graded_at from submissions where assignment_id = ? and student_id = ?',
