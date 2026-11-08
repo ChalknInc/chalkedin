@@ -204,6 +204,10 @@ router.get('/:classId/assignments', members, getAssignments);
 
 // PUT route that lets students submit text for an assignment
 async function submitAssignment(req, res) {
+  const text = req.body?.text;
+  if (typeof text !== 'string' || text.trim() === '') {
+    return res.status(400).json({ error: 'text is required' });
+  }
   if (req.assignment.due_date && req.assignment.due_date < new Date()) {
     return res.status(403).json({ error: 'The due date has passed' });
   }
@@ -218,7 +222,7 @@ async function submitAssignment(req, res) {
     await pool.execute(
       `insert into submissions (assignment_id, student_id, text) values (?, ?, ?)
        on duplicate key update text = ?, submitted_at = current_timestamp`,
-      [req.params.assignmentId, req.user.id, req.body.text, req.body.text]
+      [req.params.assignmentId, req.user.id, text, text]
     );
     res.json({ submitted: true });
   } catch {
