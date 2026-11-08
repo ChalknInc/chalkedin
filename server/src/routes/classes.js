@@ -206,9 +206,9 @@ router.get('/:classId/assignments', members, getAssignments);
 async function submitAssignment(req, res) {
   try {
     await pool.execute(
-      `insert into submissions (assignment_id, student_id, text) values (?, ?, ?) as new
-       on duplicate key update text = new.text, submitted_at = current_timestamp`,
-      [req.params.assignmentId, req.user.id, req.body.text]
+      `insert into submissions (assignment_id, student_id, text) values (?, ?, ?)
+       on duplicate key update text = ?, submitted_at = current_timestamp`,
+      [req.params.assignmentId, req.user.id, req.body.text, req.body.text]
     );
     res.json({ submitted: true });
   } catch {
