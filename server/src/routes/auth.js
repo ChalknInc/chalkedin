@@ -155,4 +155,31 @@ async function updateProfile(req, res) {
 }
 router.put('/profile', requireAuth, updateProfile);
 
+// Gets another user's profile. Only allowed if it's your own, or you share a class
+// with them (as its teacher or a student). Otherwise it looks the same as a user that
+// doesn't exist, so people can't check which accounts exist.
+async function getUserProfile(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select ${PROFILE_COLUMNS}
+         from users u
+        where u.id = ?
+          and (u.id = ? or exists (
+                select 1 from classes c
+                 where (c.teacher_id = u.id
+                        or exists (select 1 from enrollments e where e.class_id = c.id and e.student_id = u.id))
+                   and (c.teacher_id = ?
+                        or exists (select 1 from enrollments e where e.class_id = c.id and e.student_id = ?))))`,
+      [req.params.userId, req.user.id, req.user.id, req.user.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Profile not found' });
+    }
+    res.json({ profile: rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Could not get profile' });
+  }
+}
+router.get('/profile/:userId', requireAuth, getUserProfile);
+
 module.exports = router;
