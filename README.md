@@ -75,7 +75,8 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }` |
 | GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments |
 | GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
-| PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Body: `{ "display_name"?, "bio"? }` |
+| PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Only the fields sent change; `""` or `null` clears one. Body: `{ "display_name"?, "bio"?, "pronouns"?, "grade"?, "school"? }` |
+| GET    | `/api/auth/profile/:userId` | Gets another user's profile. Only for yourself or someone you share a class with; otherwise 404 |
 
 ## Tests
 
