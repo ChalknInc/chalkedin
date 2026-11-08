@@ -55,3 +55,17 @@ create table submissions (
   foreign key (assignment_id) references assignments(id),
   foreign key (student_id) references users(id)
 );
+
+-- Posts from the teacher to the whole class. The title is optional.
+-- updated_at is set when the post is edited, so it stays null until then.
+create table announcements (
+  id         bigint auto_increment primary key,
+  class_id   bigint not null,
+  author_id  bigint not null,
+  title      varchar(200),
+  body       text not null,
+  created_at datetime not null default current_timestamp,
+  updated_at datetime,
+  foreign key (class_id) references classes(id),
+  foreign key (author_id) references users(id)
+);

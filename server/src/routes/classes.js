@@ -307,4 +307,104 @@ async function deleteAssignment(req, res) {
 }
 router.delete('/:classId/assignments/:assignmentId', teachers, deleteAssignment);
 
+// Returns an error message if an announcement's title or body is invalid, otherwise null.
+// Fields that are undefined are skipped, so edits can check only the fields they send.
+function checkAnnouncementFields({ title, body }) {
+  if (title != null && typeof title !== 'string') return 'title must be text';
+  if (typeof title === 'string' && title.trim().length > 200) return 'title must be at most 200 characters';
+  if (body !== undefined && (typeof body !== 'string' || !body.trim())) return 'body is required';
+  if (body !== undefined && body.length > 5000) return 'body must be at most 5000 characters';
+  return null;
+}
+
+// Posts an announcement to the whole class. Role restricted to class teacher.
+async function createAnnouncement(req, res) {
+  const { title = null, body = null } = req.body ?? {};
+  const fieldError = checkAnnouncementFields({ title, body });
+  if (fieldError) return res.status(400).json({ error: fieldError });
+
+  try {
+    const [result] = await pool.execute(
+      'insert into announcements (class_id, author_id, title, body) values (?, ?, ?, ?)',
+      [req.params.classId, req.user.id, title?.trim() || null, body.trim()]
+    );
+    res.status(201).json({ id: result.insertId });
+  } catch {
+    res.status(500).json({ error: 'Could not create announcement' });
+  }
+}
+router.post('/:classId/announcements', teachers, createAnnouncement);
+
+// Gets the class's announcements and who posted them, newest first.
+async function getAnnouncements(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select a.*, u.username as author_username, u.display_name as author_display_name
+         from announcements a
+         join users u on u.id = a.author_id
+        where a.class_id = ?
+        order by a.created_at desc, a.id desc`,
+      [req.params.classId]
+    );
+    res.json({ announcements: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get announcements' });
+  }
+}
+router.get('/:classId/announcements', members, getAnnouncements);
+
+// Edits an announcement, changing only the fields sent, and records when it was edited.
+// Sending null or "" for the title clears it. Role restricted to class teacher.
+async function updateAnnouncement(req, res) {
+  const { title, body } = req.body ?? {};
+  if (title === undefined && body === undefined) {
+    return res.status(400).json({ error: 'Send at least one of: title, body' });
+  }
+  const fieldError = checkAnnouncementFields({ title, body });
+  if (fieldError) return res.status(400).json({ error: fieldError });
+
+  const assignments = [];
+  const values = [];
+  if (title !== undefined) {
+    assignments.push('title = ?');
+    values.push(title?.trim() || null);
+  }
+  if (body !== undefined) {
+    assignments.push('body = ?');
+    values.push(body.trim());
+  }
+
+  try {
+    const [result] = await pool.execute(
+      `update announcements set ${assignments.join(', ')}, updated_at = current_timestamp
+        where id = ? and class_id = ?`,
+      [...values, req.params.announcementId, req.params.classId]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Announcement not found' });
+    }
+    res.json({ updated: true });
+  } catch {
+    res.status(500).json({ error: 'Could not update announcement' });
+  }
+}
+router.put('/:classId/announcements/:announcementId', teachers, updateAnnouncement);
+
+// Deletes an announcement. Role restricted to class teacher.
+async function deleteAnnouncement(req, res) {
+  try {
+    const [result] = await pool.execute('delete from announcements where id = ? and class_id = ?', [
+      req.params.announcementId,
+      req.params.classId,
+    ]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Announcement not found' });
+    }
+    res.json({ deleted: true });
+  } catch {
+    res.status(500).json({ error: 'Could not delete announcement' });
+  }
+}
+router.delete('/:classId/announcements/:announcementId', teachers, deleteAnnouncement);
+
 module.exports = router;
