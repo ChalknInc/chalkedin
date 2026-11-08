@@ -106,13 +106,16 @@ router.post('/logout', (req, res) => {
   res.json({ message: 'Logged out' });
 });
 
+// The columns a profile shows. Never includes password_hash.
+const PROFILE_COLUMNS = 'id, username, role, display_name, bio, pronouns, grade, school, created_at';
+
+// The profile fields a user can edit, with their maximum lengths.
+const EDITABLE_PROFILE_FIELDS = { display_name: 100, bio: 1000, pronouns: 30, grade: 30, school: 100 };
+
 // Gets the logged-in user's profile.
 async function getProfile(req, res) {
   try {
-    const [rows] = await pool.execute(
-      'select id, username, role, display_name, bio, created_at from users where id = ?',
-      [req.user.id]
-    );
+    const [rows] = await pool.execute(`select ${PROFILE_COLUMNS} from users where id = ?`, [req.user.id]);
     res.json({ profile: rows[0] });
   } catch {
     res.status(500).json({ error: 'Could not get profile' });
@@ -120,16 +123,63 @@ async function getProfile(req, res) {
 }
 router.get('/profile', requireAuth, getProfile);
 
-// Saves the logged-in user's display name and bio.
+// Saves the profile fields sent in the body and leaves the others unchanged.
+// Sending "" or null clears a field. Fields that aren't editable, like role, are ignored.
 async function updateProfile(req, res) {
+  const fields = Object.keys(EDITABLE_PROFILE_FIELDS).filter((field) => req.body?.[field] !== undefined);
+  if (fields.length === 0) {
+    return res.status(400).json({ error: `Send at least one of: ${Object.keys(EDITABLE_PROFILE_FIELDS).join(', ')}` });
+  }
+
+  const values = [];
+  for (const field of fields) {
+    const value = req.body[field];
+    if (value !== null && typeof value !== 'string') {
+      return res.status(400).json({ error: `${field} must be text` });
+    }
+    const trimmed = value?.trim() || null;
+    if (trimmed && trimmed.length > EDITABLE_PROFILE_FIELDS[field]) {
+      return res.status(400).json({ error: `${field} must be at most ${EDITABLE_PROFILE_FIELDS[field]} characters` });
+    }
+    values.push(trimmed);
+  }
+
   try {
-    const { display_name: displayName = null, bio = null } = req.body;
-    await pool.execute('update users set display_name = ?, bio = ? where id = ?', [displayName, bio, req.user.id]);
+    // Column names come from EDITABLE_PROFILE_FIELDS, never from the request, so this is safe to build.
+    const assignments = fields.map((field) => `${field} = ?`).join(', ');
+    await pool.execute(`update users set ${assignments} where id = ?`, [...values, req.user.id]);
     res.json({ updated: true });
   } catch {
     res.status(500).json({ error: 'Could not update profile' });
   }
 }
 router.put('/profile', requireAuth, updateProfile);
+
+// Gets another user's profile. Only allowed if it's your own, or you share a class
+// with them (as its teacher or a student). Otherwise it looks the same as a user that
+// doesn't exist, so people can't check which accounts exist.
+async function getUserProfile(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select ${PROFILE_COLUMNS}
+         from users u
+        where u.id = ?
+          and (u.id = ? or exists (
+                select 1 from classes c
+                 where (c.teacher_id = u.id
+                        or exists (select 1 from enrollments e where e.class_id = c.id and e.student_id = u.id))
+                   and (c.teacher_id = ?
+                        or exists (select 1 from enrollments e where e.class_id = c.id and e.student_id = ?))))`,
+      [req.params.userId, req.user.id, req.user.id, req.user.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Profile not found' });
+    }
+    res.json({ profile: rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Could not get profile' });
+  }
+}
+router.get('/profile/:userId', requireAuth, getUserProfile);
 
 module.exports = router;
