@@ -113,4 +113,41 @@ async function deletePost(req, res) {
 }
 router.delete('/:postId', members, deletePost);
 
+// Sets the student's vote on a feedback post: 1 is an upvote, -1 a downvote, 0 removes it.
+// Voting again replaces the old vote. Students can't vote on their own post.
+// Role restricted to class students.
+async function votePost(req, res) {
+  const value = req.body?.value;
+  if (![1, -1, 0].includes(value)) {
+    return res.status(400).json({ error: 'value must be 1 (upvote), -1 (downvote) or 0 (remove your vote)' });
+  }
+
+  try {
+    const [rows] = await pool.execute('select author_id from feedback_posts where id = ? and class_id = ?', [
+      req.params.postId,
+      req.params.classId,
+    ]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Feedback not found' });
+    }
+    if (Number(rows[0].author_id) === Number(req.user.id)) {
+      return res.status(403).json({ error: "You can't vote on your own feedback" });
+    }
+
+    if (value === 0) {
+      await pool.execute('delete from feedback_votes where post_id = ? and voter_id = ?', [req.params.postId, req.user.id]);
+    } else {
+      // The new value is passed twice so this works on every MySQL version the README supports.
+      await pool.execute(
+        'insert into feedback_votes (post_id, voter_id, value) values (?, ?, ?) on duplicate key update value = ?',
+        [req.params.postId, req.user.id, value, value]
+      );
+    }
+    res.json({ my_vote: value });
+  } catch {
+    res.status(500).json({ error: 'Could not save vote' });
+  }
+}
+router.put('/:postId/vote', students, votePost);
+
 module.exports = router;
