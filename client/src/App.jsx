@@ -28,9 +28,31 @@ const endpoints = [
     body: ['title', 'description', 'due_date', 'points_possible'],
   },
   { name: 'Get assignments', method: 'GET', path: '/api/classes/:classId/assignments' },
+  {
+    name: 'Create study group',
+    method: 'POST',
+    path: '/api/classes/:classId/study-groups',
+    body: ['name', 'description', 'max_members'],
+  },
+  { name: 'Get study groups', method: 'GET', path: '/api/classes/:classId/study-groups' },
+  { name: 'Get study group', method: 'GET', path: '/api/classes/:classId/study-groups/:groupId' },
+  { name: 'Delete study group', method: 'DELETE', path: '/api/classes/:classId/study-groups/:groupId' },
+  { name: 'Join study group', method: 'POST', path: '/api/classes/:classId/study-groups/:groupId/join' },
+  { name: 'Leave study group', method: 'POST', path: '/api/classes/:classId/study-groups/:groupId/leave' },
+  {
+    name: 'Assign student to study group',
+    method: 'POST',
+    path: '/api/classes/:classId/study-groups/:groupId/members',
+    body: ['username'],
+  },
+  {
+    name: 'Remove student from study group',
+    method: 'DELETE',
+    path: '/api/classes/:classId/study-groups/:groupId/members/:userId',
+  },
 ]
 
-const NUMBER_FIELDS = ['points_possible']
+const NUMBER_FIELDS = ['points_possible', 'max_members']
 
 // Returns the names of the :params in a path.
 function getPathParams(path) {

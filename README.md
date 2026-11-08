@@ -77,6 +77,14 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and
 | GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
 | PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Only the fields sent change; `""` or `null` clears one. Body: `{ "display_name"?, "bio"?, "pronouns"?, "grade"?, "school"? }` |
 | GET    | `/api/auth/profile/:userId` | Gets another user's profile. Only for yourself or someone you share a class with; otherwise 404 |
+| POST   | `/api/classes/:classId/study-groups` | Class students and the class teacher. Creates a study group. Body: `{ "name", "description"?, "max_members"? }`. Name up to 100 characters (unique in the class), description up to 500, `max_members` 2 to 50 or left out for no limit. A student creator joins automatically; groups the teacher makes are locked (see below) |
+| GET    | `/api/classes/:classId/study-groups` | Members only. Gets the class's study groups with `member_count`, `is_full`, `is_member` and `teacher_made` |
+| GET    | `/api/classes/:classId/study-groups/:groupId` | Members only. Gets a study group and its members |
+| DELETE | `/api/classes/:classId/study-groups/:groupId` | The group's creator or the class teacher. Deletes the group |
+| POST   | `/api/classes/:classId/study-groups/:groupId/join` | Role restricted to class students. Joins a group. 409 if it's full or you're already in it; 403 for teacher-made groups |
+| POST   | `/api/classes/:classId/study-groups/:groupId/leave` | Role restricted to class students. Leaves a group; the group is deleted if you were the last member. 403 for teacher-made groups |
+| POST   | `/api/classes/:classId/study-groups/:groupId/members` | Role restricted to class teacher. Assigns a student in the class to any group. Body: `{ "username" }`. 409 if the group is full |
+| DELETE | `/api/classes/:classId/study-groups/:groupId/members/:userId` | Role restricted to class teacher. Removes a student from a group; the group stays even if it becomes empty |
 
 ## Tests
 
