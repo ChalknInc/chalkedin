@@ -38,6 +38,12 @@ scripts/  Project setup script
    mysql -u root chalkedin < db/schema.sql
    ```
 
+   For windows-
+   ```bash
+   mysql -u root -p -e "create database chalkedin"
+   mysql -u root -p chalkedin < db/schema.sql
+   ```
+
    Each developer has their own local database. `db/schema.sql` is the source of truth for the tables.
 
    To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123`.
