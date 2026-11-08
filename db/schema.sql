@@ -5,6 +5,9 @@ create table users (
   role          enum('student', 'teacher') not null default 'student',
   display_name  varchar(100),
   bio           text,
+  pronouns      varchar(30),
+  grade         varchar(30),
+  school        varchar(100),
   created_at    datetime not null default current_timestamp
 );
 
