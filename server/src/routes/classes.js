@@ -205,6 +205,13 @@ router.get('/:classId/assignments', members, getAssignments);
 // PUT route that lets students submit text for an assignment
 async function submitAssignment(req, res) {
   try {
+    const [rows] = await pool.execute(
+      'select graded_at from submissions where assignment_id = ? and student_id = ?',
+      [req.params.assignmentId, req.user.id]
+    );
+    if (rows[0]?.graded_at) {
+      return res.status(409).json({ error: 'Already graded, so it cannot be resubmitted' });
+    }
     await pool.execute(
       `insert into submissions (assignment_id, student_id, text) values (?, ?, ?)
        on duplicate key update text = ?, submitted_at = current_timestamp`,
