@@ -1,12 +1,14 @@
 const express = require('express');
 const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
-const { requireClassMember } = require('../middleware/classAccess');
+const { requireClassMember, requireClassRole } = require('../middleware/classAccess');
 
 // Mounted at /api/classes/:classId/study-groups. mergeParams lets these routes read :classId.
 const router = express.Router({ mergeParams: true });
 
 const members = [requireAuth, requireClassMember];
+const students = [...members, requireClassRole('student')];
+const teachers = [...members, requireClassRole('teacher')];
 
 // The columns a study group shows. teacher_made is true when the class teacher created it.
 const GROUP_COLUMNS = `g.id, g.name, g.description, g.max_members, g.created_at,
@@ -148,5 +150,146 @@ async function deleteGroup(req, res) {
   }
 }
 router.delete('/:groupId', members, deleteGroup);
+
+// Locks the group's row until the transaction ends, so joins, leaves and assignments to
+// one group happen one at a time and can never go over its limit. Returns the group with
+// its current member count, or null if it isn't in this class.
+async function lockGroup(connection, req) {
+  const [rows] = await connection.execute(
+    `select g.id, g.max_members, g.creator_id = c.teacher_id as teacher_made
+       from study_groups g
+       join classes c on c.id = g.class_id
+      where g.id = ? and g.class_id = ?
+      for update`,
+    [req.params.groupId, req.params.classId]
+  );
+  if (rows.length === 0) return null;
+  const [[{ count }]] = await connection.execute(
+    'select count(*) as count from study_group_members where group_id = ? for share',
+    [req.params.groupId]
+  );
+  return { ...rows[0], teacher_made: Boolean(rows[0].teacher_made), member_count: count };
+}
+
+// Runs a membership change inside a transaction with the group locked. change() gets the
+// connection and the locked group and returns [status, body]. Successful changes are
+// committed; refused ones are rolled back.
+async function changeMembership(req, res, failMessage, change) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const group = await lockGroup(connection, req);
+    const [status, body] = group ? await change(connection, group) : [404, { error: 'Study group not found' }];
+    if (status < 300) await connection.commit();
+    else await connection.rollback();
+    res.status(status).json(body);
+  } catch {
+    await connection.rollback();
+    res.status(500).json({ error: failMessage });
+  } finally {
+    connection.release();
+  }
+}
+
+// Returns true if the student is already in the group.
+async function isInGroup(connection, groupId, studentId) {
+  const [rows] = await connection.execute(
+    'select 1 from study_group_members where group_id = ? and student_id = ?',
+    [groupId, studentId]
+  );
+  return rows.length > 0;
+}
+
+// Joins a study group. Groups the teacher made are locked, so only the teacher adds to them.
+// Role restricted to class students.
+function joinGroup(req, res) {
+  return changeMembership(req, res, 'Could not join study group', async (connection, group) => {
+    if (group.teacher_made) {
+      return [403, { error: 'The teacher made this group, so only the teacher can add students to it' }];
+    }
+    if (await isInGroup(connection, group.id, req.user.id)) {
+      return [409, { error: 'You are already in this study group' }];
+    }
+    if (group.max_members !== null && group.member_count >= group.max_members) {
+      return [409, { error: 'This study group is full' }];
+    }
+    await connection.execute('insert into study_group_members (group_id, student_id) values (?, ?)', [
+      group.id,
+      req.user.id,
+    ]);
+    return [200, { joined: true }];
+  });
+}
+router.post('/:groupId/join', students, joinGroup);
+
+// Leaves a study group. If that leaves the group empty, the group is deleted.
+// Groups the teacher made are locked, so only the teacher removes students from them.
+// Role restricted to class students.
+function leaveGroup(req, res) {
+  return changeMembership(req, res, 'Could not leave study group', async (connection, group) => {
+    if (group.teacher_made) {
+      return [403, { error: 'The teacher made this group, so only the teacher can remove students from it' }];
+    }
+    const [result] = await connection.execute(
+      'delete from study_group_members where group_id = ? and student_id = ?',
+      [group.id, req.user.id]
+    );
+    if (result.affectedRows === 0) {
+      return [404, { error: 'You are not in this study group' }];
+    }
+    const groupDeleted = group.member_count === 1;
+    if (groupDeleted) {
+      await connection.execute('delete from study_groups where id = ?', [group.id]);
+    }
+    return [200, { left: true, group_deleted: groupDeleted }];
+  });
+}
+router.post('/:groupId/leave', students, leaveGroup);
+
+// Assigns a student in the class to a study group, by username. Respects the group's limit.
+// Role restricted to class teacher.
+function addMember(req, res) {
+  return changeMembership(req, res, 'Could not add student to study group', async (connection, group) => {
+    const [found] = await connection.execute(
+      `select u.id
+         from users u
+         join enrollments e on e.student_id = u.id
+        where u.username = ? and e.class_id = ?`,
+      [req.body?.username ?? null, req.params.classId]
+    );
+    if (found.length === 0) {
+      return [404, { error: 'No student with that username is in this class' }];
+    }
+    const studentId = found[0].id;
+    if (await isInGroup(connection, group.id, studentId)) {
+      return [409, { error: 'That student is already in this study group' }];
+    }
+    if (group.max_members !== null && group.member_count >= group.max_members) {
+      return [409, { error: 'This study group is full' }];
+    }
+    await connection.execute('insert into study_group_members (group_id, student_id) values (?, ?)', [
+      group.id,
+      studentId,
+    ]);
+    return [201, { added: true }];
+  });
+}
+router.post('/:groupId/members', teachers, addMember);
+
+// Removes a student from a study group. The group stays even if it becomes empty, so the
+// teacher can assign other students to it. Role restricted to class teacher.
+function removeMember(req, res) {
+  return changeMembership(req, res, 'Could not remove student from study group', async (connection, group) => {
+    const [result] = await connection.execute(
+      'delete from study_group_members where group_id = ? and student_id = ?',
+      [group.id, req.params.userId]
+    );
+    if (result.affectedRows === 0) {
+      return [404, { error: 'That student is not in this study group' }];
+    }
+    return [200, { removed: true }];
+  });
+}
+router.delete('/:groupId/members/:userId', teachers, removeMember);
 
 module.exports = router;
