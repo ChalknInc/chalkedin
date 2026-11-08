@@ -22,6 +22,23 @@ const endpoints = [
     body: ['title', 'description', 'due_date', 'points_possible'],
   },
   { name: 'Get assignments', method: 'GET', path: '/api/classes/:classId/assignments' },
+  { name: 'Get assignment', method: 'GET', path: '/api/classes/:classId/assignments/:assignmentId' },
+  {
+    name: 'Update assignment',
+    method: 'PUT',
+    path: '/api/classes/:classId/assignments/:assignmentId',
+    body: ['title', 'description', 'due_date', 'points_possible'],
+  },
+  { name: 'Delete assignment', method: 'DELETE', path: '/api/classes/:classId/assignments/:assignmentId' },
+  { name: 'Post announcement', method: 'POST', path: '/api/classes/:classId/announcements', body: ['title', 'body'] },
+  { name: 'Get announcements', method: 'GET', path: '/api/classes/:classId/announcements' },
+  {
+    name: 'Update announcement',
+    method: 'PUT',
+    path: '/api/classes/:classId/announcements/:announcementId',
+    body: ['title', 'body'],
+  },
+  { name: 'Delete announcement', method: 'DELETE', path: '/api/classes/:classId/announcements/:announcementId' },
 ]
 
 const NUMBER_FIELDS = ['points_possible']
