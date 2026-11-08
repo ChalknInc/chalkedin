@@ -172,17 +172,35 @@ function parseDueDate(value) {
   return { date };
 }
 
+// Returns an error message if an assignment's title, description or points are invalid, otherwise null.
+// Fields that are undefined are skipped, so edits can check only the fields they send.
+function checkAssignmentFields({ title, description, points }) {
+  if (title !== undefined && (typeof title !== 'string' || !title.trim())) return 'title is required';
+  if (title !== undefined && title.trim().length > 200) return 'title must be at most 200 characters';
+  if (description != null && typeof description !== 'string') return 'description must be text';
+  if (typeof description === 'string' && description.length > 5000) {
+    return 'description must be at most 5000 characters';
+  }
+  if (points !== undefined && (!Number.isInteger(points) || points < 1 || points > 10000)) {
+    return 'points_possible must be a whole number from 1 to 10000';
+  }
+  return null;
+}
+
 // Creates an assignment in the class. Role restricted to class teacher.
 async function createAssignment(req, res) {
   try {
-    const { title, description = null, due_date, points_possible: points = 100 } = req.body;
-    
+    const { title = null, description = null, due_date, points_possible: points = 100 } = req.body ?? {};
+
+    const fieldError = checkAssignmentFields({ title, description, points });
+    if (fieldError) return res.status(400).json({ error: fieldError });
+
     const { date: dueDate, error } = parseDueDate(due_date);
     if (error) return res.status(400).json({ error });
-    
+
     const [result] = await pool.execute(
       'insert into assignments (class_id, title, description, due_date, points_possible) values (?, ?, ?, ?, ?)',
-      [req.params.classId, title, description, dueDate, points]
+      [req.params.classId, title.trim(), description?.trim() || null, dueDate, points]
     );
     res.status(201).json({ id: result.insertId });
   } catch {
