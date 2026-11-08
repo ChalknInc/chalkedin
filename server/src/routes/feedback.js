@@ -150,4 +150,67 @@ async function votePost(req, res) {
 }
 router.put('/:postId/vote', students, votePost);
 
+const MAX_COMMENT_LENGTH = 1000;
+
+// Returns true if the feedback post exists in this class.
+async function postIsInClass(req) {
+  const [rows] = await pool.execute('select 1 from feedback_posts where id = ? and class_id = ?', [
+    req.params.postId,
+    req.params.classId,
+  ]);
+  return rows.length > 0;
+}
+
+// Comments on a feedback post. Students can comment anonymously; the teacher always
+// comments by name. Role restricted to class members.
+async function createComment(req, res) {
+  const { body, anonymous } = req.body ?? {};
+  const fieldError = checkFeedbackFields(body, anonymous, MAX_COMMENT_LENGTH);
+  if (fieldError) return res.status(400).json({ error: fieldError });
+  if (anonymous === true && req.classRole === 'teacher') {
+    return res.status(400).json({ error: "Teachers can't comment anonymously" });
+  }
+
+  try {
+    if (!(await postIsInClass(req))) {
+      return res.status(404).json({ error: 'Feedback not found' });
+    }
+    const [result] = await pool.execute(
+      'insert into feedback_comments (post_id, author_id, is_anonymous, body) values (?, ?, ?, ?)',
+      [req.params.postId, req.user.id, anonymous === true, body.trim()]
+    );
+    res.status(201).json({ id: result.insertId });
+  } catch {
+    res.status(500).json({ error: 'Could not post comment' });
+  }
+}
+router.post('/:postId/comments', members, createComment);
+
+// Gets a feedback post's comments, oldest first. Anonymous comments never include
+// who wrote them, for anyone, including the teacher. Role restricted to class members.
+async function getComments(req, res) {
+  try {
+    if (!(await postIsInClass(req))) {
+      return res.status(404).json({ error: 'Feedback not found' });
+    }
+    const [rows] = await pool.execute(
+      `select c.id, c.body, c.is_anonymous as anonymous, c.created_at,
+              if(c.is_anonymous, null, u.username) as author_username,
+              if(c.is_anonymous, null, u.display_name) as author_display_name,
+              if(c.is_anonymous, null, u.role) as author_role,
+              c.author_id = ? as is_mine
+         from feedback_comments c
+         join users u on u.id = c.author_id
+        where c.post_id = ?
+        order by c.created_at, c.id`,
+      [req.user.id, req.params.postId]
+    );
+    const comments = rows.map((row) => ({ ...row, anonymous: Boolean(row.anonymous), is_mine: Boolean(row.is_mine) }));
+    res.json({ comments });
+  } catch {
+    res.status(500).json({ error: 'Could not get comments' });
+  }
+}
+router.get('/:postId/comments', members, getComments);
+
 module.exports = router;
