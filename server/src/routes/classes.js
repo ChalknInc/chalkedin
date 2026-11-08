@@ -240,4 +240,71 @@ async function getAssignment(req, res) {
 }
 router.get('/:classId/assignments/:assignmentId', members, getAssignment);
 
+// The assignment fields a teacher can edit.
+const EDITABLE_ASSIGNMENT_FIELDS = ['title', 'description', 'due_date', 'points_possible'];
+
+// Edits an assignment, changing only the fields sent. Role restricted to class teacher.
+// Sending null or "" for description or due_date clears it.
+async function updateAssignment(req, res) {
+  const body = req.body ?? {};
+  const fields = EDITABLE_ASSIGNMENT_FIELDS.filter((field) => body[field] !== undefined);
+  if (fields.length === 0) {
+    return res.status(400).json({ error: `Send at least one of: ${EDITABLE_ASSIGNMENT_FIELDS.join(', ')}` });
+  }
+
+  const fieldError = checkAssignmentFields({
+    title: body.title,
+    description: body.description,
+    points: body.points_possible,
+  });
+  if (fieldError) return res.status(400).json({ error: fieldError });
+
+  const { date: dueDate, error } = fields.includes('due_date') ? parseDueDate(body.due_date) : {};
+  if (error) return res.status(400).json({ error });
+
+  const newValues = {
+    title: body.title?.trim(),
+    description: body.description?.trim() || null,
+    due_date: dueDate,
+    points_possible: body.points_possible,
+  };
+
+  try {
+    // Column names come from EDITABLE_ASSIGNMENT_FIELDS, never from the request, so this is safe to build.
+    const assignments = fields.map((field) => `${field} = ?`).join(', ');
+    const [result] = await pool.execute(
+      `update assignments set ${assignments} where id = ? and class_id = ?`,
+      [...fields.map((field) => newValues[field]), req.params.assignmentId, req.params.classId]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Assignment not found' });
+    }
+    res.json({ updated: true });
+  } catch {
+    res.status(500).json({ error: 'Could not update assignment' });
+  }
+}
+router.put('/:classId/assignments/:assignmentId', teachers, updateAssignment);
+
+// Deletes an assignment. Role restricted to class teacher.
+// The database refuses to delete an assignment that has submissions, so students' work is never lost.
+async function deleteAssignment(req, res) {
+  try {
+    const [result] = await pool.execute('delete from assignments where id = ? and class_id = ?', [
+      req.params.assignmentId,
+      req.params.classId,
+    ]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Assignment not found' });
+    }
+    res.json({ deleted: true });
+  } catch (err) {
+    if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+      return res.status(409).json({ error: 'Students have already submitted this assignment, so it cannot be deleted' });
+    }
+    res.status(500).json({ error: 'Could not delete assignment' });
+  }
+}
+router.delete('/:classId/assignments/:assignmentId', teachers, deleteAssignment);
+
 module.exports = router;
