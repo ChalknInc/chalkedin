@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Link} from 'react-router'
+import {Link, useNavigate} from 'react-router'
 
 // Login page for students and teachers.
 function LoginPage() {
@@ -7,17 +7,52 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("student");
 
-  function handleSubmit(e) {
+  // Error message variable
+  const [error, setError] = useState("");
+  
+  const navigate = useNavigate();
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-    });
+    setError("");
+
+    // Don't contact the server if a field is empty.
+    if (!username || !password) {
+      setError("Please enter your username and password");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (res.status === 401) {
+        setError("Invalid username or password");
+        setUsername("");
+        setPassword("");
+      } else if (res.status === 400) {
+        setError("Please enter your username and password");
+      } else if (!res.ok) {
+        setError("Something went wrong. Please try again.");
+      } else {
+        // Logged in: go to the home page and hand it the user from the response.
+        const data = await res.json();
+        navigate("/home", { state: { user: data.user } });
+      }
+    } catch {
+      // fetch throws when the server can't be reached.
+      setError("Something went wrong. Please try again.");
+    }
   }
+
   return (
     <main className="login-page">
       <h1>Login Page</h1>
+
+      {error && <p role="alert">{error}</p>}
 
       <form className="login-form" onSubmit={handleSubmit}>
         <div className="login-selection" role="radiogroup" aria-label="Log in as">

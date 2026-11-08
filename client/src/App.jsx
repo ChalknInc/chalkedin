@@ -108,6 +108,8 @@ function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      {/* Placeholder until the real home page is built. */}
+      <Route path="/home" element={<h1>Home (coming soon)</h1>} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )
