@@ -209,15 +209,35 @@ async function createAssignment(req, res) {
 }
 router.post('/:classId/assignments', teachers, createAssignment);
 
-// Gets the class's assignments.
+// Gets the class's assignments, soonest due first. Ones with no due date come last.
 async function getAssignments(req, res) {
   try {
-    const [rows] = await pool.execute('select * from assignments where class_id = ?', [req.params.classId]);
+    const [rows] = await pool.execute(
+      'select * from assignments where class_id = ? order by due_date is null, due_date, id',
+      [req.params.classId]
+    );
     res.json({ assignments: rows });
   } catch {
     res.status(500).json({ error: 'Could not get assignments' });
   }
 }
 router.get('/:classId/assignments', members, getAssignments);
+
+// Gets one of the class's assignments. An assignment from another class is not found.
+async function getAssignment(req, res) {
+  try {
+    const [rows] = await pool.execute('select * from assignments where id = ? and class_id = ?', [
+      req.params.assignmentId,
+      req.params.classId,
+    ]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Assignment not found' });
+    }
+    res.json({ assignment: rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Could not get assignment' });
+  }
+}
+router.get('/:classId/assignments/:assignmentId', members, getAssignment);
 
 module.exports = router;
