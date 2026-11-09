@@ -1,0 +1,32 @@
+/* Wireframe layout: gray boxes and borders only. */
+.student-dashboard {
+  font-family: system-ui, sans-serif;
+  color: #222;
+}
+
+.student-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  border-bottom: 1px solid #999;
+  background: #f0f0f0;
+}
+
+.student-dashboard-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.student-dashboard-main h1 {
+  margin-top: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ccc;
+}
+
+.student-dashboard-error {
+  border: 1px solid #999;
+  padding: 12px;
+  background: #fafafa;
+}

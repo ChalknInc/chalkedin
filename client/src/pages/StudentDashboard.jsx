@@ -1,0 +1,74 @@
+import { useEffect, useState } from 'react'
+import { getCurrentUser } from '../api/auth.js'
+import { getEnrolledClasses } from '../api/classes.js'
+import ClassesTable from '../components/ClassesTable.jsx'
+import './StudentDashboard.css'
+
+// The student's home page: a header and a table of their classes.
+function StudentDashboard() {
+  const [user, setUser] = useState(null)
+  const [classes, setClasses] = useState([])
+  // 'loading' | 'ready' | 'logged-out' | 'error'
+  const [status, setStatus] = useState('loading')
+  const [error, setError] = useState('')
+
+  // Loads the user and their classes once, when the page opens.
+  useEffect(() => {
+    let ignore = false // stops state updates if the page closes mid-request
+
+    async function load() {
+      try {
+        const me = await getCurrentUser()
+        if (ignore) return
+        if (!me) {
+          setStatus('logged-out')
+          return
+        }
+        const enrolled = await getEnrolledClasses()
+        if (ignore) return
+        setUser(me)
+        setClasses(enrolled)
+        setStatus('ready')
+      } catch (err) {
+        if (ignore) return
+        // fetch throws a TypeError when the server isn't running.
+        setError(err instanceof TypeError ? 'Could not reach the server' : err.message)
+        setStatus('error')
+      }
+    }
+
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  return (
+    <div className="student-dashboard">
+      <header className="student-dashboard-header">
+        <strong>ChalkedIn</strong>
+        {user && <span>Logged in as {user.username}</span>}
+      </header>
+
+      <main className="student-dashboard-main">
+        <h1>Dashboard</h1>
+
+        {status === 'loading' && <p>Loading your classes...</p>}
+
+        {status === 'logged-out' && <p>You need to log in to see your classes.</p>}
+
+        {status === 'error' && <p className="student-dashboard-error">{error}</p>}
+
+        {status === 'ready' && (
+          <section>
+            <h2>My classes</h2>
+            {user.role !== 'student' && <p>You are logged in as a teacher, so no enrolled classes are shown.</p>}
+            <ClassesTable classes={classes} />
+          </section>
+        )}
+      </main>
+    </div>
+  )
+}
+
+export default StudentDashboard
