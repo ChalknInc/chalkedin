@@ -221,7 +221,9 @@ async function submitAssignment(req, res) {
     }
     await pool.execute(
       `insert into submissions (assignment_id, student_id, text) values (?, ?, ?)
-       on duplicate key update text = ?, submitted_at = current_timestamp`,
+       on duplicate key update
+         text = if(graded_at is null, ?, text),
+         submitted_at = if(graded_at is null, current_timestamp, submitted_at)`,
       [req.params.assignmentId, req.user.id, text, text]
     );
     res.json({ submitted: true });
