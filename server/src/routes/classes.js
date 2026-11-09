@@ -267,8 +267,12 @@ router.get('/:classId/assignments/:assignmentId/submissions', teachers, requireC
 
 // PUT route that lets the teacher grade a submission
 async function gradeSubmission(req, res) {
+  const { score, feedback = null } = req.body ?? {};
+  const max = req.assignment.points_possible;
+  if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > max) {
+    return res.status(400).json({ error: `score must be a number from 0 to ${max}` });
+  }
   try {
-    const { score, feedback = null } = req.body;
     const [result] = await pool.execute(
       `update submissions set score = ?, feedback = ?, graded_at = current_timestamp
         where id = ? and assignment_id = ?`,
