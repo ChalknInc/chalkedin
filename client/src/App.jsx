@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import StudentDashboard from './pages/StudentDashboard.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
@@ -94,15 +95,30 @@ function EndpointTester({ endpoint }) {
 }
 
 // Lists a tester for every backend endpoint.
-function App() {
+function ApiTester() {
   return (
     <main>
       <h1>ChalkedIn API tester</h1>
+      <p><a href="#dashboard">Open the student dashboard</a></p>
       {endpoints.map((endpoint) => (
         <EndpointTester key={endpoint.name} endpoint={endpoint} />
       ))}
     </main>
   )
 }
+
+function App() {
+  const [hash, setHash] = useState(window.location.hash)
+
+  // Re-renders when the URL hash changes (clicking a # link, or back/forward).
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  return hash === '#dashboard' ? <StudentDashboard /> : <ApiTester />
+}
+
 
 export default App

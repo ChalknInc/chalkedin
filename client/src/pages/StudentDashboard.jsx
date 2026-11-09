@@ -48,6 +48,7 @@ function StudentDashboard() {
       <header className="student-dashboard-header">
         <strong>ChalkedIn</strong>
         {user && <span>Logged in as {user.username}</span>}
+        <a href="#">API tester</a>
       </header>
 
       <main className="student-dashboard-main">
