@@ -278,7 +278,10 @@ async function gradeSubmission(req, res) {
         where id = ? and assignment_id = ?`,
       [score, feedback, req.params.submissionId, req.params.assignmentId]
     );
-    res.json({ graded: result.affectedRows });
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Submission not found' });
+    }
+    res.json({ graded: true });
   } catch {
     res.status(500).json({ error: 'Could not grade submission' });
   }
