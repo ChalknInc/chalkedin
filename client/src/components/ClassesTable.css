@@ -1,0 +1,28 @@
+/* Wireframe styling: plain borders and gray headers, no colors yet. */
+.classes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.classes-table th,
+.classes-table td {
+  border: 1px solid #999;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.classes-table th {
+  background: #eee;
+  font-weight: 600;
+}
+
+.classes-table tbody tr:hover {
+  background: #f6f6f6;
+}
+
+.classes-table-empty {
+  border: 1px dashed #999;
+  padding: 16px;
+  color: #555;
+}
