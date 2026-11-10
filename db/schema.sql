@@ -59,6 +59,20 @@ create table submissions (
   foreign key (student_id) references users(id)
 );
 
+-- Posts from the teacher to the whole class. The title is optional.
+-- updated_at is set when the post is edited, so it stays null until then.
+create table announcements (
+  id         bigint auto_increment primary key,
+  class_id   bigint not null,
+  author_id  bigint not null,
+  title      varchar(200),
+  body       text not null,
+  created_at datetime not null default current_timestamp,
+  updated_at datetime,
+  foreign key (class_id) references classes(id),
+  foreign key (author_id) references users(id)
+);
+
 -- Feedback students post on their class's feedback board. When is_anonymous is
 -- set, the API never shows who wrote it, not even to the teacher. author_id is
 -- still stored so authors can delete their own posts and can't vote on them.

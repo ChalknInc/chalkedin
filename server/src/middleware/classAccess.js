@@ -40,4 +40,21 @@ function requireClassRole(role) {
   };
 }
 
-module.exports = { requireClassMember, requireClassRole };
+// Checks the assignment is in this class and keeps it on req.assignment
+async function requireClassAssignment(req, res, next) {
+  try {
+    const [rows] = await pool.execute(
+      'select * from assignments where id = ? and class_id = ?',
+      [req.params.assignmentId, req.params.classId]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Assignment not found' });
+    }
+    req.assignment = rows[0];
+    next();
+  } catch {
+    res.status(500).json({ error: 'Could not check assignment' });
+  }
+}
+
+module.exports = { requireClassMember, requireClassRole, requireClassAssignment };

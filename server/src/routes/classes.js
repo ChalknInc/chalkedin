@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
-const { requireClassMember, requireClassRole } = require('../middleware/classAccess');
+const { requireClassMember, requireClassRole, requireClassAssignment } = require('../middleware/classAccess');
 
 const router = express.Router();
 
@@ -146,7 +146,8 @@ async function searchStudents(req, res) {
 router.get('/:classId/students/search', teachers, searchStudents);
 
 // Checks if the due_date is valid and not in the past, rejecting days that don't exist like 2026-02-31. A date with no time means the end of that day.
-function parseDueDate(value) {
+// currentDueDate is the date being edited, if any: it's allowed even if it has passed, since it isn't changing.
+function parseDueDate(value, currentDueDate = null) {
   if (value == null || value === '') return { date: null };
 
   const isDateOnly = typeof value === 'string' && ISO_DATE.test(value);
@@ -167,22 +168,42 @@ function parseDueDate(value) {
   if (year < thisYear - 1 || year > thisYear + 5) {
     return { error: `due_date year ${year} looks wrong` };
   }
-  if (date < new Date()) return { error: 'due_date cannot be in the past' };
+  if (date < new Date() && date.getTime() !== currentDueDate?.getTime()) {
+    return { error: 'due_date cannot be in the past' };
+  }
 
   return { date };
+}
+
+// Returns an error message if an assignment's title, description or points are invalid, otherwise null.
+// Fields that are undefined are skipped, so edits can check only the fields they send.
+function checkAssignmentFields({ title, description, points }) {
+  if (title !== undefined && (typeof title !== 'string' || !title.trim())) return 'title is required';
+  if (title !== undefined && title.trim().length > 200) return 'title must be at most 200 characters';
+  if (description != null && typeof description !== 'string') return 'description must be text';
+  if (typeof description === 'string' && description.length > 5000) {
+    return 'description must be at most 5000 characters';
+  }
+  if (points !== undefined && (!Number.isInteger(points) || points < 1 || points > 10000)) {
+    return 'points_possible must be a whole number from 1 to 10000';
+  }
+  return null;
 }
 
 // Creates an assignment in the class. Role restricted to class teacher.
 async function createAssignment(req, res) {
   try {
-    const { title, description = null, due_date, points_possible: points = 100 } = req.body;
-    
+    const { title = null, description = null, due_date, points_possible: points = 100 } = req.body ?? {};
+
+    const fieldError = checkAssignmentFields({ title, description, points });
+    if (fieldError) return res.status(400).json({ error: fieldError });
+
     const { date: dueDate, error } = parseDueDate(due_date);
     if (error) return res.status(400).json({ error });
-    
+
     const [result] = await pool.execute(
       'insert into assignments (class_id, title, description, due_date, points_possible) values (?, ?, ?, ?, ?)',
-      [req.params.classId, title, description, dueDate, points]
+      [req.params.classId, title.trim(), description?.trim() || null, dueDate, points]
     );
     res.status(201).json({ id: result.insertId });
   } catch {
@@ -191,15 +212,281 @@ async function createAssignment(req, res) {
 }
 router.post('/:classId/assignments', teachers, createAssignment);
 
-// Gets the class's assignments.
+// Gets the class's assignments, soonest due first. Ones with no due date come last.
 async function getAssignments(req, res) {
   try {
-    const [rows] = await pool.execute('select * from assignments where class_id = ?', [req.params.classId]);
+    const [rows] = await pool.execute(
+      'select * from assignments where class_id = ? order by due_date is null, due_date, id',
+      [req.params.classId]
+    );
     res.json({ assignments: rows });
   } catch {
     res.status(500).json({ error: 'Could not get assignments' });
   }
 }
 router.get('/:classId/assignments', members, getAssignments);
+
+// Gets one of the class's assignments. An assignment from another class is not found.
+function getAssignment(req, res) {
+  res.json({ assignment: req.assignment });
+}
+router.get('/:classId/assignments/:assignmentId', members, requireClassAssignment, getAssignment);
+
+// The assignment fields a teacher can edit.
+const EDITABLE_ASSIGNMENT_FIELDS = ['title', 'description', 'due_date', 'points_possible'];
+
+// Edits an assignment, changing only the fields sent. Role restricted to class teacher.
+// Sending null or "" for description or due_date clears it. A due date that has passed
+// can be sent again unchanged, so an edit form can resend it when fixing an overdue assignment.
+// points_possible can't go below a score the teacher already gave.
+async function updateAssignment(req, res) {
+  const body = req.body ?? {};
+  const fields = EDITABLE_ASSIGNMENT_FIELDS.filter((field) => body[field] !== undefined);
+  if (fields.length === 0) {
+    return res.status(400).json({ error: `Send at least one of: ${EDITABLE_ASSIGNMENT_FIELDS.join(', ')}` });
+  }
+
+  const fieldError = checkAssignmentFields({
+    title: body.title,
+    description: body.description,
+    points: body.points_possible,
+  });
+  if (fieldError) return res.status(400).json({ error: fieldError });
+
+  const { date: dueDate, error } = fields.includes('due_date')
+    ? parseDueDate(body.due_date, req.assignment.due_date)
+    : {};
+  if (error) return res.status(400).json({ error });
+
+  const newValues = {
+    title: body.title?.trim(),
+    description: body.description?.trim() || null,
+    due_date: dueDate,
+    points_possible: body.points_possible,
+  };
+
+  try {
+    // Column names come from EDITABLE_ASSIGNMENT_FIELDS, never from the request, so this is safe to build.
+    const assignments = fields.map((field) => `${field} = ?`).join(', ');
+    let sql = `update assignments set ${assignments} where id = ?`;
+    const values = [...fields.map((field) => newValues[field]), req.params.assignmentId];
+    if (fields.includes('points_possible')) {
+      // Only updates if no submission is graded above the new points.
+      sql += ' and ? >= (select coalesce(max(score), 0) from submissions where assignment_id = ?)';
+      values.push(body.points_possible, req.params.assignmentId);
+    }
+    const [result] = await pool.execute(sql, values);
+    if (result.affectedRows === 0) {
+      return res.status(409).json({ error: 'A submission is already graded higher than that many points' });
+    }
+    res.json({ updated: true });
+  } catch {
+    res.status(500).json({ error: 'Could not update assignment' });
+  }
+}
+router.put('/:classId/assignments/:assignmentId', teachers, requireClassAssignment, updateAssignment);
+
+// Deletes an assignment. Role restricted to class teacher.
+// The database refuses to delete an assignment that has submissions, so students' work is never lost.
+async function deleteAssignment(req, res) {
+  try {
+    await pool.execute('delete from assignments where id = ?', [req.params.assignmentId]);
+    res.json({ deleted: true });
+  } catch (err) {
+    if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+      return res.status(409).json({ error: 'Students have already submitted this assignment, so it cannot be deleted' });
+    }
+    res.status(500).json({ error: 'Could not delete assignment' });
+  }
+}
+router.delete('/:classId/assignments/:assignmentId', teachers, requireClassAssignment, deleteAssignment);
+
+// Returns an error message if an announcement's title or body is invalid, otherwise null.
+// Fields that are undefined are skipped, so edits can check only the fields they send.
+function checkAnnouncementFields({ title, body }) {
+  if (title != null && typeof title !== 'string') return 'title must be text';
+  if (typeof title === 'string' && title.trim().length > 200) return 'title must be at most 200 characters';
+  if (body !== undefined && (typeof body !== 'string' || !body.trim())) return 'body is required';
+  if (body !== undefined && body.length > 5000) return 'body must be at most 5000 characters';
+  return null;
+}
+
+// Posts an announcement to the whole class. Role restricted to class teacher.
+async function createAnnouncement(req, res) {
+  const { title = null, body = null } = req.body ?? {};
+  const fieldError = checkAnnouncementFields({ title, body });
+  if (fieldError) return res.status(400).json({ error: fieldError });
+
+  try {
+    const [result] = await pool.execute(
+      'insert into announcements (class_id, author_id, title, body) values (?, ?, ?, ?)',
+      [req.params.classId, req.user.id, title?.trim() || null, body.trim()]
+    );
+    res.status(201).json({ id: result.insertId });
+  } catch {
+    res.status(500).json({ error: 'Could not create announcement' });
+  }
+}
+router.post('/:classId/announcements', teachers, createAnnouncement);
+
+// Gets the class's announcements and who posted them, newest first.
+async function getAnnouncements(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select a.*, u.username as author_username, u.display_name as author_display_name
+         from announcements a
+         join users u on u.id = a.author_id
+        where a.class_id = ?
+        order by a.created_at desc, a.id desc`,
+      [req.params.classId]
+    );
+    res.json({ announcements: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get announcements' });
+  }
+}
+router.get('/:classId/announcements', members, getAnnouncements);
+
+// Edits an announcement, changing only the fields sent, and records when it was edited.
+// Sending null or "" for the title clears it. Role restricted to class teacher.
+async function updateAnnouncement(req, res) {
+  const { title, body } = req.body ?? {};
+  if (title === undefined && body === undefined) {
+    return res.status(400).json({ error: 'Send at least one of: title, body' });
+  }
+  const fieldError = checkAnnouncementFields({ title, body });
+  if (fieldError) return res.status(400).json({ error: fieldError });
+
+  const assignments = [];
+  const values = [];
+  if (title !== undefined) {
+    assignments.push('title = ?');
+    values.push(title?.trim() || null);
+  }
+  if (body !== undefined) {
+    assignments.push('body = ?');
+    values.push(body.trim());
+  }
+
+  try {
+    const [result] = await pool.execute(
+      `update announcements set ${assignments.join(', ')}, updated_at = current_timestamp
+        where id = ? and class_id = ?`,
+      [...values, req.params.announcementId, req.params.classId]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Announcement not found' });
+    }
+    res.json({ updated: true });
+  } catch {
+    res.status(500).json({ error: 'Could not update announcement' });
+  }
+}
+router.put('/:classId/announcements/:announcementId', teachers, updateAnnouncement);
+
+// Deletes an announcement. Role restricted to class teacher.
+async function deleteAnnouncement(req, res) {
+  try {
+    const [result] = await pool.execute('delete from announcements where id = ? and class_id = ?', [
+      req.params.announcementId,
+      req.params.classId,
+    ]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Announcement not found' });
+    }
+    res.json({ deleted: true });
+  } catch {
+    res.status(500).json({ error: 'Could not delete announcement' });
+  }
+}
+router.delete('/:classId/announcements/:announcementId', teachers, deleteAnnouncement);
+
+// PUT route that lets students submit text for an assignment
+async function submitAssignment(req, res) {
+  const text = req.body?.text;
+  if (typeof text !== 'string' || text.trim() === '') {
+    return res.status(400).json({ error: 'text is required' });
+  }
+  if (req.assignment.due_date && req.assignment.due_date < new Date()) {
+    return res.status(403).json({ error: 'The due date has passed' });
+  }
+  try {
+    const [rows] = await pool.execute(
+      'select graded_at from submissions where assignment_id = ? and student_id = ?',
+      [req.params.assignmentId, req.user.id]
+    );
+    if (rows[0]?.graded_at) {
+      return res.status(409).json({ error: 'Already graded, so it cannot be resubmitted' });
+    }
+    await pool.execute(
+      `insert into submissions (assignment_id, student_id, text) values (?, ?, ?)
+       on duplicate key update
+         text = if(graded_at is null, ?, text),
+         submitted_at = if(graded_at is null, current_timestamp, submitted_at)`,
+      [req.params.assignmentId, req.user.id, text, text]
+    );
+    res.json({ submitted: true });
+  } catch {
+    res.status(500).json({ error: 'Could not submit assignment' });
+  }
+}
+router.put('/:classId/assignments/:assignmentId/submission', students, requireClassAssignment, submitAssignment);
+
+// GET route that gets a student's own submissions and grades
+async function getMySubmissions(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select s.*
+         from submissions s
+         join assignments a on a.id = s.assignment_id
+        where a.class_id = ? and s.student_id = ?`,
+      [req.params.classId, req.user.id]
+    );
+    res.json({ submissions: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get submissions' });
+  }
+}
+router.get('/:classId/my-submissions', members, getMySubmissions);
+
+// GET route that gets all submissions for an assignment (teacher only)
+async function getSubmissions(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select s.*, u.username, u.display_name
+         from submissions s
+         join users u on u.id = s.student_id
+        where s.assignment_id = ?`,
+      [req.params.assignmentId]
+    );
+    res.json({ submissions: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get submissions' });
+  }
+}
+router.get('/:classId/assignments/:assignmentId/submissions', teachers, requireClassAssignment, getSubmissions);
+
+// PUT route that lets the teacher grade a submission
+async function gradeSubmission(req, res) {
+  const { score, feedback = null } = req.body ?? {};
+  const max = req.assignment.points_possible;
+  if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > max) {
+    return res.status(400).json({ error: `score must be a number from 0 to ${max}` });
+  }
+  try {
+    const [result] = await pool.execute(
+      `update submissions set score = ?, feedback = ?, graded_at = current_timestamp
+        where id = ? and assignment_id = ?`,
+      [score, feedback, req.params.submissionId, req.params.assignmentId]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Submission not found' });
+    }
+    res.json({ graded: true });
+  } catch {
+    res.status(500).json({ error: 'Could not grade submission' });
+  }
+}
+router.put('/:classId/assignments/:assignmentId/submissions/:submissionId/grade', teachers, requireClassAssignment, gradeSubmission);
 
 module.exports = router;
