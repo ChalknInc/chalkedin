@@ -125,19 +125,23 @@ router.get('/:groupId', members, getGroup);
 async function deleteGroup(req, res) {
   const connection = await pool.getConnection();
   try {
-    const [rows] = await connection.execute('select creator_id from study_groups where id = ? and class_id = ?', [
-      req.params.groupId,
-      req.params.classId,
-    ]);
+    // Locking the group makes joins and assignments to it wait until it's deleted, then
+    // find it gone, so none can slip in between deleting the members and deleting the group.
+    await connection.beginTransaction();
+    const [rows] = await connection.execute(
+      'select creator_id from study_groups where id = ? and class_id = ? for update',
+      [req.params.groupId, req.params.classId]
+    );
     if (rows.length === 0) {
+      await connection.rollback();
       return res.status(404).json({ error: 'Study group not found' });
     }
     if (Number(rows[0].creator_id) !== Number(req.user.id) && req.classRole !== 'teacher') {
+      await connection.rollback();
       return res.status(403).json({ error: 'Only the group creator or the class teacher can delete this group' });
     }
 
-    // The memberships reference the group, so they go first, all in one transaction.
-    await connection.beginTransaction();
+    // The memberships reference the group, so they go first.
     await connection.execute('delete from study_group_members where group_id = ?', [req.params.groupId]);
     await connection.execute('delete from study_groups where id = ?', [req.params.groupId]);
     await connection.commit();
