@@ -86,19 +86,23 @@ router.get('/', members, getPosts);
 async function deletePost(req, res) {
   const connection = await pool.getConnection();
   try {
+    // Locking the post makes new votes and comments on it wait until it's deleted, then fail,
+    // so none can slip in between deleting the comments and deleting the post.
+    await connection.beginTransaction();
     const [rows] = await connection.execute(
-      'select author_id from feedback_posts where id = ? and class_id = ?',
+      'select author_id from feedback_posts where id = ? and class_id = ? for update',
       [req.params.postId, req.params.classId]
     );
     if (rows.length === 0) {
+      await connection.rollback();
       return res.status(404).json({ error: 'Feedback not found' });
     }
     if (Number(rows[0].author_id) !== Number(req.user.id) && req.classRole !== 'teacher') {
+      await connection.rollback();
       return res.status(403).json({ error: 'Only the author or the class teacher can delete this' });
     }
 
-    // The votes and comments reference the post, so they go first, all in one transaction.
-    await connection.beginTransaction();
+    // The votes and comments reference the post, so they go first.
     await connection.execute('delete from feedback_votes where post_id = ?', [req.params.postId]);
     await connection.execute('delete from feedback_comments where post_id = ?', [req.params.postId]);
     await connection.execute('delete from feedback_posts where id = ?', [req.params.postId]);
@@ -144,7 +148,11 @@ async function votePost(req, res) {
       );
     }
     res.json({ my_vote: value });
-  } catch {
+  } catch (err) {
+    if (err.code === 'ER_NO_REFERENCED_ROW_2') {
+      // The post was deleted while the vote was being saved.
+      return res.status(404).json({ error: 'Feedback not found' });
+    }
     res.status(500).json({ error: 'Could not save vote' });
   }
 }
@@ -180,7 +188,11 @@ async function createComment(req, res) {
       [req.params.postId, req.user.id, anonymous === true, body.trim()]
     );
     res.status(201).json({ id: result.insertId });
-  } catch {
+  } catch (err) {
+    if (err.code === 'ER_NO_REFERENCED_ROW_2') {
+      // The post was deleted while the comment was being saved.
+      return res.status(404).json({ error: 'Feedback not found' });
+    }
     res.status(500).json({ error: 'Could not post comment' });
   }
 }
