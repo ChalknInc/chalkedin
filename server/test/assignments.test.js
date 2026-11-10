@@ -1,64 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { randomUsername, startServer, cookieFrom, pool } = require('./helpers');
+const { useTestApp, pool } = require('./helpers');
 
-const server = startServer();
-let baseUrl;
-const createdUsernames = [];
-
-test.before(async () => {
-  baseUrl = await server.start();
-});
-
-test.after(async () => {
-  await server.stop();
-  if (createdUsernames.length > 0) {
-    // Rows that reference classes and users must go first.
-    const teacherClasses = 'select id from classes where teacher_id in (select id from users where username in (?))';
-    await pool.query(
-      `delete from submissions where assignment_id in (select id from assignments where class_id in (${teacherClasses}))`,
-      [createdUsernames]
-    );
-    await pool.query(`delete from assignments where class_id in (${teacherClasses})`, [createdUsernames]);
-    await pool.query(`delete from enrollments where class_id in (${teacherClasses})`, [createdUsernames]);
-    await pool.query(
-      'delete from classes where teacher_id in (select id from users where username in (?))',
-      [createdUsernames]
-    );
-    await pool.query('delete from users where username in (?)', [createdUsernames]);
-  }
-  await pool.end();
-});
-
-async function registerAndLogin(role) {
-  const username = randomUsername();
-  createdUsernames.push(username);
-  const res = await fetch(`${baseUrl}/api/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password: 'testpass123', role }),
-  });
-  const data = await res.json();
-  return { username, id: data.user.id, cookie: cookieFrom(res) };
-}
-
-function send(method, path, cookie, body) {
-  return fetch(`${baseUrl}${path}`, {
-    method,
-    headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}) },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-}
-
-// Creates a class taught by the teacher with the given students in it.
-async function createClassWith(teacher, students = []) {
-  const res = await send('POST', '/api/classes', teacher.cookie, { name: `Class ${randomUsername()}` });
-  const classId = (await res.json()).class.id;
-  for (const student of students) {
-    await send('POST', `/api/classes/${classId}/students`, teacher.cookie, { username: student.username });
-  }
-  return classId;
-}
+const { send, registerAndLogin, createClassWith } = useTestApp();
 
 async function createAssignment(teacher, classId, body) {
   const res = await send('POST', `/api/classes/${classId}/assignments`, teacher.cookie, body);
@@ -193,14 +137,41 @@ test('an assignment that a student submitted cannot be deleted', async () => {
   const student = await registerAndLogin('student');
   const classId = await createClassWith(teacher, [student]);
   const id = await createAssignment(teacher, classId, { title: 'HW 1' });
-  // There's no submit route yet, so add the submission directly.
-  await pool.execute('insert into submissions (assignment_id, student_id, text) values (?, ?, ?)', [
-    id,
-    student.id,
-    'My answer',
-  ]);
+  await send('PUT', `/api/classes/${classId}/assignments/${id}/submission`, student.cookie, { text: 'My answer' });
   const path = `/api/classes/${classId}/assignments/${id}`;
 
   assert.equal((await send('DELETE', path, teacher.cookie)).status, 409);
   assert.equal((await send('GET', path, teacher.cookie)).status, 200);
+});
+
+test('points cannot be lowered below a score the teacher already gave', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const student = await registerAndLogin('student');
+  const classId = await createClassWith(teacher, [student]);
+  const id = await createAssignment(teacher, classId, { title: 'Essay', points_possible: 100 });
+  const path = `/api/classes/${classId}/assignments/${id}`;
+  await send('PUT', `${path}/submission`, student.cookie, { text: 'My essay' });
+  const { submissions } = await (await send('GET', `${path}/submissions`, teacher.cookie)).json();
+  await send('PUT', `${path}/submissions/${submissions[0].id}/grade`, teacher.cookie, { score: 92 });
+
+  assert.equal((await send('PUT', path, teacher.cookie, { points_possible: 50 })).status, 409);
+  assert.equal((await send('PUT', path, teacher.cookie, { points_possible: 100 })).status, 200);
+  assert.equal((await send('PUT', path, teacher.cookie, { points_possible: 92 })).status, 200);
+  const { assignment } = await (await send('GET', path, teacher.cookie)).json();
+  assert.equal(assignment.points_possible, 92);
+});
+
+test('an overdue assignment can be edited when its due date is sent unchanged', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const classId = await createClassWith(teacher);
+  const id = await createAssignment(teacher, classId, { title: 'HW 1' });
+  // Assignments can't be created with a past due date, so set it directly.
+  await pool.execute('update assignments set due_date = ? where id = ?', [new Date(Date.now() - 24 * 60 * 60 * 1000), id]);
+  const path = `/api/classes/${classId}/assignments/${id}`;
+  const { assignment } = await (await send('GET', path, teacher.cookie)).json();
+
+  const sameDate = { title: 'HW 1 (typo fixed)', due_date: assignment.due_date };
+  assert.equal((await send('PUT', path, teacher.cookie, sameDate)).status, 200);
+  const otherPastDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+  assert.equal((await send('PUT', path, teacher.cookie, { due_date: otherPastDate })).status, 400);
 });

@@ -1,60 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { randomUsername, startServer, cookieFrom, pool } = require('./helpers');
+const { useTestApp } = require('./helpers');
 
-const server = startServer();
-let baseUrl;
-const createdUsernames = [];
-
-test.before(async () => {
-  baseUrl = await server.start();
-});
-
-test.after(async () => {
-  await server.stop();
-  if (createdUsernames.length > 0) {
-    // Rows that reference classes and users must go first.
-    const teacherClasses = 'select id from classes where teacher_id in (select id from users where username in (?))';
-    await pool.query(`delete from announcements where class_id in (${teacherClasses})`, [createdUsernames]);
-    await pool.query(`delete from enrollments where class_id in (${teacherClasses})`, [createdUsernames]);
-    await pool.query(
-      'delete from classes where teacher_id in (select id from users where username in (?))',
-      [createdUsernames]
-    );
-    await pool.query('delete from users where username in (?)', [createdUsernames]);
-  }
-  await pool.end();
-});
-
-async function registerAndLogin(role) {
-  const username = randomUsername();
-  createdUsernames.push(username);
-  const res = await fetch(`${baseUrl}/api/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password: 'testpass123', role }),
-  });
-  const data = await res.json();
-  return { username, id: data.user.id, cookie: cookieFrom(res) };
-}
-
-function send(method, path, cookie, body) {
-  return fetch(`${baseUrl}${path}`, {
-    method,
-    headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}) },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-}
-
-// Creates a class taught by the teacher with the given students in it.
-async function createClassWith(teacher, students = []) {
-  const res = await send('POST', '/api/classes', teacher.cookie, { name: `Class ${randomUsername()}` });
-  const classId = (await res.json()).class.id;
-  for (const student of students) {
-    await send('POST', `/api/classes/${classId}/students`, teacher.cookie, { username: student.username });
-  }
-  return classId;
-}
+const { send, registerAndLogin, createClassWith } = useTestApp();
 
 async function postAnnouncement(teacher, classId, body) {
   const res = await send('POST', `/api/classes/${classId}/announcements`, teacher.cookie, body);
