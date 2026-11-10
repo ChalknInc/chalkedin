@@ -1,25 +1,56 @@
 import {useState} from 'react'
 import {Link} from 'react-router'
 
-// Login page for students and teachers.
+// Sign-up page for students and teachers.
 function SignupPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [role, setRole] = useState("student");
 
-  function handleSubmit(e) {
+  // Error message variable
+  const [error, setError] = useState("");
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    console.log("Submit Clicked!");
-    console.log(`Role: ${role}`);
-    console.log(`Username: ${username}`)
-    console.log(`Password: ${password}`);
-    console.log(`Confirm Password: ${confirmPassword}`)
+    setError("");
+
+    // Don't contact the server if a field is empty or the passwords differ.
+    if (!username || !password || !confirmPassword) {
+      setError("Please fill out all fields");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, role }),
+      });
+
+      if (res.status === 400 || res.status === 409) {
+        // The server's message says what to fix, e.g. "Username is already taken".
+        const data = await res.json();
+        setError(data.error);
+      } else if (!res.ok) {
+        setError("Something went wrong. Please try again.");
+      }
+      // TODO: decide what happens after a successful sign-up (the server has already logged the user in).
+    } catch {
+      // fetch throws when the server can't be reached.
+      setError("Something went wrong. Please try again.");
+    }
   }
 
   return (
     <main className="signup-page">
       <h1>Sign Up Page</h1>
+
+      {error && <p role="alert">{error}</p>}
 
       <form className="signup-form" onSubmit={handleSubmit}>
         <div className="signup-selection" role="radiogroup" aria-label="Sign up as">
