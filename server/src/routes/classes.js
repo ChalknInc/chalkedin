@@ -146,7 +146,8 @@ async function searchStudents(req, res) {
 router.get('/:classId/students/search', teachers, searchStudents);
 
 // Checks if the due_date is valid and not in the past, rejecting days that don't exist like 2026-02-31. A date with no time means the end of that day.
-function parseDueDate(value) {
+// currentDueDate is the date being edited, if any: it's allowed even if it has passed, since it isn't changing.
+function parseDueDate(value, currentDueDate = null) {
   if (value == null || value === '') return { date: null };
 
   const isDateOnly = typeof value === 'string' && ISO_DATE.test(value);
@@ -167,7 +168,9 @@ function parseDueDate(value) {
   if (year < thisYear - 1 || year > thisYear + 5) {
     return { error: `due_date year ${year} looks wrong` };
   }
-  if (date < new Date()) return { error: 'due_date cannot be in the past' };
+  if (date < new Date() && date.getTime() !== currentDueDate?.getTime()) {
+    return { error: 'due_date cannot be in the past' };
+  }
 
   return { date };
 }
@@ -224,27 +227,18 @@ async function getAssignments(req, res) {
 router.get('/:classId/assignments', members, getAssignments);
 
 // Gets one of the class's assignments. An assignment from another class is not found.
-async function getAssignment(req, res) {
-  try {
-    const [rows] = await pool.execute('select * from assignments where id = ? and class_id = ?', [
-      req.params.assignmentId,
-      req.params.classId,
-    ]);
-    if (rows.length === 0) {
-      return res.status(404).json({ error: 'Assignment not found' });
-    }
-    res.json({ assignment: rows[0] });
-  } catch {
-    res.status(500).json({ error: 'Could not get assignment' });
-  }
+function getAssignment(req, res) {
+  res.json({ assignment: req.assignment });
 }
-router.get('/:classId/assignments/:assignmentId', members, getAssignment);
+router.get('/:classId/assignments/:assignmentId', members, requireClassAssignment, getAssignment);
 
 // The assignment fields a teacher can edit.
 const EDITABLE_ASSIGNMENT_FIELDS = ['title', 'description', 'due_date', 'points_possible'];
 
 // Edits an assignment, changing only the fields sent. Role restricted to class teacher.
-// Sending null or "" for description or due_date clears it.
+// Sending null or "" for description or due_date clears it. A due date that has passed
+// can be sent again unchanged, so an edit form can resend it when fixing an overdue assignment.
+// points_possible can't go below a score the teacher already gave.
 async function updateAssignment(req, res) {
   const body = req.body ?? {};
   const fields = EDITABLE_ASSIGNMENT_FIELDS.filter((field) => body[field] !== undefined);
@@ -259,7 +253,9 @@ async function updateAssignment(req, res) {
   });
   if (fieldError) return res.status(400).json({ error: fieldError });
 
-  const { date: dueDate, error } = fields.includes('due_date') ? parseDueDate(body.due_date) : {};
+  const { date: dueDate, error } = fields.includes('due_date')
+    ? parseDueDate(body.due_date, req.assignment.due_date)
+    : {};
   if (error) return res.status(400).json({ error });
 
   const newValues = {
@@ -272,31 +268,29 @@ async function updateAssignment(req, res) {
   try {
     // Column names come from EDITABLE_ASSIGNMENT_FIELDS, never from the request, so this is safe to build.
     const assignments = fields.map((field) => `${field} = ?`).join(', ');
-    const [result] = await pool.execute(
-      `update assignments set ${assignments} where id = ? and class_id = ?`,
-      [...fields.map((field) => newValues[field]), req.params.assignmentId, req.params.classId]
-    );
+    let sql = `update assignments set ${assignments} where id = ?`;
+    const values = [...fields.map((field) => newValues[field]), req.params.assignmentId];
+    if (fields.includes('points_possible')) {
+      // Only updates if no submission is graded above the new points.
+      sql += ' and ? >= (select coalesce(max(score), 0) from submissions where assignment_id = ?)';
+      values.push(body.points_possible, req.params.assignmentId);
+    }
+    const [result] = await pool.execute(sql, values);
     if (result.affectedRows === 0) {
-      return res.status(404).json({ error: 'Assignment not found' });
+      return res.status(409).json({ error: 'A submission is already graded higher than that many points' });
     }
     res.json({ updated: true });
   } catch {
     res.status(500).json({ error: 'Could not update assignment' });
   }
 }
-router.put('/:classId/assignments/:assignmentId', teachers, updateAssignment);
+router.put('/:classId/assignments/:assignmentId', teachers, requireClassAssignment, updateAssignment);
 
 // Deletes an assignment. Role restricted to class teacher.
 // The database refuses to delete an assignment that has submissions, so students' work is never lost.
 async function deleteAssignment(req, res) {
   try {
-    const [result] = await pool.execute('delete from assignments where id = ? and class_id = ?', [
-      req.params.assignmentId,
-      req.params.classId,
-    ]);
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ error: 'Assignment not found' });
-    }
+    await pool.execute('delete from assignments where id = ?', [req.params.assignmentId]);
     res.json({ deleted: true });
   } catch (err) {
     if (err.code === 'ER_ROW_IS_REFERENCED_2') {
@@ -305,7 +299,7 @@ async function deleteAssignment(req, res) {
     res.status(500).json({ error: 'Could not delete assignment' });
   }
 }
-router.delete('/:classId/assignments/:assignmentId', teachers, deleteAssignment);
+router.delete('/:classId/assignments/:assignmentId', teachers, requireClassAssignment, deleteAssignment);
 
 // Returns an error message if an announcement's title or body is invalid, otherwise null.
 // Fields that are undefined are skipped, so edits can check only the fields they send.

@@ -83,7 +83,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }`. Title up to 200 characters, description up to 5000, points a whole number from 1 to 10000 (default 100) |
 | GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments, soonest due first; ones with no due date come last |
 | GET    | `/api/classes/:classId/assignments/:assignmentId` | Members only. Gets one assignment |
-| PUT    | `/api/classes/:classId/assignments/:assignmentId` | Role restricted to class teacher. Edits an assignment; only the fields sent change. Same body and checks as creating; `""` or `null` clears the description or due date |
+| PUT    | `/api/classes/:classId/assignments/:assignmentId` | Role restricted to class teacher. Edits an assignment; only the fields sent change. Same body and checks as creating; `""` or `null` clears the description or due date. A due date that has passed can be resent unchanged. 409 if the new `points_possible` is below a score already given |
 | DELETE | `/api/classes/:classId/assignments/:assignmentId` | Role restricted to class teacher. Deletes an assignment. 409 if any student has submitted it |
 | POST   | `/api/classes/:classId/announcements` | Role restricted to class teacher. Posts an announcement to the whole class. Body: `{ "title"?, "body" }`. Title up to 200 characters, body up to 5000 |
 | GET    | `/api/classes/:classId/announcements` | Members only. Gets the class's announcements and who posted them, newest first. `updated_at` is set once an announcement is edited |
