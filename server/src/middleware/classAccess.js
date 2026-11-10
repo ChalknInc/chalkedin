@@ -44,7 +44,7 @@ function requireClassRole(role) {
 async function requireClassAssignment(req, res, next) {
   try {
     const [rows] = await pool.execute(
-      'select id, due_date, points_possible from assignments where id = ? and class_id = ?',
+      'select * from assignments where id = ? and class_id = ?',
       [req.params.assignmentId, req.params.classId]
     );
     if (rows.length === 0) {
