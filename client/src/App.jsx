@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import LoginPage from './LoginPage.jsx'
+import SignupPage from './SignupPage.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
@@ -7,7 +10,13 @@ const endpoints = [
   { name: 'Current user', method: 'GET', path: '/api/auth/me' },
   { name: 'Log out', method: 'POST', path: '/api/auth/logout' },
   { name: 'Get profile', method: 'GET', path: '/api/auth/profile' },
-  { name: 'Update profile', method: 'PUT', path: '/api/auth/profile', body: ['display_name', 'bio'] },
+  {
+    name: 'Update profile',
+    method: 'PUT',
+    path: '/api/auth/profile',
+    body: ['display_name', 'bio', 'pronouns', 'grade', 'school'],
+  },
+  { name: 'Get user profile', method: 'GET', path: '/api/auth/profile/:userId' },
   { name: 'Create class', method: 'POST', path: '/api/classes', body: ['name'] },
   { name: 'Get taught classes', method: 'GET', path: '/api/classes' },
   { name: 'Get enrolled classes', method: 'GET', path: '/api/classes/enrolled' },
@@ -39,9 +48,18 @@ const endpoints = [
     body: ['title', 'body'],
   },
   { name: 'Delete announcement', method: 'DELETE', path: '/api/classes/:classId/announcements/:announcementId' },
+  { name: 'Submit assignment', method: 'PUT', path: '/api/classes/:classId/assignments/:assignmentId/submission', body: ['text'] },
+  { name: 'Get my submissions', method: 'GET', path: '/api/classes/:classId/my-submissions' },
+  { name: 'Get submissions', method: 'GET', path: '/api/classes/:classId/assignments/:assignmentId/submissions' },
+  {
+    name: 'Grade submission',
+    method: 'PUT',
+    path: '/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade',
+    body: ['score', 'feedback'],
+  },
 ]
 
-const NUMBER_FIELDS = ['points_possible']
+const NUMBER_FIELDS = ['score', 'points_possible']
 
 // Returns the names of the :params in a path.
 function getPathParams(path) {
@@ -104,8 +122,8 @@ function EndpointTester({ endpoint }) {
   )
 }
 
-// Lists a tester for every backend endpoint.
-function App() {
+// Lists a tester for every backend endpoint. Open it at /api-tester.
+function ApiTester() {
   return (
     <main>
       <h1>ChalkedIn API tester</h1>
@@ -113,6 +131,28 @@ function App() {
         <EndpointTester key={endpoint.name} endpoint={endpoint} />
       ))}
     </main>
+  )
+}
+
+// Placeholder until the real home page is built. Greets the user that the
+// login or sign-up page passed along. That user is gone after a page refresh,
+// so it falls back to a plain "Welcome".
+function HomePlaceholder() {
+  const { state } = useLocation()
+  const username = state?.user?.username
+  return <h1>{username ? `Welcome, ${username}` : "Welcome"}</h1>
+}
+
+// Shows the page that matches the address bar. Any other address goes to /login.
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+      <Route path="/home" element={<HomePlaceholder />} />
+      <Route path="/api-tester" element={<ApiTester />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
   )
 }
 
