@@ -38,6 +38,12 @@ scripts/  Project setup script
    mysql -u root chalkedin < db/schema.sql
    ```
 
+   For windows-
+   ```bash
+   mysql -u root -p -e "create database chalkedin"
+   mysql -u root -p chalkedin < db/schema.sql
+   ```
+
    Each developer has their own local database. `db/schema.sql` is the source of truth for the tables.
 
    To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123`.
@@ -76,8 +82,13 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }` |
 | GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments |
+| PUT    | `/api/classes/:classId/assignments/:assignmentId/submission` | Enrolled students only. Saves their text. Body: `{ "text" }`. Returns 403 after the due date and 409 once the work is graded |
+| GET    | `/api/classes/:classId/my-submissions` | Members only. Gets the user's own submissions and grades |
+| GET    | `/api/classes/:classId/assignments/:assignmentId/submissions` | Role restricted to class teacher. Gets every submission for an assignment |
+| PUT    | `/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade` | Role restricted to class teacher. Saves a grade. Body: `{ "score", "feedback"? }`, with score from 0 to the points possible. Returns 404 if there's no such submission |
 | GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
-| PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Body: `{ "display_name"?, "bio"? }` |
+| PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Only the fields sent change; `""` or `null` clears one. Body: `{ "display_name"?, "bio"?, "pronouns"?, "grade"?, "school"? }` |
+| GET    | `/api/auth/profile/:userId` | Gets another user's profile. Only for yourself or someone you share a class with; otherwise 404 |
 
 ## Tests
 

@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
-const { requireClassMember, requireClassRole } = require('../middleware/classAccess');
+const { requireClassMember, requireClassRole, requireClassAssignment } = require('../middleware/classAccess');
 
 const router = express.Router();
 
@@ -201,5 +201,93 @@ async function getAssignments(req, res) {
   }
 }
 router.get('/:classId/assignments', members, getAssignments);
+
+// PUT route that lets students submit text for an assignment
+async function submitAssignment(req, res) {
+  const text = req.body?.text;
+  if (typeof text !== 'string' || text.trim() === '') {
+    return res.status(400).json({ error: 'text is required' });
+  }
+  if (req.assignment.due_date && req.assignment.due_date < new Date()) {
+    return res.status(403).json({ error: 'The due date has passed' });
+  }
+  try {
+    const [rows] = await pool.execute(
+      'select graded_at from submissions where assignment_id = ? and student_id = ?',
+      [req.params.assignmentId, req.user.id]
+    );
+    if (rows[0]?.graded_at) {
+      return res.status(409).json({ error: 'Already graded, so it cannot be resubmitted' });
+    }
+    await pool.execute(
+      `insert into submissions (assignment_id, student_id, text) values (?, ?, ?)
+       on duplicate key update
+         text = if(graded_at is null, ?, text),
+         submitted_at = if(graded_at is null, current_timestamp, submitted_at)`,
+      [req.params.assignmentId, req.user.id, text, text]
+    );
+    res.json({ submitted: true });
+  } catch {
+    res.status(500).json({ error: 'Could not submit assignment' });
+  }
+}
+router.put('/:classId/assignments/:assignmentId/submission', students, requireClassAssignment, submitAssignment);
+
+// GET route that gets a student's own submissions and grades
+async function getMySubmissions(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select s.*
+         from submissions s
+         join assignments a on a.id = s.assignment_id
+        where a.class_id = ? and s.student_id = ?`,
+      [req.params.classId, req.user.id]
+    );
+    res.json({ submissions: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get submissions' });
+  }
+}
+router.get('/:classId/my-submissions', members, getMySubmissions);
+
+// GET route that gets all submissions for an assignment (teacher only)
+async function getSubmissions(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select s.*, u.username, u.display_name
+         from submissions s
+         join users u on u.id = s.student_id
+        where s.assignment_id = ?`,
+      [req.params.assignmentId]
+    );
+    res.json({ submissions: rows });
+  } catch {
+    res.status(500).json({ error: 'Could not get submissions' });
+  }
+}
+router.get('/:classId/assignments/:assignmentId/submissions', teachers, requireClassAssignment, getSubmissions);
+
+// PUT route that lets the teacher grade a submission
+async function gradeSubmission(req, res) {
+  const { score, feedback = null } = req.body ?? {};
+  const max = req.assignment.points_possible;
+  if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > max) {
+    return res.status(400).json({ error: `score must be a number from 0 to ${max}` });
+  }
+  try {
+    const [result] = await pool.execute(
+      `update submissions set score = ?, feedback = ?, graded_at = current_timestamp
+        where id = ? and assignment_id = ?`,
+      [score, feedback, req.params.submissionId, req.params.assignmentId]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Submission not found' });
+    }
+    res.json({ graded: true });
+  } catch {
+    res.status(500).json({ error: 'Could not grade submission' });
+  }
+}
+router.put('/:classId/assignments/:assignmentId/submissions/:submissionId/grade', teachers, requireClassAssignment, gradeSubmission);
 
 module.exports = router;
