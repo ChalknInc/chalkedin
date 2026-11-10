@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import LoginPage from './LoginPage.jsx'
 import SignupPage from './SignupPage.jsx'
 
@@ -90,17 +90,26 @@ function EndpointTester({ endpoint }) {
   )
 }
 
-// Lists a tester for every backend endpoint.
-// function App() {
-//   return (
-//     <main>
-//       <h1>ChalkedIn API tester</h1>
-//       {endpoints.map((endpoint) => (
-//         <EndpointTester key={endpoint.name} endpoint={endpoint} />
-//       ))}
-//     </main>
-//   )
-// }
+// Lists a tester for every backend endpoint. Open it at /api-tester.
+function ApiTester() {
+  return (
+    <main>
+      <h1>ChalkedIn API tester</h1>
+      {endpoints.map((endpoint) => (
+        <EndpointTester key={endpoint.name} endpoint={endpoint} />
+      ))}
+    </main>
+  )
+}
+
+// Placeholder until the real home page is built. Greets the user that the
+// login or sign-up page passed along. That user is gone after a page refresh,
+// so it falls back to a plain "Welcome".
+function HomePlaceholder() {
+  const { state } = useLocation()
+  const username = state?.user?.username
+  return <h1>{username ? `Welcome, ${username}` : "Welcome"}</h1>
+}
 
 // Shows the page that matches the address bar. Any other address goes to /login.
 function App() {
@@ -108,8 +117,8 @@ function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
-      {/* Placeholder until the real home page is built. */}
-      <Route path="/home" element={<h1>Home (coming soon)</h1>} />
+      <Route path="/home" element={<HomePlaceholder />} />
+      <Route path="/api-tester" element={<ApiTester />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )

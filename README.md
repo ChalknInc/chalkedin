@@ -54,7 +54,9 @@ From the repo root, start the server (http://localhost:3000) and the client (htt
 npm run dev
 ```
 
-Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and input fields for every backend endpoint, and shows each response. Logging in sets the login cookie for the other buttons.
+Press Ctrl+C to stop both. Open http://localhost:5173 to use the app. It starts at the login page (`/login`), which links to the sign-up page (`/signup`).
+
+To try the backend directly, open http://localhost:5173/api-tester. The page has a button and input fields for every backend endpoint, and shows each response. Logging in sets the login cookie for the other buttons.
 
 ## API
 
@@ -79,10 +81,18 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and
 
 ## Tests
 
-Run from `server/`:
+Server tests run from `server/`:
 
 ```bash
 npm test
 ```
 
 These run against the real database in `DATABASE_URL`, using randomly generated test usernames and cleaning up after themselves.
+
+Client tests run from `client/`:
+
+```bash
+npm test
+```
+
+These use Vitest and React Testing Library. They fake the server's responses, so they don't need the database or `npm run dev`. `npm test` reruns them whenever you save a file; use `npm test -- --run` to run them once.

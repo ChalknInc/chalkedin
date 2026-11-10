@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import LoginPage from '../LoginPage.jsx'
@@ -138,4 +138,53 @@ test('a 500 response shows "Something went wrong. Please try again."', async () 
   await submitForm(user, 'alex_kim', 'password123')
 
   expect(await screen.findByText(/something went wrong\. please try again/i)).toBeTruthy()
+})
+
+// Replaces fetch with a fake that holds back its answer until the test calls respond(status, body).
+function mockSlowFetch() {
+  let resolveFetch
+  const fetchMock = vi.fn(() => new Promise((resolve) => { resolveFetch = resolve }))
+  vi.stubGlobal('fetch', fetchMock)
+  async function respond(status, body) {
+    await act(async () => {
+      resolveFetch(new Response(JSON.stringify(body), {
+        status,
+        headers: { 'Content-Type': 'application/json' },
+      }))
+    })
+  }
+  return { fetchMock, respond }
+}
+
+test('Submit is disabled while waiting for the server and enabled again once it responds', async () => {
+  const { fetchMock, respond } = mockSlowFetch()
+  const user = userEvent.setup()
+  renderLoginPage()
+  const submitButton = screen.getByRole('button', { name: 'Submit' })
+
+  await submitForm(user, 'alex_kim', 'wrongpassword')
+  expect(submitButton.disabled).toBe(true)
+
+  // Clicking again while waiting must not send a second request.
+  await user.click(submitButton)
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+
+  await respond(401, { error: 'Invalid username or password' })
+  expect(submitButton.disabled).toBe(false)
+})
+
+test('the "Sign Up" link goes to the sign-up page', async () => {
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/login']}>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<p>Sign-up page (stand-in)</p>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+  await user.click(screen.getByRole('link', { name: 'Sign Up' }))
+
+  expect(await screen.findByText('Sign-up page (stand-in)')).toBeTruthy()
 })

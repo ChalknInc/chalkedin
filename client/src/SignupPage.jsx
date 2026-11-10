@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Link} from 'react-router'
+import {Link, useNavigate} from 'react-router'
 
 // Sign-up page for students and teachers.
 function SignupPage() {
@@ -10,6 +10,10 @@ function SignupPage() {
 
   // Error message variable
   const [error, setError] = useState("");
+  // True while waiting for the server, so Submit can't be clicked twice.
+  const [submitting, setSubmitting] = useState(false);
+
+  const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -25,6 +29,7 @@ function SignupPage() {
       return;
     }
 
+    setSubmitting(true);
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -38,11 +43,17 @@ function SignupPage() {
         setError(data.error);
       } else if (!res.ok) {
         setError("Something went wrong. Please try again.");
+      } else {
+        // Signed up, and the server has already logged the user in:
+        // go to the home page and hand it the new user from the response.
+        const data = await res.json();
+        navigate("/home", { state: { user: data.user } });
       }
-      // TODO: decide what happens after a successful sign-up (the server has already logged the user in).
     } catch {
       // fetch throws when the server can't be reached.
       setError("Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -116,7 +127,7 @@ function SignupPage() {
           or <Link to="/login">Login</Link>
         </p>
 
-        <button type="submit">Submit</button>
+        <button type="submit" disabled={submitting}>Submit</button>
       </form>
    </main>
   )

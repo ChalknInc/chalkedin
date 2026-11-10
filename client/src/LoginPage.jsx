@@ -9,7 +9,9 @@ function LoginPage() {
 
   // Error message variable
   const [error, setError] = useState("");
-  
+  // True while waiting for the server, so Submit can't be clicked twice.
+  const [submitting, setSubmitting] = useState(false);
+
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
@@ -22,6 +24,7 @@ function LoginPage() {
       return;
     }
 
+    setSubmitting(true);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -45,6 +48,8 @@ function LoginPage() {
     } catch {
       // fetch throws when the server can't be reached.
       setError("Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -106,7 +111,7 @@ function LoginPage() {
           or <Link to="/signup">Sign Up</Link>
         </p>
 
-        <button type="submit">Submit</button>
+        <button type="submit" disabled={submitting}>Submit</button>
         <button type="button" className="forgot-password">
           Forgot password
         </button>
