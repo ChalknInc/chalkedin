@@ -1,66 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { randomUsername, startServer, cookieFrom, pool } = require('./helpers');
+const { useTestApp, pool } = require('./helpers');
 
-const server = startServer();
-let baseUrl;
-const createdUsernames = [];
-
-test.before(async () => {
-  baseUrl = await server.start();
-});
-
-test.after(async () => {
-  await server.stop();
-  if (createdUsernames.length > 0) {
-    // Rows that reference posts, classes and users must go first.
-    const testUsers = 'select id from users where username in (?)';
-    const testPosts = `select id from feedback_posts where class_id in (select id from classes where teacher_id in (${testUsers}))`;
-    await pool.query(`delete from feedback_votes where post_id in (${testPosts})`, [createdUsernames]);
-    await pool.query(`delete from feedback_comments where post_id in (${testPosts})`, [createdUsernames]);
-    await pool.query(
-      `delete from feedback_posts where class_id in (select id from classes where teacher_id in (${testUsers}))`,
-      [createdUsernames]
-    );
-    await pool.query(
-      `delete from enrollments where class_id in (select id from classes where teacher_id in (${testUsers}))`,
-      [createdUsernames]
-    );
-    await pool.query(`delete from classes where teacher_id in (${testUsers})`, [createdUsernames]);
-    await pool.query('delete from users where username in (?)', [createdUsernames]);
-  }
-  await pool.end();
-});
-
-async function registerAndLogin(role) {
-  const username = randomUsername();
-  createdUsernames.push(username);
-  const res = await fetch(`${baseUrl}/api/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password: 'testpass123', role }),
-  });
-  const data = await res.json();
-  return { username, id: data.user.id, cookie: cookieFrom(res) };
-}
-
-function send(method, path, cookie, body) {
-  return fetch(`${baseUrl}${path}`, {
-    method,
-    headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}) },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-}
-
-// Creates a class taught by the teacher with the given students in it.
-async function createClassWith(teacher, students = []) {
-  const res = await send('POST', '/api/classes', teacher.cookie, { name: `Class ${randomUsername()}` });
-  const classId = (await res.json()).class.id;
-  for (const student of students) {
-    await send('POST', `/api/classes/${classId}/students`, teacher.cookie, { username: student.username });
-  }
-  return classId;
-}
+const { send, registerAndLogin, createClassWith } = useTestApp();
 
 async function postFeedback(student, classId, body) {
   const res = await send('POST', `/api/classes/${classId}/feedback`, student.cookie, body);
@@ -252,4 +194,26 @@ test('an empty sort uses the default and an unknown sort is rejected', async () 
 
   assert.equal((await send('GET', `/api/classes/${classId}/feedback?sort=`, student.cookie)).status, 200);
   assert.equal((await send('GET', `/api/classes/${classId}/feedback?sort=random`, student.cookie)).status, 400);
+});
+
+test('deleting a post while others comment on it never fails or leaves comments behind', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const student = await registerAndLogin('student');
+  const author = await registerAndLogin('student');
+  const classId = await createClassWith(teacher, [student, author]);
+
+  for (let trial = 0; trial < 10; trial++) {
+    const postId = await postFeedback(author, classId, { body: 'Can we get more practice problems?' });
+    const comments = Array.from({ length: 10 }, (_, i) =>
+      send('POST', `/api/classes/${classId}/feedback/${postId}/comments`, student.cookie, { body: `Comment ${i}` })
+    );
+    const deleted = send('DELETE', `/api/classes/${classId}/feedback/${postId}`, teacher.cookie);
+
+    assert.equal((await deleted).status, 200);
+    for (const res of await Promise.all(comments)) {
+      assert.ok([201, 404].includes(res.status), `comment got ${res.status}`);
+    }
+    const commentsRes = await send('GET', `/api/classes/${classId}/feedback/${postId}/comments`, student.cookie);
+    assert.equal(commentsRes.status, 404);
+  }
 });
