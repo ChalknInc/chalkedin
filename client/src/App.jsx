@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import LoginPage from './LoginPage.jsx'
+import SignupPage from './SignupPage.jsx'
 import StudentDashboard from './pages/StudentDashboard.jsx'
 
 const endpoints = [
@@ -29,9 +32,18 @@ const endpoints = [
     body: ['title', 'description', 'due_date', 'points_possible'],
   },
   { name: 'Get assignments', method: 'GET', path: '/api/classes/:classId/assignments' },
+  { name: 'Submit assignment', method: 'PUT', path: '/api/classes/:classId/assignments/:assignmentId/submission', body: ['text'] },
+  { name: 'Get my submissions', method: 'GET', path: '/api/classes/:classId/my-submissions' },
+  { name: 'Get submissions', method: 'GET', path: '/api/classes/:classId/assignments/:assignmentId/submissions' },
+  {
+    name: 'Grade submission',
+    method: 'PUT',
+    path: '/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade',
+    body: ['score', 'feedback'],
+  },
 ]
 
-const NUMBER_FIELDS = ['points_possible']
+const NUMBER_FIELDS = ['score', 'points_possible']
 
 // Returns the names of the :params in a path.
 function getPathParams(path) {
@@ -94,7 +106,7 @@ function EndpointTester({ endpoint }) {
   )
 }
 
-// Lists a tester for every backend endpoint.
+// Lists a tester for every backend endpoint. Open it at /api-tester.
 function ApiTester() {
   return (
     <main>
@@ -107,17 +119,28 @@ function ApiTester() {
   )
 }
 
+
+// Placeholder until the real home page is built. Greets the user that the
+// login or sign-up page passed along. That user is gone after a page refresh,
+// so it falls back to a plain "Welcome".
+function HomePlaceholder() {
+  const { state } = useLocation()
+  const username = state?.user?.username
+  return <h1>{username ? `Welcome, ${username}` : "Welcome"}</h1>
+}
+
+// Shows the page that matches the address bar. Any other address goes to /login.
 function App() {
-  const [hash, setHash] = useState(window.location.hash)
-
-  // Re-renders when the URL hash changes (clicking a # link, or back/forward).
-  useEffect(() => {
-    const onHashChange = () => setHash(window.location.hash)
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
-  }, [])
-
-  return hash === '#dashboard' ? <StudentDashboard /> : <ApiTester />
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+      <Route path="/home" element={<HomePlaceholder />} />
+      <Route path="/api-tester" element={<ApiTester />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="/dashboard" element={<StudentDashboard />} />
+    </Routes>
+  )
 }
 
 
