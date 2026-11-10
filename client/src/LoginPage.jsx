@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import {Link, useNavigate} from 'react-router'
+import PasswordInput from './PasswordInput.jsx'
 
 // Login page for students and teachers.
 function LoginPage() {
@@ -95,17 +96,14 @@ function LoginPage() {
           />
         </div>
 
-        <div className="form-field">
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
+        <PasswordInput
+          id="password"
+          label="Password"
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
         <p>
           or <Link to="/signup">Sign Up</Link>

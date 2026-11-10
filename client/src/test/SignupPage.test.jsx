@@ -192,3 +192,81 @@ test('the "Login" link goes to the login page', async () => {
 
   expect(await screen.findByText('Login page (stand-in)')).toBeTruthy()
 })
+
+test('with no role picked, signs up as a student', async () => {
+  const fetchMock = mockFetchResponse(201, { user: { id: 99, username: 'new_teacher', role: 'student' } })
+  const user = userEvent.setup()
+  renderSignupPage()
+
+  await submitForm(user, validForm)
+
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body).role).toBe('student')
+})
+
+test('when the server cannot be reached, shows "Something went wrong. Please try again."', async () => {
+  // fetch rejects (instead of returning a response) when there's no connection.
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+  const user = userEvent.setup()
+  renderSignupPage()
+
+  await submitForm(user, validForm)
+
+  expect(await screen.findByText(/something went wrong\. please try again/i)).toBeTruthy()
+})
+
+test('both password boxes are hidden at first, and each has its own Show/Hide button', async () => {
+  const user = userEvent.setup()
+  renderSignupPage()
+  const passwordBox = screen.getByLabelText('Password')
+  const confirmBox = screen.getByLabelText('Confirm Password')
+
+  await user.type(passwordBox, 'password123')
+  await user.type(confirmBox, 'password123')
+  expect(passwordBox.type).toBe('password')
+  expect(confirmBox.type).toBe('password')
+
+  // Showing one box leaves the other hidden.
+  await user.click(screen.getByRole('button', { name: 'Show password' }))
+  expect(passwordBox.type).toBe('text')
+  expect(confirmBox.type).toBe('password')
+
+  await user.click(screen.getByRole('button', { name: 'Show confirm password' }))
+  expect(confirmBox.type).toBe('text')
+  expect(confirmBox.value).toBe('password123')
+
+  await user.click(screen.getByRole('button', { name: 'Hide password' }))
+  await user.click(screen.getByRole('button', { name: 'Hide confirm password' }))
+  expect(passwordBox.type).toBe('password')
+  expect(confirmBox.type).toBe('password')
+  expect(passwordBox.value).toBe('password123')
+})
+
+test('clicking the Show buttons does not submit the form', async () => {
+  const fetchMock = mockFetchResponse(201, {})
+  const user = userEvent.setup()
+  renderSignupPage()
+
+  // Fill every field so that a submit, if it happened, would reach fetch.
+  await user.type(screen.getByLabelText('Username'), validForm.username)
+  await user.type(screen.getByLabelText('Password'), validForm.password)
+  await user.type(screen.getByLabelText('Confirm Password'), validForm.confirmPassword)
+  await user.click(screen.getByRole('button', { name: 'Show password' }))
+  await user.click(screen.getByRole('button', { name: 'Show confirm password' }))
+
+  expect(fetchMock).not.toHaveBeenCalled()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('the passwords-match check still runs while the passwords are shown', async () => {
+  const fetchMock = mockFetchResponse(201, {})
+  const user = userEvent.setup()
+  renderSignupPage()
+
+  await user.click(screen.getByRole('button', { name: 'Show password' }))
+  await user.click(screen.getByRole('button', { name: 'Show confirm password' }))
+  await submitForm(user, { ...validForm, confirmPassword: 'different123' })
+
+  expect(await screen.findByText(/passwords do not match/i)).toBeTruthy()
+  expect(fetchMock).not.toHaveBeenCalled()
+})

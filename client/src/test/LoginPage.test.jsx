@@ -188,3 +188,57 @@ test('the "Sign Up" link goes to the sign-up page', async () => {
 
   expect(await screen.findByText('Sign-up page (stand-in)')).toBeTruthy()
 })
+
+test('when the server cannot be reached, shows "Something went wrong. Please try again."', async () => {
+  // fetch rejects (instead of returning a response) when there's no connection.
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+  const user = userEvent.setup()
+  renderLoginPage()
+
+  await submitForm(user, 'alex_kim', 'password123')
+
+  expect(await screen.findByText(/something went wrong\. please try again/i)).toBeTruthy()
+})
+
+test('the password is hidden at first, and Show/Hide reveals it and hides it again', async () => {
+  const user = userEvent.setup()
+  renderLoginPage()
+  const passwordBox = screen.getByLabelText('Password')
+
+  await user.type(passwordBox, 'password123')
+  expect(passwordBox.type).toBe('password')
+
+  await user.click(screen.getByRole('button', { name: 'Show password' }))
+  expect(passwordBox.type).toBe('text')
+  expect(passwordBox.value).toBe('password123')
+
+  await user.click(screen.getByRole('button', { name: 'Hide password' }))
+  expect(passwordBox.type).toBe('password')
+  expect(passwordBox.value).toBe('password123')
+})
+
+test('clicking Show password does not submit the form', async () => {
+  const fetchMock = mockFetchResponse(200, {})
+  const user = userEvent.setup()
+  renderLoginPage()
+
+  // Fill both fields so that a submit, if it happened, would reach fetch.
+  await user.type(screen.getByLabelText('Username'), 'alex_kim')
+  await user.type(screen.getByLabelText('Password'), 'password123')
+  await user.click(screen.getByRole('button', { name: 'Show password' }))
+
+  expect(fetchMock).not.toHaveBeenCalled()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('a shown password is still sent when the form is submitted', async () => {
+  const fetchMock = mockFetchResponse(200, { user: { id: 1, username: 'alex_kim', role: 'student' } })
+  const user = userEvent.setup()
+  renderLoginPage()
+
+  await user.click(screen.getByRole('button', { name: 'Show password' }))
+  await submitForm(user, 'alex_kim', 'password123')
+
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ username: 'alex_kim', password: 'password123' })
+})
