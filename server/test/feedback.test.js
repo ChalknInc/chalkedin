@@ -187,6 +187,31 @@ test('authors and the teacher can delete feedback, which removes its votes and c
   assert.deepEqual(await getBoard(alice, classId), []);
 });
 
+test('authors and the teacher can delete feedback comments', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const alice = await registerAndLogin('student');
+  const bob = await registerAndLogin('student');
+  const classA = await createClassWith(teacher, [alice, bob]);
+  const classB = await createClassWith(teacher, [alice]);
+  const postId = await postFeedback(alice, classA, { body: 'Feedback' });
+  const otherPost = await postFeedback(alice, classB, { body: 'Other class' });
+  const comments = `/api/classes/${classA}/feedback/${postId}/comments`;
+  const comment = async (user, body) => (await (await send('POST', comments, user.cookie, body)).json()).id;
+  const mine = await comment(bob, { body: 'Mine', anonymous: true });
+  const rude = await comment(bob, { body: 'Something rude' });
+  const alices = await comment(alice, { body: 'Thanks' });
+
+  assert.equal((await send('DELETE', `${comments}/${alices}`, bob.cookie)).status, 403);
+  assert.equal((await send('DELETE', `${comments}/${mine}`, bob.cookie)).status, 200);
+  assert.equal((await send('DELETE', `${comments}/${rude}`, teacher.cookie)).status, 200);
+  assert.equal((await send('DELETE', `${comments}/${rude}`, teacher.cookie)).status, 404);
+  const wrongPost = `/api/classes/${classB}/feedback/${otherPost}/comments/${alices}`;
+  assert.equal((await send('DELETE', wrongPost, teacher.cookie)).status, 404);
+
+  const { comments: left } = await (await send('GET', comments, alice.cookie)).json();
+  assert.deepEqual(left.map((c) => c.id), [alices]);
+});
+
 test('an empty sort uses the default and an unknown sort is rejected', async () => {
   const teacher = await registerAndLogin('teacher');
   const student = await registerAndLogin('student');

@@ -102,6 +102,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | PUT    | `/api/classes/:classId/feedback/:postId/vote` | Role restricted to class students, not on their own post. Body: `{ "value" }`: `1` upvote, `-1` downvote, `0` removes the vote |
 | POST   | `/api/classes/:classId/feedback/:postId/comments` | Members only. Comments on a feedback post. Body: `{ "body", "anonymous"? }`. Body up to 1000 characters; only students can comment anonymously |
 | GET    | `/api/classes/:classId/feedback/:postId/comments` | Members only. Gets a post's comments, oldest first, with each named author's role. Anonymous comments never show who wrote them |
+| DELETE | `/api/classes/:classId/feedback/:postId/comments/:commentId` | The comment's author or the class teacher. Deletes a comment |
 
 ## Tests
 

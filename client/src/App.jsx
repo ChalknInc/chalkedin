@@ -68,6 +68,11 @@ const endpoints = [
     body: ['body', 'anonymous'],
   },
   { name: 'Get feedback comments', method: 'GET', path: '/api/classes/:classId/feedback/:postId/comments' },
+  {
+    name: 'Delete feedback comment',
+    method: 'DELETE',
+    path: '/api/classes/:classId/feedback/:postId/comments/:commentId',
+  },
 ]
 
 const NUMBER_FIELDS = ['score', 'points_possible', 'value']

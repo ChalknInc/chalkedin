@@ -225,4 +225,29 @@ async function getComments(req, res) {
 }
 router.get('/:postId/comments', members, getComments);
 
+// Deletes a comment on a feedback post. Allowed for the comment's author,
+// or the class teacher for removing something inappropriate.
+async function deleteComment(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select c.author_id
+         from feedback_comments c
+         join feedback_posts p on p.id = c.post_id
+        where c.id = ? and c.post_id = ? and p.class_id = ?`,
+      [req.params.commentId, req.params.postId, req.params.classId]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Comment not found' });
+    }
+    if (Number(rows[0].author_id) !== Number(req.user.id) && req.classRole !== 'teacher') {
+      return res.status(403).json({ error: 'Only the author or the class teacher can delete this' });
+    }
+    await pool.execute('delete from feedback_comments where id = ?', [req.params.commentId]);
+    res.json({ deleted: true });
+  } catch {
+    res.status(500).json({ error: 'Could not delete comment' });
+  }
+}
+router.delete('/:postId/comments/:commentId', members, deleteComment);
+
 module.exports = router;
