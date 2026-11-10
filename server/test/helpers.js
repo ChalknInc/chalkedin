@@ -43,10 +43,14 @@ async function deleteTestUsers(usernames) {
   if (usernames.length === 0) return;
   const classIds = 'select id from classes where teacher_id in (select id from users where username in (?))';
   await pool.query(
+    `delete from study_group_members where group_id in (select id from study_groups where class_id in (${classIds}))`,
+    [usernames]
+  );
+  await pool.query(
     `delete from submissions where assignment_id in (select id from assignments where class_id in (${classIds}))`,
     [usernames]
   );
-  for (const table of ['assignments', 'announcements', 'enrollments']) {
+  for (const table of ['assignments', 'announcements', 'study_groups', 'enrollments']) {
     await pool.query(`delete from ${table} where class_id in (${classIds})`, [usernames]);
   }
   await pool.query('delete from classes where teacher_id in (select id from users where username in (?))', [usernames]);

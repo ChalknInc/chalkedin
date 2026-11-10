@@ -1,64 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { randomUsername, startServer, cookieFrom, pool } = require('./helpers');
+const { useTestApp, pool } = require('./helpers');
 
-const server = startServer();
-let baseUrl;
-const createdUsernames = [];
-
-test.before(async () => {
-  baseUrl = await server.start();
-});
-
-test.after(async () => {
-  await server.stop();
-  if (createdUsernames.length > 0) {
-    // Rows that reference groups, classes and users must go first.
-    const testClasses = 'select id from classes where teacher_id in (select id from users where username in (?))';
-    await pool.query(
-      `delete from study_group_members where group_id in (select id from study_groups where class_id in (${testClasses}))`,
-      [createdUsernames]
-    );
-    await pool.query(`delete from study_groups where class_id in (${testClasses})`, [createdUsernames]);
-    await pool.query(`delete from enrollments where class_id in (${testClasses})`, [createdUsernames]);
-    await pool.query(
-      'delete from classes where teacher_id in (select id from users where username in (?))',
-      [createdUsernames]
-    );
-    await pool.query('delete from users where username in (?)', [createdUsernames]);
-  }
-  await pool.end();
-});
-
-async function registerAndLogin(role) {
-  const username = randomUsername();
-  createdUsernames.push(username);
-  const res = await fetch(`${baseUrl}/api/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password: 'testpass123', role }),
-  });
-  const data = await res.json();
-  return { username, id: data.user.id, cookie: cookieFrom(res) };
-}
-
-function send(method, path, cookie, body) {
-  return fetch(`${baseUrl}${path}`, {
-    method,
-    headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}) },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-}
-
-// Creates a class taught by the teacher with the given students in it.
-async function createClassWith(teacher, students = []) {
-  const res = await send('POST', '/api/classes', teacher.cookie, { name: `Class ${randomUsername()}` });
-  const classId = (await res.json()).class.id;
-  for (const student of students) {
-    await send('POST', `/api/classes/${classId}/students`, teacher.cookie, { username: student.username });
-  }
-  return classId;
-}
+const { send, registerAndLogin, createClassWith } = useTestApp();
 
 async function createGroup(user, classId, body) {
   const res = await send('POST', `/api/classes/${classId}/study-groups`, user.cookie, body);
@@ -220,4 +164,24 @@ test("people outside the class can't see or use its study groups", async () => {
   assert.equal((await join(outsider, classA, groupId)).status, 403);
   assert.equal((await send('GET', `/api/classes/${classB}/study-groups/${groupId}`, alice.cookie)).status, 404);
   assert.equal((await send('GET', `/api/classes/${classA}/study-groups`, null)).status, 401);
+});
+
+test('deleting a group while students join it never fails', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const creator = await registerAndLogin('student');
+  const joiners = [];
+  for (let i = 0; i < 6; i++) joiners.push(await registerAndLogin('student'));
+  const classId = await createClassWith(teacher, [creator, ...joiners]);
+
+  for (let trial = 0; trial < 10; trial++) {
+    const groupId = await createGroup(creator, classId, { name: `Group ${trial}` });
+    const joins = joiners.map((student) => join(student, classId, groupId));
+    const deleted = send('DELETE', `/api/classes/${classId}/study-groups/${groupId}`, creator.cookie);
+
+    assert.equal((await deleted).status, 200);
+    for (const res of await Promise.all(joins)) {
+      assert.ok([200, 404].includes(res.status), `join got ${res.status}`);
+    }
+    assert.equal(await getGroup(creator, classId, groupId), null);
+  }
 });
