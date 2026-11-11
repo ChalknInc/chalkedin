@@ -107,27 +107,38 @@ test('a 400 response shows "Please enter your username and password"', async () 
   expect(await screen.findByText(/please enter your username and password/i)).toBeTruthy()
 })
 
-// Stand-in home page that shows the user it was handed, so the test can check it.
-function FakeHomePage() {
+// Stand-in page that shows its name and the user it was handed, so the test can check both.
+function FakePage({ name }) {
   const { state } = useLocation()
-  return <p>Home for {state?.user?.username} ({state?.user?.role})</p>
+  return <p>{name} for {state?.user?.username} ({state?.user?.role})</p>
 }
 
-test('a successful login goes to /home and passes along the user', async () => {
-  mockFetchResponse(200, { user: { id: 1, username: 'alex_kim', role: 'student' } })
+// Logs in as a user with the given role and returns once the form is submitted.
+async function logInAs(role) {
+  mockFetchResponse(200, { user: { id: 1, username: 'alex_kim', role } })
   const user = userEvent.setup()
   render(
     <MemoryRouter initialEntries={['/login']}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/home" element={<FakeHomePage />} />
+        <Route path="/home" element={<FakePage name="Home" />} />
+        <Route path="/dashboard" element={<FakePage name="Dashboard" />} />
       </Routes>
     </MemoryRouter>,
   )
-
   await submitForm(user, 'alex_kim', 'password123')
+}
 
-  expect(await screen.findByText('Home for alex_kim (student)')).toBeTruthy()
+test('a successful student login goes to /dashboard and passes along the user', async () => {
+  await logInAs('student')
+
+  expect(await screen.findByText('Dashboard for alex_kim (student)')).toBeTruthy()
+})
+
+test('a successful teacher login goes to /home and passes along the user', async () => {
+  await logInAs('teacher')
+
+  expect(await screen.findByText('Home for alex_kim (teacher)')).toBeTruthy()
 })
 
 test('a 500 response shows "Something went wrong. Please try again."', async () => {
