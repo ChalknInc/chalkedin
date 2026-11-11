@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router'
 import LoginPage from './pages/LoginPage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 import StudentDashboard from './pages/StudentDashboard.jsx'
+import TeacherDashboard from './pages/TeacherDashboard.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
@@ -153,6 +154,7 @@ function ApiTester() {
     <main>
       <h1>ChalkedIn API tester</h1>
       <p><a href="#dashboard">Open the student dashboard</a></p>
+      <p><a href="/teacher-dashboard">Open the teacher dashboard</a></p>
       {endpoints.map((endpoint) => (
         <EndpointTester key={endpoint.name} endpoint={endpoint} />
       ))}
@@ -180,6 +182,8 @@ function App() {
       <Route path="/api-tester" element={<ApiTester />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
       <Route path="/dashboard" element={<StudentDashboard />} />
+      <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )
 }
