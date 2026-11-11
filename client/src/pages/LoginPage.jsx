@@ -41,11 +41,11 @@ function LoginPage() {
       } else if (!res.ok) {
         setError("Something went wrong. Please try again.");
       } else {
-        // Logged in: students go to their dashboard, everyone else to the home
-        // page. Uses the role the server sent, not the radio button, since the
+        // Logged in: teachers go to their dashboard, everyone else to the student dashboard.
+        // Uses the role the server sent, not the radio button, since the
         // radio choice isn't checked against the account.
         const data = await res.json();
-        const destination = data.user.role === "student" ? "/dashboard" : "/home";
+        const destination = data.user.role === "teacher" ? "/teacher-dashboard" : "/dashboard";
         navigate(destination, { state: { user: data.user } });
       }
     } catch {

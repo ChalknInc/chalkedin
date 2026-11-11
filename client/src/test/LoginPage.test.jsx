@@ -123,6 +123,7 @@ async function logInAs(role) {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/home" element={<FakePage name="Home" />} />
         <Route path="/dashboard" element={<FakePage name="Dashboard" />} />
+        <Route path="/teacher-dashboard" element={<FakePage name="Teacher dashboard" />} />
       </Routes>
     </MemoryRouter>,
   )
@@ -135,10 +136,9 @@ test('a successful student login goes to /dashboard and passes along the user', 
   expect(await screen.findByText('Dashboard for alex_kim (student)')).toBeTruthy()
 })
 
-test('a successful teacher login goes to /home and passes along the user', async () => {
+test('a successful teacher login goes to /teacher-dashboard and passes along the user', async () => {
   await logInAs('teacher')
-
-  expect(await screen.findByText('Home for alex_kim (teacher)')).toBeTruthy()
+  expect(await screen.findByText('Teacher dashboard for alex_kim (teacher)')).toBeTruthy()
 })
 
 test('a 500 response shows "Something went wrong. Please try again."', async () => {
