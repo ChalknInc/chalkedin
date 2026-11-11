@@ -42,6 +42,9 @@ function cookieFrom(res) {
 async function deleteTestUsers(usernames) {
   if (usernames.length === 0) return;
   const classIds = 'select id from classes where teacher_id in (select id from users where username in (?))';
+  const postIds = `select id from feedback_posts where class_id in (${classIds})`;
+  await pool.query(`delete from feedback_votes where post_id in (${postIds})`, [usernames]);
+  await pool.query(`delete from feedback_comments where post_id in (${postIds})`, [usernames]);
   await pool.query(
     `delete from study_group_members where group_id in (select id from study_groups where class_id in (${classIds}))`,
     [usernames]
@@ -50,7 +53,7 @@ async function deleteTestUsers(usernames) {
     `delete from submissions where assignment_id in (select id from assignments where class_id in (${classIds}))`,
     [usernames]
   );
-  for (const table of ['assignments', 'announcements', 'study_groups', 'enrollments']) {
+  for (const table of ['assignments', 'announcements', 'feedback_posts', 'study_groups', 'enrollments']) {
     await pool.query(`delete from ${table} where class_id in (${classIds})`, [usernames]);
   }
   await pool.query('delete from classes where teacher_id in (select id from users where username in (?))', [usernames]);

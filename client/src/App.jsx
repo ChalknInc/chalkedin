@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
-import LoginPage from './LoginPage.jsx'
-import SignupPage from './SignupPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import SignupPage from './pages/SignupPage.jsx'
+import StudentDashboard from './pages/StudentDashboard.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
@@ -57,6 +58,22 @@ const endpoints = [
     path: '/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade',
     body: ['score', 'feedback'],
   },
+  { name: 'Post feedback', method: 'POST', path: '/api/classes/:classId/feedback', body: ['body', 'anonymous'] },
+  { name: 'Get feedback', method: 'GET', path: '/api/classes/:classId/feedback', query: ['sort'] },
+  { name: 'Delete feedback', method: 'DELETE', path: '/api/classes/:classId/feedback/:postId' },
+  { name: 'Vote on feedback', method: 'PUT', path: '/api/classes/:classId/feedback/:postId/vote', body: ['value'] },
+  {
+    name: 'Comment on feedback',
+    method: 'POST',
+    path: '/api/classes/:classId/feedback/:postId/comments',
+    body: ['body', 'anonymous'],
+  },
+  { name: 'Get feedback comments', method: 'GET', path: '/api/classes/:classId/feedback/:postId/comments' },
+  {
+    name: 'Delete feedback comment',
+    method: 'DELETE',
+    path: '/api/classes/:classId/feedback/:postId/comments/:commentId',
+  },
   {
     name: 'Create study group',
     method: 'POST',
@@ -81,7 +98,9 @@ const endpoints = [
   },
 ]
 
-const NUMBER_FIELDS = ['score', 'points_possible', 'max_members']
+const NUMBER_FIELDS = ['score', 'points_possible', 'value', 'max_members']
+// Typing "true" or "false" into these fields sends a real true or false.
+const BOOLEAN_FIELDS = ['anonymous']
 
 // Returns the names of the :params in a path.
 function getPathParams(path) {
@@ -99,8 +118,14 @@ function buildUrl(endpoint, values) {
 function buildBody(endpoint, values) {
   const body = {}
   for (const field of endpoint.body ?? []) {
-    if (values[field]) {
-      body[field] = NUMBER_FIELDS.includes(field) ? Number(values[field]) : values[field]
+    const value = values[field]
+    if (!value) continue
+    if (NUMBER_FIELDS.includes(field)) {
+      body[field] = Number(value)
+    } else if (BOOLEAN_FIELDS.includes(field) && (value === 'true' || value === 'false')) {
+      body[field] = value === 'true'
+    } else {
+      body[field] = value
     }
   }
   return body
@@ -149,12 +174,14 @@ function ApiTester() {
   return (
     <main>
       <h1>ChalkedIn API tester</h1>
+      <p><a href="#dashboard">Open the student dashboard</a></p>
       {endpoints.map((endpoint) => (
         <EndpointTester key={endpoint.name} endpoint={endpoint} />
       ))}
     </main>
   )
 }
+
 
 // Placeholder until the real home page is built. Greets the user that the
 // login or sign-up page passed along. That user is gone after a page refresh,
@@ -174,8 +201,10 @@ function App() {
       <Route path="/home" element={<HomePlaceholder />} />
       <Route path="/api-tester" element={<ApiTester />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="/dashboard" element={<StudentDashboard />} />
     </Routes>
   )
 }
+
 
 export default App

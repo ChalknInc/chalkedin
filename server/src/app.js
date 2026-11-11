@@ -4,6 +4,7 @@ const cookieParser = require('cookie-parser');
 const pool = require('./db');
 const authRouter = require('./routes/auth');
 const classesRouter = require('./routes/classes');
+const feedbackRouter = require('./routes/feedback');
 const studyGroupsRouter = require('./routes/studyGroups');
 
 const app = express();
@@ -12,6 +13,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use('/api/auth', authRouter);
 app.use('/api/classes', classesRouter);
+app.use('/api/classes/:classId/feedback', feedbackRouter);
 app.use('/api/classes/:classId/study-groups', studyGroupsRouter);
 
 app.get('/api/health', async (req, res) => {

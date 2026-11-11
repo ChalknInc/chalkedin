@@ -41,9 +41,12 @@ function LoginPage() {
       } else if (!res.ok) {
         setError("Something went wrong. Please try again.");
       } else {
-        // Logged in: go to the home page and hand it the user from the response.
+        // Logged in: students go to their dashboard, everyone else to the home
+        // page. Uses the role the server sent, not the radio button, since the
+        // radio choice isn't checked against the account.
         const data = await res.json();
-        navigate("/home", { state: { user: data.user } });
+        const destination = data.user.role === "student" ? "/dashboard" : "/home";
+        navigate(destination, { state: { user: data.user } });
       }
     } catch {
       // fetch throws when the server can't be reached.
