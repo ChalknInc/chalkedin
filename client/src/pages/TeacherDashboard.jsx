@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { getCurrentUser } from '../api/auth'
-import { getEnrolledClasses } from '../api/classes'
-import ClassesTable from '../components/ClassesTable'
-import ActivateTeacherForm from '../components/ActivateTeacherForm'
+import { getCurrentUser } from '../api/auth.js'
+import { getEnrolledClasses } from '../api/classes.js'
+import ClassesTable from '../components/ClassesTable.jsx'
+import ActivateTeacherForm from '../components/ActivateTeacherForm.jsx'
 import './TeacherDashboard.css'
 
 // Dashboard for teacher accounts.

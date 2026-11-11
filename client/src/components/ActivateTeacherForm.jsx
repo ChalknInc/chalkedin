@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { activateTeacher } from '../api/teacher'
+import { activateTeacher } from '../api/teacher.js'
 import './ActivateTeacherForm.css'
 
 // Box where an inactive teacher enters the one-time activation key.
