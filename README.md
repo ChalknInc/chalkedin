@@ -96,6 +96,13 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
 | PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Only the fields sent change; `""` or `null` clears one. Body: `{ "display_name"?, "bio"?, "pronouns"?, "grade"?, "school"? }` |
 | GET    | `/api/auth/profile/:userId` | Gets another user's profile. Only for yourself or someone you share a class with; otherwise 404 |
+| POST   | `/api/classes/:classId/feedback` | Role restricted to class students. Posts feedback to the class's feedback board. Body: `{ "body", "anonymous"? }`. Body up to 2000 characters; `anonymous` is `true` or `false` (default) |
+| GET    | `/api/classes/:classId/feedback?sort=` | Members only. Gets the feedback board with vote totals, the user's own vote (`my_vote`), comment counts and `is_mine`. `sort` is `new` (default) or `top`. Anonymous posts never show who wrote them, not even to the teacher |
+| DELETE | `/api/classes/:classId/feedback/:postId` | The post's author or the class teacher. Deletes the post with its votes and comments |
+| PUT    | `/api/classes/:classId/feedback/:postId/vote` | Role restricted to class students, not on their own post. Body: `{ "value" }`: `1` upvote, `-1` downvote, `0` removes the vote |
+| POST   | `/api/classes/:classId/feedback/:postId/comments` | Members only. Comments on a feedback post. Body: `{ "body", "anonymous"? }`. Body up to 1000 characters; only students can comment anonymously |
+| GET    | `/api/classes/:classId/feedback/:postId/comments` | Members only. Gets a post's comments, oldest first, with each named author's role. Anonymous comments never show who wrote them |
+| DELETE | `/api/classes/:classId/feedback/:postId/comments/:commentId` | The comment's author or the class teacher. Deletes a comment |
 
 ## Tests
 
