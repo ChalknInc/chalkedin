@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
-import LoginPage from '../LoginPage.jsx'
+import LoginPage from '../pages/LoginPage.jsx'
 
 afterEach(() => {
   // Remove the rendered page and the fake fetch so tests don't affect each other.

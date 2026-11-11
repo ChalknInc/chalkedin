@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
-import LoginPage from './LoginPage.jsx'
-import SignupPage from './SignupPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import SignupPage from './pages/SignupPage.jsx'
 import StudentDashboard from './pages/StudentDashboard.jsx'
 
 const endpoints = [
