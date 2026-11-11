@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import LoginPage from './LoginPage.jsx'
 import SignupPage from './SignupPage.jsx'
+import StudentDashboard from './pages/StudentDashboard.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
@@ -127,12 +128,14 @@ function ApiTester() {
   return (
     <main>
       <h1>ChalkedIn API tester</h1>
+      <p><a href="#dashboard">Open the student dashboard</a></p>
       {endpoints.map((endpoint) => (
         <EndpointTester key={endpoint.name} endpoint={endpoint} />
       ))}
     </main>
   )
 }
+
 
 // Placeholder until the real home page is built. Greets the user that the
 // login or sign-up page passed along. That user is gone after a page refresh,
@@ -152,8 +155,10 @@ function App() {
       <Route path="/home" element={<HomePlaceholder />} />
       <Route path="/api-tester" element={<ApiTester />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="/dashboard" element={<StudentDashboard />} />
     </Routes>
   )
 }
+
 
 export default App
