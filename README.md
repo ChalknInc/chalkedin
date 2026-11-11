@@ -60,7 +60,9 @@ From the repo root, start the server (http://localhost:3000) and the client (htt
 npm run dev
 ```
 
-Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and input fields for every backend endpoint, and shows each response. Logging in sets the login cookie for the other buttons.
+Press Ctrl+C to stop both. Open http://localhost:5173 to use the app. It starts at the login page (`/login`), which links to the sign-up page (`/signup`).
+
+To try the backend directly, open http://localhost:5173/api-tester. The page has a button and input fields for every backend endpoint, and shows each response. Logging in sets the login cookie for the other buttons.
 
 ## API
 
@@ -78,18 +80,44 @@ Press Ctrl+C to stop both. Open http://localhost:5173. The page has a button and
 | POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student |
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
 | GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
-| POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }` |
-| GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments |
+| POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }`. Title up to 200 characters, description up to 5000, points a whole number from 1 to 10000 (default 100) |
+| GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments, soonest due first; ones with no due date come last |
+| GET    | `/api/classes/:classId/assignments/:assignmentId` | Members only. Gets one assignment |
+| PUT    | `/api/classes/:classId/assignments/:assignmentId` | Role restricted to class teacher. Edits an assignment; only the fields sent change. Same body and checks as creating; `""` or `null` clears the description or due date. A due date that has passed can be resent unchanged. 409 if the new `points_possible` is below a score already given |
+| DELETE | `/api/classes/:classId/assignments/:assignmentId` | Role restricted to class teacher. Deletes an assignment. 409 if any student has submitted it |
+| POST   | `/api/classes/:classId/announcements` | Role restricted to class teacher. Posts an announcement to the whole class. Body: `{ "title"?, "body" }`. Title up to 200 characters, body up to 5000 |
+| GET    | `/api/classes/:classId/announcements` | Members only. Gets the class's announcements and who posted them, newest first. `updated_at` is set once an announcement is edited |
+| PUT    | `/api/classes/:classId/announcements/:announcementId` | Role restricted to class teacher. Edits an announcement; only the fields sent change. `""` or `null` clears the title |
+| DELETE | `/api/classes/:classId/announcements/:announcementId` | Role restricted to class teacher. Deletes an announcement |
+| PUT    | `/api/classes/:classId/assignments/:assignmentId/submission` | Enrolled students only. Saves their text. Body: `{ "text" }`. Returns 403 after the due date and 409 once the work is graded |
+| GET    | `/api/classes/:classId/my-submissions` | Members only. Gets the user's own submissions and grades |
+| GET    | `/api/classes/:classId/assignments/:assignmentId/submissions` | Role restricted to class teacher. Gets every submission for an assignment |
+| PUT    | `/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade` | Role restricted to class teacher. Saves a grade. Body: `{ "score", "feedback"? }`, with score from 0 to the points possible. Returns 404 if there's no such submission |
 | GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
 | PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Only the fields sent change; `""` or `null` clears one. Body: `{ "display_name"?, "bio"?, "pronouns"?, "grade"?, "school"? }` |
 | GET    | `/api/auth/profile/:userId` | Gets another user's profile. Only for yourself or someone you share a class with; otherwise 404 |
+| POST   | `/api/classes/:classId/feedback` | Role restricted to class students. Posts feedback to the class's feedback board. Body: `{ "body", "anonymous"? }`. Body up to 2000 characters; `anonymous` is `true` or `false` (default) |
+| GET    | `/api/classes/:classId/feedback?sort=` | Members only. Gets the feedback board with vote totals, the user's own vote (`my_vote`), comment counts and `is_mine`. `sort` is `new` (default) or `top`. Anonymous posts never show who wrote them, not even to the teacher |
+| DELETE | `/api/classes/:classId/feedback/:postId` | The post's author or the class teacher. Deletes the post with its votes and comments |
+| PUT    | `/api/classes/:classId/feedback/:postId/vote` | Role restricted to class students, not on their own post. Body: `{ "value" }`: `1` upvote, `-1` downvote, `0` removes the vote |
+| POST   | `/api/classes/:classId/feedback/:postId/comments` | Members only. Comments on a feedback post. Body: `{ "body", "anonymous"? }`. Body up to 1000 characters; only students can comment anonymously |
+| GET    | `/api/classes/:classId/feedback/:postId/comments` | Members only. Gets a post's comments, oldest first, with each named author's role. Anonymous comments never show who wrote them |
+| DELETE | `/api/classes/:classId/feedback/:postId/comments/:commentId` | The comment's author or the class teacher. Deletes a comment |
 
 ## Tests
 
-Run from `server/`:
+Server tests run from `server/`:
 
 ```bash
 npm test
 ```
 
 These run against the real database in `DATABASE_URL`, using randomly generated test usernames and cleaning up after themselves.
+
+Client tests run from `client/`:
+
+```bash
+npm test
+```
+
+These use Vitest and React Testing Library. They fake the server's responses, so they don't need the database or `npm run dev`. `npm test` reruns them whenever you save a file; use `npm test -- --run` to run them once.
