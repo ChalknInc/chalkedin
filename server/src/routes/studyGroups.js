@@ -10,15 +10,15 @@ const members = [requireAuth, requireClassMember];
 const students = [...members, requireClassRole('student')];
 const teachers = [...members, requireClassRole('teacher')];
 
-// The columns a study group shows. teacher_made is true when the class teacher created it.
+// The columns a study group shows. teacher_made is true when the class teacher owns it.
 const GROUP_COLUMNS = `g.id, g.name, g.description, g.max_members, g.created_at,
-       g.creator_id = c.teacher_id as teacher_made,
-       u.username as creator_username, u.display_name as creator_display_name,
+       g.owner_id = c.teacher_id as teacher_made,
+       u.username as owner_username, u.display_name as owner_display_name,
        (select count(*) from study_group_members m where m.group_id = g.id) as member_count,
        exists (select 1 from study_group_members m where m.group_id = g.id and m.student_id = ?) as is_member`;
 const GROUP_TABLES = `study_groups g
   join classes c on c.id = g.class_id
-  join users u on u.id = g.creator_id`;
+  join users u on u.id = g.owner_id`;
 
 // Turns a database row into the shape the API returns.
 function formatGroup(row) {
@@ -44,8 +44,8 @@ function checkGroupFields({ name, description, maxMembers }) {
   return null;
 }
 
-// Creates a study group. Class students and the class teacher can create one.
-// A student who creates a group joins it automatically; the teacher doesn't, since
+// Creates a study group, owned by whoever creates it. Class students and the class teacher
+// can create one. A student who creates a group joins it automatically; the teacher doesn't, since
 // teachers assign students to their groups instead of being members.
 async function createGroup(req, res) {
   const { name, description = null, max_members: maxMembers = null } = req.body ?? {};
@@ -56,7 +56,7 @@ async function createGroup(req, res) {
   try {
     await connection.beginTransaction();
     const [result] = await connection.execute(
-      'insert into study_groups (class_id, creator_id, name, description, max_members) values (?, ?, ?, ?, ?)',
+      'insert into study_groups (class_id, owner_id, name, description, max_members) values (?, ?, ?, ?, ?)',
       [req.params.classId, req.user.id, name.trim(), description?.trim() || null, maxMembers]
     );
     if (req.classRole === 'student') {
@@ -121,7 +121,7 @@ async function getGroup(req, res) {
 }
 router.get('/:groupId', members, getGroup);
 
-// Deletes a study group and its memberships. Allowed for the group's creator or the class teacher.
+// Deletes a study group and its memberships. Allowed for the group's owner or the class teacher.
 async function deleteGroup(req, res) {
   const connection = await pool.getConnection();
   try {
@@ -129,16 +129,16 @@ async function deleteGroup(req, res) {
     // find it gone, so none can slip in between deleting the members and deleting the group.
     await connection.beginTransaction();
     const [rows] = await connection.execute(
-      'select creator_id from study_groups where id = ? and class_id = ? for update',
+      'select owner_id from study_groups where id = ? and class_id = ? for update',
       [req.params.groupId, req.params.classId]
     );
     if (rows.length === 0) {
       await connection.rollback();
       return res.status(404).json({ error: 'Study group not found' });
     }
-    if (Number(rows[0].creator_id) !== Number(req.user.id) && req.classRole !== 'teacher') {
+    if (Number(rows[0].owner_id) !== Number(req.user.id) && req.classRole !== 'teacher') {
       await connection.rollback();
-      return res.status(403).json({ error: 'Only the group creator or the class teacher can delete this group' });
+      return res.status(403).json({ error: 'Only the group owner or the class teacher can delete this group' });
     }
 
     // The memberships reference the group, so they go first.
@@ -160,7 +160,7 @@ router.delete('/:groupId', members, deleteGroup);
 // its current member count, or null if it isn't in this class.
 async function lockGroup(connection, req) {
   const [rows] = await connection.execute(
-    `select g.id, g.max_members, g.creator_id = c.teacher_id as teacher_made
+    `select g.id, g.owner_id, g.max_members, g.owner_id = c.teacher_id as teacher_made
        from study_groups g
        join classes c on c.id = g.class_id
       where g.id = ? and g.class_id = ?
@@ -204,6 +204,33 @@ async function isInGroup(connection, groupId, studentId) {
   return rows.length > 0;
 }
 
+// Takes a student out of a locked group. Returns null if they weren't in it. For a group a
+// student made, removing the last member deletes the group, and if the owner is removed,
+// the member who joined earliest becomes the owner. Teacher-made groups stay, even if empty.
+async function removeFromGroup(connection, group, studentId) {
+  const [result] = await connection.execute(
+    'delete from study_group_members where group_id = ? and student_id = ?',
+    [group.id, studentId]
+  );
+  if (result.affectedRows === 0) return null;
+  if (group.teacher_made) return { groupDeleted: false };
+
+  if (group.member_count === 1) {
+    await connection.execute('delete from study_groups where id = ?', [group.id]);
+    return { groupDeleted: true };
+  }
+  if (Number(group.owner_id) === Number(studentId)) {
+    await connection.execute(
+      `update study_groups
+          set owner_id = (select student_id from study_group_members
+                           where group_id = ? order by joined_at, student_id limit 1)
+        where id = ?`,
+      [group.id, group.id]
+    );
+  }
+  return { groupDeleted: false };
+}
+
 // Joins a study group. Groups the teacher made are locked, so only the teacher adds to them.
 // Role restricted to class students.
 function joinGroup(req, res) {
@@ -226,26 +253,19 @@ function joinGroup(req, res) {
 }
 router.post('/:groupId/join', students, joinGroup);
 
-// Leaves a study group. If that leaves the group empty, the group is deleted.
-// Groups the teacher made are locked, so only the teacher removes students from them.
-// Role restricted to class students.
+// Leaves a study group. If that leaves the group empty, the group is deleted; if the owner
+// leaves, the member who joined earliest becomes the owner. Groups the teacher made are
+// locked, so only the teacher removes students from them. Role restricted to class students.
 function leaveGroup(req, res) {
   return changeMembership(req, res, 'Could not leave study group', async (connection, group) => {
     if (group.teacher_made) {
       return [403, { error: 'The teacher made this group, so only the teacher can remove students from it' }];
     }
-    const [result] = await connection.execute(
-      'delete from study_group_members where group_id = ? and student_id = ?',
-      [group.id, req.user.id]
-    );
-    if (result.affectedRows === 0) {
+    const removed = await removeFromGroup(connection, group, req.user.id);
+    if (!removed) {
       return [404, { error: 'You are not in this study group' }];
     }
-    const groupDeleted = group.member_count === 1;
-    if (groupDeleted) {
-      await connection.execute('delete from study_groups where id = ?', [group.id]);
-    }
-    return [200, { left: true, group_deleted: groupDeleted }];
+    return [200, { left: true, group_deleted: removed.groupDeleted }];
   });
 }
 router.post('/:groupId/leave', students, leaveGroup);
@@ -253,13 +273,18 @@ router.post('/:groupId/leave', students, leaveGroup);
 // Assigns a student in the class to a study group, by username. Respects the group's limit.
 // Role restricted to class teacher.
 function addMember(req, res) {
+  // Must be text: MySQL would match a number like 0 against almost every username.
+  const username = req.body?.username;
+  if (typeof username !== 'string' || !username.trim()) {
+    return res.status(400).json({ error: 'username is required' });
+  }
   return changeMembership(req, res, 'Could not add student to study group', async (connection, group) => {
     const [found] = await connection.execute(
       `select u.id
          from users u
          join enrollments e on e.student_id = u.id
         where u.username = ? and e.class_id = ?`,
-      [req.body?.username ?? null, req.params.classId]
+      [username.trim(), req.params.classId]
     );
     if (found.length === 0) {
       return [404, { error: 'No student with that username is in this class' }];
@@ -280,18 +305,17 @@ function addMember(req, res) {
 }
 router.post('/:groupId/members', teachers, addMember);
 
-// Removes a student from a study group. The group stays even if it becomes empty, so the
-// teacher can assign other students to it. Role restricted to class teacher.
+// Removes a student from a study group. A teacher-made group stays even if it becomes empty,
+// so the teacher can assign other students to it. A student-made group works like leaving:
+// it's deleted once empty, and ownership passes on if the owner is removed.
+// Role restricted to class teacher.
 function removeMember(req, res) {
   return changeMembership(req, res, 'Could not remove student from study group', async (connection, group) => {
-    const [result] = await connection.execute(
-      'delete from study_group_members where group_id = ? and student_id = ?',
-      [group.id, req.params.userId]
-    );
-    if (result.affectedRows === 0) {
+    const removed = await removeFromGroup(connection, group, req.params.userId);
+    if (!removed) {
       return [404, { error: 'That student is not in this study group' }];
     }
-    return [200, { removed: true }];
+    return [200, { removed: true, group_deleted: removed.groupDeleted }];
   });
 }
 router.delete('/:groupId/members/:userId', teachers, removeMember);

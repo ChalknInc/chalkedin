@@ -37,7 +37,7 @@ test('a student who creates a group joins it, and the class can see it', async (
   assert.equal(group.member_count, 1);
   assert.equal(group.teacher_made, false);
   assert.equal(group.is_member, false);
-  assert.equal(group.creator_username, alice.username);
+  assert.equal(group.owner_username, alice.username);
 
   const details = await getGroup(teacher, classId, groupId);
   assert.deepEqual(details.members.map((member) => member.username), [alice.username]);
@@ -120,6 +120,55 @@ test('teacher-made groups are locked: only the teacher adds and removes students
   assert.equal(group.member_count, 0);
 });
 
+test('assigning a student rejects a username that is missing or not text', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const alice = await registerAndLogin('student');
+  const classId = await createClassWith(teacher, [alice]);
+  const groupId = await createGroup(teacher, classId, { name: 'Lab group' });
+  const membersPath = `/api/classes/${classId}/study-groups/${groupId}/members`;
+
+  for (const username of [undefined, '', '   ', 0, false, {}]) {
+    const res = await send('POST', membersPath, teacher.cookie, { username });
+    assert.equal(res.status, 400, `${JSON.stringify(username)} should be rejected`);
+  }
+  assert.equal((await getGroup(teacher, classId, groupId)).member_count, 0);
+});
+
+test('when the owner leaves, the member who joined earliest becomes the owner', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const [alice, bob, carol] = [await registerAndLogin('student'), await registerAndLogin('student'), await registerAndLogin('student')];
+  const classId = await createClassWith(teacher, [alice, bob, carol]);
+  const groupId = await createGroup(alice, classId, { name: 'Study' });
+  await join(bob, classId, groupId);
+  await join(carol, classId, groupId);
+  const path = `/api/classes/${classId}/study-groups/${groupId}`;
+
+  assert.equal((await leave(alice, classId, groupId)).status, 200);
+  assert.equal((await getGroup(teacher, classId, groupId)).owner_username, bob.username);
+  assert.equal((await send('DELETE', path, alice.cookie)).status, 403);
+  assert.equal((await send('DELETE', path, bob.cookie)).status, 200);
+});
+
+test('the teacher removing students from a student-made group passes ownership on, then deletes it once empty', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const alice = await registerAndLogin('student');
+  const bob = await registerAndLogin('student');
+  const classId = await createClassWith(teacher, [alice, bob]);
+  const groupId = await createGroup(alice, classId, { name: 'Study' });
+  await join(bob, classId, groupId);
+  const membersPath = `/api/classes/${classId}/study-groups/${groupId}/members`;
+
+  let res = await send('DELETE', `${membersPath}/${alice.id}`, teacher.cookie);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).group_deleted, false);
+  assert.equal((await getGroup(teacher, classId, groupId)).owner_username, bob.username);
+
+  res = await send('DELETE', `${membersPath}/${bob.id}`, teacher.cookie);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).group_deleted, true);
+  assert.equal(await getGroup(teacher, classId, groupId), null);
+});
+
 test('the group limit holds even when many students join at the same moment', async () => {
   const teacher = await registerAndLogin('teacher');
   const creator = await registerAndLogin('student');
@@ -134,7 +183,7 @@ test('the group limit holds even when many students join at the same moment', as
   assert.equal((await getGroup(teacher, classId, groupId)).member_count, 3);
 });
 
-test('the creator or the teacher can delete a group, along with its memberships', async () => {
+test('the owner or the teacher can delete a group, along with its memberships', async () => {
   const teacher = await registerAndLogin('teacher');
   const alice = await registerAndLogin('student');
   const bob = await registerAndLogin('student');
