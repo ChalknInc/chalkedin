@@ -69,7 +69,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | Method | Route         | Description                                    |
 | ------ | ------------- | ---------------------------------------------- |
 | GET    | `/api/health` | Returns server status and database connection status |
-| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password" }` |
+| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"? }`. Username 3-30 letters, numbers or underscores (no spaces); password at least 8 characters |
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
 | GET    | `/api/auth/me`       | Returns the logged-in user, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
@@ -77,7 +77,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | GET    | `/api/classes`       | Gets the classes the user teaches |
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
 | GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
-| POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student |
+| POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student. 409 if they're already in the class |
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
 | GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }`. Title up to 200 characters, description up to 5000, points a whole number from 1 to 10000 (default 100) |
