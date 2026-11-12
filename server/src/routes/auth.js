@@ -9,8 +9,8 @@ const router = express.Router();
 const SALT_ROUNDS = 10;
 const DUPLICATE_ENTRY = 'ER_DUP_ENTRY';
 const ROLES = ['student', 'teacher'];
-// Letters, numbers and underscores only, like "alex_kim". No spaces or symbols.
-const USERNAME_PATTERN = /^[A-Za-z0-9_]+$/;
+// Letters, numbers, underscores, dots and hyphens only, like "alex_kim" or "alex.kim". No spaces or other symbols.
+const USERNAME_PATTERN = /^[A-Za-z0-9_.-]+$/;
 
 // Pulls the credential fields out of a request body and trims the username.
 function readCredentials(body) {
@@ -31,7 +31,7 @@ function validateCredentials(username, password, role) {
     return 'Username must be 3-30 characters';
   }
   if (!USERNAME_PATTERN.test(username)) {
-    return 'Username can only use letters, numbers and underscores';
+    return 'Username can only use letters, numbers, underscores, dots and hyphens';
   }
   if (password.length < 8) {
     return 'Password must be at least 8 characters';

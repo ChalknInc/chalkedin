@@ -69,7 +69,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | Method | Route         | Description                                    |
 | ------ | ------------- | ---------------------------------------------- |
 | GET    | `/api/health` | Returns server status and database connection status |
-| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"? }`. Username 3-30 letters, numbers or underscores (no spaces); password at least 8 characters |
+| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"? }`. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters |
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
 | GET    | `/api/auth/me`       | Returns the logged-in user, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |

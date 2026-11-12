@@ -79,13 +79,15 @@ test('register rejects a short username', async () => {
   assert.equal(res.status, 400);
 });
 
-test('register only allows letters, numbers and underscores in usernames', async () => {
-  for (const username of ['alex kim', '<b>alex</b>', 'alex.kim', 'alex-kim', 'alex@kim', 'ålex_kim']) {
+test('register only allows letters, numbers, underscores, dots and hyphens in usernames', async () => {
+  for (const username of ['alex kim', '<b>alex</b>', 'alex/kim', 'alex?kim', 'alex@kim','ålex_kim']) {
     const res = await register(username, 'testpass123');
     assert.equal(res.status, 400, `${username} should be rejected`);
   }
-  const res = await register(registeredUsername(`Ok_${randomUsername()}`.slice(0, 30)), 'testpass123');
-  assert.equal(res.status, 201);
+  for (const prefix of ['Ok_', 'ok.', 'ok-']) {
+    const res = await register(registeredUsername(`${prefix}${randomUsername()}`.slice(0, 30)), 'testpass123');
+    assert.equal(res.status, 201);
+  }
 });
 
 test('login succeeds with the correct password and fails with the wrong one', async () => {
