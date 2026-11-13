@@ -76,7 +76,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }` |
 | GET    | `/api/classes`       | Gets the classes the user teaches |
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
-| POST   | `/api/classes/join`  | Students only. Joins a class with its join code. Body: `{ "code" }` |
+| POST   | `/api/classes/join`  | Students only. Joins a class with its join code. Body: `{ "code" }`. 404 if no class has that code, 409 if already in it |
 | GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
 | POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student. 409 if they're already in the class |
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
