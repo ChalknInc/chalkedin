@@ -13,3 +13,17 @@ test('a student can join a class with its code', async () => {
   const { classes } = await (await send('GET', '/api/classes/enrolled', student.cookie)).json();
   assert.deepEqual(classes.map((c) => c.id), [created.id]);
 });
+
+test('joining fails with no code, an unknown code, twice, or as a teacher', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const student = await registerAndLogin('student');
+  const created = (await (await send('POST', '/api/classes', teacher.cookie, { name: 'CS 35L' })).json()).class;
+  const join = (user, body) => send('POST', '/api/classes/join', user?.cookie, body);
+
+  assert.equal((await join(student, {})).status, 400);
+  assert.equal((await join(student, { code: 'NOPE0000' })).status, 404);
+  assert.equal((await join(student, { code: created.join_code })).status, 201);
+  assert.equal((await join(student, { code: created.join_code })).status, 409);
+  assert.equal((await join(teacher, { code: created.join_code })).status, 403);
+  assert.equal((await join(null, { code: created.join_code })).status, 401);
+});
