@@ -134,7 +134,7 @@ async function signUpAs(role, username) {
     <MemoryRouter initialEntries={['/signup']}>
       <Routes>
         <Route path="/signup" element={<SignupPage />} />
-        <Route path="/home" element={<FakePage name="Home" />} />
+        <Route path="/dashboard" element={<FakePage name="Dashboard" />} />
         <Route path="/teacher-dashboard" element={<FakePage name="Teacher dashboard" />} />
       </Routes>
     </MemoryRouter>
@@ -147,9 +147,9 @@ test('a successful teacher sign-up goes to /teacher-dashboard and passes along t
   expect(await screen.findByText('Teacher dashboard for new_teacher (teacher)')).toBeTruthy()
 })
 
-test('a successful student sign-up goes to /home and passes along the new user', async () => {
+test('a successful student sign-up goes to /dashboard and passes along the new user', async () => {
   await signUpAs('Student', 'new_student')
-  expect(await screen.findByText('Home for new_student (student)')).toBeTruthy()
+  expect(await screen.findByText('Dashboard for new_student (student)')).toBeTruthy()
 })
 
 // Replaces fetch with a fake that holds back its answer until the test calls respond(status, body).

@@ -44,10 +44,9 @@ function SignupPage() {
       } else if (!res.ok) {
         setError("Something went wrong. Please try again.");
       } else {
-        // Signed up, and the server has already logged the user in:
-        // teachers to go their dashboard, students go to the home page and hand it the new user from the response.
+        // Signed up and logged in: teachers go to their dashboard, students to theirs.
         const data = await res.json();
-        const destination = data.user.role === "teacher" ? "/teacher-dashboard" : "/home";
+        const destination = data.user.role === "teacher" ? "/teacher-dashboard" : "/dashboard";
         navigate(destination, { state: { user: data.user } });
       }
     } catch {
