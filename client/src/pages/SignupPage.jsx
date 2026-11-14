@@ -45,9 +45,10 @@ function SignupPage() {
         setError("Something went wrong. Please try again.");
       } else {
         // Signed up, and the server has already logged the user in:
-        // go to the home page and hand it the new user from the response.
+        // teachers to go their dashboard, students go to the home page and hand it the new user from the response.
         const data = await res.json();
-        navigate("/home", { state: { user: data.user } });
+        const destination = data.user.role === "teacher" ? "/teacher-dashboard" : "/home";
+        navigate(destination, { state: { user: data.user } });
       }
     } catch {
       // fetch throws when the server can't be reached.

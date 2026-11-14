@@ -122,26 +122,34 @@ test('a 500 response shows "Something went wrong. Please try again."', async () 
 })
 
 // Stand-in home page that shows the user it was handed, so the test can check it.
-function FakeHomePage() {
+function FakePage({ name }) {
   const { state } = useLocation()
-  return <p>Home for {state?.user?.username} ({state?.user?.role})</p>
+  return <p>{name} for {state?.user?.username} ({state?.user?.role})</p>
 }
 
-test('a successful sign-up goes to /home and passes along the new user', async () => {
-  mockFetchResponse(201, { user: { id: 99, username: 'new_teacher', role: 'teacher' } })
+async function signUpAs(role, username) {
+  mockFetchResponse(201, { user: { id: 99, username, role: role.toLowerCase() } })
   const user = userEvent.setup()
   render(
     <MemoryRouter initialEntries={['/signup']}>
       <Routes>
         <Route path="/signup" element={<SignupPage />} />
-        <Route path="/home" element={<FakeHomePage />} />
+        <Route path="/home" element={<FakePage name="Home" />} />
+        <Route path="/teacher-dashboard" element={<FakePage name="Teacher dashboard" />} />
       </Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
   )
+  await submitForm(user, { ...validForm, username, role })
+}
 
-  await submitForm(user, { ...validForm, role: 'Teacher' })
+test('a successful teacher sign-up goes to /teacher-dashboard and passes along the new user', async () => {
+  await signUpAs('Teacher', 'new_teacher')
+  expect(await screen.findByText('Teacher dashboard for new_teacher (teacher)')).toBeTruthy()
+})
 
-  expect(await screen.findByText('Home for new_teacher (teacher)')).toBeTruthy()
+test('a successful student sign-up goes to /home and passes along the new user', async () => {
+  await signUpAs('Student', 'new_student')
+  expect(await screen.findByText('Home for new_student (student)')).toBeTruthy()
 })
 
 // Replaces fetch with a fake that holds back its answer until the test calls respond(status, body).
