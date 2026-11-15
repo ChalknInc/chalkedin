@@ -164,7 +164,7 @@ async function lockGroup(connection, req) {
        from study_groups g
        join classes c on c.id = g.class_id
       where g.id = ? and g.class_id = ?
-      for update`,
+      for update of g`,
     [req.params.groupId, req.params.classId]
   );
   if (rows.length === 0) return null;
