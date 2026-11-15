@@ -103,6 +103,14 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | POST   | `/api/classes/:classId/feedback/:postId/comments` | Members only. Comments on a feedback post. Body: `{ "body", "anonymous"? }`. Body up to 1000 characters; only students can comment anonymously |
 | GET    | `/api/classes/:classId/feedback/:postId/comments` | Members only. Gets a post's comments, oldest first, with each named author's role. Anonymous comments never show who wrote them |
 | DELETE | `/api/classes/:classId/feedback/:postId/comments/:commentId` | The comment's author or the class teacher. Deletes a comment |
+| POST   | `/api/classes/:classId/study-groups` | Class students and the class teacher. Creates a study group. Body: `{ "name", "description"?, "max_members"? }`. Name up to 100 characters (unique in the class), description up to 500, `max_members` 2 to 50 or left out for no limit. The creator owns the group, and a student creator joins automatically; groups the teacher makes are locked (see below) |
+| GET    | `/api/classes/:classId/study-groups` | Members only. Gets the class's study groups with `member_count`, `is_full`, `is_member`, `teacher_made` and the owner's name |
+| GET    | `/api/classes/:classId/study-groups/:groupId` | Members only. Gets a study group and its members |
+| DELETE | `/api/classes/:classId/study-groups/:groupId` | The group's owner or the class teacher. Deletes the group |
+| POST   | `/api/classes/:classId/study-groups/:groupId/join` | Role restricted to class students. Joins a group. 409 if it's full or you're already in it; 403 for teacher-made groups |
+| POST   | `/api/classes/:classId/study-groups/:groupId/leave` | Role restricted to class students. Leaves a group; the group is deleted if you were the last member. If you owned it, the member who joined earliest becomes the owner. 403 for teacher-made groups |
+| POST   | `/api/classes/:classId/study-groups/:groupId/members` | Role restricted to class teacher. Assigns a student in the class to any group. Body: `{ "username" }`. 409 if the group is full |
+| DELETE | `/api/classes/:classId/study-groups/:groupId/members/:userId` | Role restricted to class teacher. Removes a student from a group. A teacher-made group stays even if it becomes empty; a student-made group works like leaving (deleted once empty, ownership passes on) |
 
 ## Tests
 

@@ -75,9 +75,31 @@ const endpoints = [
     method: 'DELETE',
     path: '/api/classes/:classId/feedback/:postId/comments/:commentId',
   },
+  {
+    name: 'Create study group',
+    method: 'POST',
+    path: '/api/classes/:classId/study-groups',
+    body: ['name', 'description', 'max_members'],
+  },
+  { name: 'Get study groups', method: 'GET', path: '/api/classes/:classId/study-groups' },
+  { name: 'Get study group', method: 'GET', path: '/api/classes/:classId/study-groups/:groupId' },
+  { name: 'Delete study group', method: 'DELETE', path: '/api/classes/:classId/study-groups/:groupId' },
+  { name: 'Join study group', method: 'POST', path: '/api/classes/:classId/study-groups/:groupId/join' },
+  { name: 'Leave study group', method: 'POST', path: '/api/classes/:classId/study-groups/:groupId/leave' },
+  {
+    name: 'Assign student to study group',
+    method: 'POST',
+    path: '/api/classes/:classId/study-groups/:groupId/members',
+    body: ['username'],
+  },
+  {
+    name: 'Remove student from study group',
+    method: 'DELETE',
+    path: '/api/classes/:classId/study-groups/:groupId/members/:userId',
+  },
 ]
 
-const NUMBER_FIELDS = ['score', 'points_possible', 'value']
+const NUMBER_FIELDS = ['score', 'points_possible', 'value', 'max_members']
 // Typing "true" or "false" into these fields sends a real true or false.
 const BOOLEAN_FIELDS = ['anonymous']
 

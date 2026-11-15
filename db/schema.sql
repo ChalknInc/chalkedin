@@ -108,3 +108,31 @@ create table feedback_comments (
   foreign key (post_id) references feedback_posts(id),
   foreign key (author_id) references users(id)
 );
+
+-- Study groups that students make in a class, or that the class teacher makes to
+-- assign students. Whoever creates a group owns it. When a student owner leaves, the
+-- member who joined earliest becomes the owner. A group is teacher-made when its
+-- owner teaches the class; those are locked, so only the teacher adds or removes members.
+-- max_members is chosen by the creator; null means no limit.
+create table study_groups (
+  id          bigint auto_increment primary key,
+  class_id    bigint not null,
+  owner_id    bigint not null,
+  name        varchar(100) not null,
+  description varchar(500),
+  max_members int check (max_members between 2 and 50),
+  created_at  datetime not null default current_timestamp,
+  unique (class_id, name),
+  foreign key (class_id) references classes(id),
+  foreign key (owner_id) references users(id)
+);
+
+-- Which students are in which study group. A student can be in several groups.
+create table study_group_members (
+  group_id   bigint not null,
+  student_id bigint not null,
+  joined_at  datetime not null default current_timestamp,
+  primary key (group_id, student_id),
+  foreign key (group_id) references study_groups(id),
+  foreign key (student_id) references users(id)
+);
