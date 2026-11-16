@@ -104,6 +104,24 @@ async function leaveClass(req, res) {
 }
 router.delete('/:classId/enrollment', students, leaveClass);
 
+// PUT route that lets teachers rename a class
+async function renameClass(req, res) {
+  const name = req.body?.name;
+  if (typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({ error: 'Class name is required' });
+  }
+  try {
+    await pool.execute('update classes set name = ? where id = ?', [name.trim(), req.params.classId]);
+    res.json({ renamed: true });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'You already have a class with that name' });
+    }
+    res.status(500).json({ error: 'Could not rename class' });
+  }
+}
+router.put('/:classId', teachers, renameClass);
+
 // Adds a student to the class by username. Role restricted to class teacher.
 async function addStudent(req, res) {
   const username = req.body?.username;
