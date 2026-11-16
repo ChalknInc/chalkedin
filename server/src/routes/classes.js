@@ -122,6 +122,20 @@ async function renameClass(req, res) {
 }
 router.put('/:classId', teachers, renameClass);
 
+// DELETE route that lets teachers delete a class
+async function deleteClass(req, res) {
+  try {
+    await pool.execute('delete from classes where id = ?', [req.params.classId]);
+    res.json({ deleted: true });
+  } catch (err) {
+    if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+      return res.status(409).json({ error: 'This class still has students or content, so it cannot be deleted' });
+    }
+    res.status(500).json({ error: 'Could not delete class' });
+  }
+}
+router.delete('/:classId', teachers, deleteClass);
+
 // Adds a student to the class by username. Role restricted to class teacher.
 async function addStudent(req, res) {
   const username = req.body?.username;

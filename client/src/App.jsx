@@ -24,6 +24,7 @@ const endpoints = [
   { name: 'Get enrolled classes', method: 'GET', path: '/api/classes/enrolled' },
   { name: 'Get class', method: 'GET', path: '/api/classes/:classId' },
   { name: 'Rename class', method: 'PUT', path: '/api/classes/:classId', body: ['name'] },
+  { name: 'Delete class', method: 'DELETE', path: '/api/classes/:classId' },
   { name: 'Leave class', method: 'DELETE', path: '/api/classes/:classId/enrollment' },
   { name: 'Add student', method: 'POST', path: '/api/classes/:classId/students', body: ['username'] },
   { name: 'Get students', method: 'GET', path: '/api/classes/:classId/students' },

@@ -78,6 +78,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
 | GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
 | PUT    | `/api/classes/:classId` | Role restricted to class teacher. Renames the class. Body: `{ "name" }`. 409 if you already have a class with that name |
+| DELETE | `/api/classes/:classId` | Role restricted to class teacher. Deletes the class. 409 if it still has students or content |
 | DELETE | `/api/classes/:classId/enrollment` | Role restricted to class students. Leaves the class |
 | POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student. 409 if they're already in the class |
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
