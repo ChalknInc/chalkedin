@@ -93,6 +93,17 @@ async function getClass(req, res) {
 }
 router.get('/:classId', members, getClass);
 
+// DELETE route that lets students leave a class
+async function leaveClass(req, res) {
+  try {
+    await pool.execute('delete from enrollments where class_id = ? and student_id = ?', [req.params.classId, req.user.id]);
+    res.json({ left: true });
+  } catch {
+    res.status(500).json({ error: 'Could not leave class' });
+  }
+}
+router.delete('/:classId/enrollment', students, leaveClass);
+
 // Adds a student to the class by username. Role restricted to class teacher.
 async function addStudent(req, res) {
   const username = req.body?.username;
