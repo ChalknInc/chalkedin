@@ -77,12 +77,12 @@ router.get('/enrolled', requireAuth, getEnrolledClasses);
 
 // POST route that lets students join a class with its code
 async function joinClass(req, res) {
-  const code = req.body?.code;
-  if (typeof code !== 'string' || !code.trim()) {
-    return res.status(400).json({ error: 'code is required' });
+  const joinCode = req.body?.join_code;
+  if (typeof joinCode !== 'string' || !joinCode.trim()) {
+    return res.status(400).json({ error: 'join_code is required' });
   }
   try {
-    const [rows] = await pool.execute('select id, name from classes where join_code = ?', [code.trim().toUpperCase()]);
+    const [rows] = await pool.execute('select id, name from classes where join_code = ?', [joinCode.trim().toUpperCase()]);
     if (rows.length === 0) {
       return res.status(404).json({ error: 'No class has that code' });
     }
