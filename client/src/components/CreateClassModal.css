@@ -1,0 +1,58 @@
+/* Wireframe layout: gray boxes and borders only. */
+.create-class-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.create-class-modal {
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  border: 1px solid #999;
+  background: #fff;
+  font-family: system-ui, sans-serif;
+  color: #222;
+}
+
+.create-class-modal h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.create-class-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.create-class-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #999;
+  font-size: 14px;
+}
+
+.create-class-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.create-class-button {
+  padding: 6px 14px;
+  border: 1px solid #999;
+  background: #f0f0f0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.create-class-button-primary {
+  background: #ddd;
+}

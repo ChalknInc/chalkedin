@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getCurrentUser } from '../api/auth.js'
 import ActivateTeacherForm from '../components/ActivateTeacherForm.jsx'
+import CreateClassModal from '../components/CreateClassModal.jsx'
 import './TeacherDashboard.css'
 
 // Dashboard for teacher accounts.
@@ -9,6 +10,7 @@ function TeacherDashboard() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [showCreateClass, setShowCreateClass] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -67,10 +69,21 @@ function TeacherDashboard() {
 
         {isActive ? (
           <section className="teacher-dashboard-section">
-            <h2>Your classes</h2>
+            <div className="teacher-dashboard-section-header">
+              <h2>Your classes</h2>
+              <button
+                type="button"
+                className="teacher-dashboard-button"
+                onClick={() => setShowCreateClass(true)}
+              >
+                Create class
+              </button>
+            </div>
             <p className="teacher-dashboard-placeholder">
               Teacher tools will go here (create and manage classes).
             </p>
+
+            {showCreateClass && <CreateClassModal onClose={() => setShowCreateClass(false)} />}
           </section>
         ) : (
           <ActivateTeacherForm onActivated={handleActivated} />
