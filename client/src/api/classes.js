@@ -20,6 +20,18 @@ export async function getTaughtClasses() {
   return data.classes
 }
 
+// Gets one class the logged-in user teaches or is enrolled in.
+// Returns { class, my_role }: class has id, name, teacher_id, created_at, teacher_username
+// and teacher_display_name; my_role is 'teacher' or 'student'.
+export async function getClass(classId) {
+  const res = await fetch(`/api/classes/${encodeURIComponent(classId)}`)
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(data.error ?? `Could not get class (${res.status})`)
+  }
+  return data
+}
+
 // Creates a class taught by the logged-in teacher. Returns { id, name, join_code }.
 export async function createClass(name) {
   const res = await fetch('/api/classes', {
