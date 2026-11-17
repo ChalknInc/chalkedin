@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react'
 import { getCurrentUser } from '../api/auth.js'
-import { getEnrolledClasses } from '../api/classes.js'
-import ClassesTable from '../components/ClassesTable.jsx'
 import ActivateTeacherForm from '../components/ActivateTeacherForm.jsx'
 import './TeacherDashboard.css'
 
 // Dashboard for teacher accounts.
-// New teachers start inactive (student permissions only) until they enter an activation key.
+// New teachers start inactive until they enter an activation key.
 function TeacherDashboard() {
   const [user, setUser] = useState(null)
-  const [classes, setClasses] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -19,14 +16,7 @@ function TeacherDashboard() {
     async function load() {
       try {
         const currentUser = await getCurrentUser()
-        if (cancelled) return
-        setUser(currentUser)
-
-        // Inactive teachers only have student permissions, so show the classes they're enrolled in.
-        if (currentUser && !currentUser.teacher_active) {
-          const enrolled = await getEnrolledClasses()
-          if (!cancelled) setClasses(enrolled)
-        }
+        if (!cancelled) setUser(currentUser)
       } catch (err) {
         if (!cancelled) setError(err.message)
       } finally {
@@ -83,14 +73,7 @@ function TeacherDashboard() {
             </p>
           </section>
         ) : (
-          <>
-            <ActivateTeacherForm onActivated={handleActivated} />
-
-            <section className="teacher-dashboard-section">
-              <h2>Classes you're enrolled in</h2>
-              <ClassesTable classes={classes} />
-            </section>
-          </>
+          <ActivateTeacherForm onActivated={handleActivated} />
         )}
       </main>
     </div>
