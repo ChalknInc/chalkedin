@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 import { getCurrentUser } from '../api/auth.js'
+import { getTaughtClasses } from '../api/classes.js'
 import ActivateTeacherForm from '../components/ActivateTeacherForm.jsx'
 import CreateClassModal from '../components/CreateClassModal.jsx'
+import TaughtClassesTable from '../components/TaughtClassesTable.jsx'
 import './TeacherDashboard.css'
+
+// For local testing only: set to true to see the activated teacher view without an activation key.
+const FORCE_ACTIVE_FOR_TESTING = false
 
 // Dashboard for teacher accounts.
 // New teachers start inactive until they enter an activation key.
@@ -10,7 +15,12 @@ function TeacherDashboard() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [classes, setClasses] = useState([])
+  const [classesError, setClassesError] = useState('')
   const [showCreateClass, setShowCreateClass] = useState(false)
+
+  const isTeacher = user?.role === 'teacher'
+  const isActive = FORCE_ACTIVE_FOR_TESTING || Boolean(user?.teacher_active)
 
   useEffect(() => {
     let cancelled = false
@@ -32,9 +42,34 @@ function TeacherDashboard() {
     }
   }, [])
 
+  // Load the teacher's classes once they're an active teacher.
+  useEffect(() => {
+    if (!isTeacher || !isActive) return
+    let cancelled = false
+
+    getTaughtClasses()
+      .then((taught) => {
+        if (!cancelled) setClasses(taught)
+      })
+      .catch((err) => {
+        if (!cancelled) setClassesError(err.message)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [isTeacher, isActive])
+
   // Called by the activation form once the key is accepted.
   function handleActivated(updatedUser) {
     setUser(updatedUser)
+  }
+
+  // Adds the new class to the top of the list, since the list is newest first.
+  function handleClassCreated(newClass) {
+    const created = { created_at: new Date().toISOString(), ...newClass }
+    setClasses((current) => [created, ...current])
+    setShowCreateClass(false)
   }
 
   if (loading) {
@@ -49,11 +84,9 @@ function TeacherDashboard() {
     return <p className="teacher-dashboard-error">Please log in to see your dashboard.</p>
   }
 
-  if (user.role !== 'teacher') {
+  if (!isTeacher) {
     return <p className="teacher-dashboard-error">This page is for teacher accounts.</p>
   }
-
-  const isActive = Boolean(user.teacher_active)
 
   return (
     <div className="teacher-dashboard">
@@ -79,11 +112,19 @@ function TeacherDashboard() {
                 Create class
               </button>
             </div>
-            <p className="teacher-dashboard-placeholder">
-              Teacher tools will go here (create and manage classes).
-            </p>
 
-            {showCreateClass && <CreateClassModal onClose={() => setShowCreateClass(false)} />}
+            {classesError ? (
+              <p className="teacher-dashboard-error">{classesError}</p>
+            ) : (
+              <TaughtClassesTable classes={classes} />
+            )}
+
+            {showCreateClass && (
+              <CreateClassModal
+                onClose={() => setShowCreateClass(false)}
+                onCreated={handleClassCreated}
+              />
+            )}
           </section>
         ) : (
           <ActivateTeacherForm onActivated={handleActivated} />

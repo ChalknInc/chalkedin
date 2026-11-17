@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
+import { createClass } from '../api/classes.js'
 import './CreateClassModal.css'
 
-// Pop-up form for creating a class. Submitting doesn't save anything yet.
-function CreateClassModal({ onClose }) {
+// Pop-up form for creating a class.
+// Calls onCreated(newClass) once the server saves it.
+function CreateClassModal({ onClose, onCreated }) {
   const [className, setClassName] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   // Close the pop-up when Escape is pressed.
   useEffect(() => {
@@ -14,9 +18,23 @@ function CreateClassModal({ onClose }) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    // TODO: send className to the backend once the create class endpoint exists.
+    const trimmed = className.trim()
+    if (!trimmed) {
+      setError('Class name is required')
+      return
+    }
+
+    setSubmitting(true)
+    setError('')
+    try {
+      const newClass = await createClass(trimmed)
+      onCreated(newClass)
+    } catch (err) {
+      setError(err.message)
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -40,15 +58,26 @@ function CreateClassModal({ onClose }) {
             type="text"
             value={className}
             onChange={(event) => setClassName(event.target.value)}
+            disabled={submitting}
             autoFocus
           />
+
+          {error && (
+            <p className="create-class-error" role="alert">
+              {error}
+            </p>
+          )}
 
           <div className="create-class-actions">
             <button type="button" className="create-class-button" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="create-class-button create-class-button-primary">
-              Submit
+            <button
+              type="submit"
+              className="create-class-button create-class-button-primary"
+              disabled={submitting}
+            >
+              {submitting ? 'Creating...' : 'Submit'}
             </button>
           </div>
         </form>
