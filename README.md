@@ -81,6 +81,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student. 409 if they're already in the class |
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
 | GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
+| DELETE | `/api/classes/:classId/students/:studentId` | Role restricted to class teacher. Removes a student from the class and its study groups (ownership passes on; empty student-made groups are deleted). Their submissions and grades are kept |
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }`. Title up to 200 characters, description up to 5000, points a whole number from 1 to 10000 (default 100) |
 | GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments, soonest due first; ones with no due date come last |
 | GET    | `/api/classes/:classId/assignments/:assignmentId` | Members only. Gets one assignment |

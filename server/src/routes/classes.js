@@ -4,6 +4,7 @@ const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
 const { requireClassMember, requireClassRole, requireClassAssignment } = require('../middleware/classAccess');
+const { removeFromClassGroups } = require('./studyGroups');
 
 const router = express.Router();
 
@@ -173,6 +174,32 @@ async function searchStudents(req, res) {
   }
 }
 router.get('/:classId/students/search', teachers, searchStudents);
+
+// Removes a student from the class and from its study groups. Their submissions and grades
+// are kept, so nothing is lost if they rejoin. Role restricted to class teacher.
+async function removeStudent(req, res) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [result] = await connection.execute('delete from enrollments where class_id = ? and student_id = ?', [
+      req.params.classId,
+      req.params.studentId,
+    ]);
+    if (result.affectedRows === 0) {
+      await connection.rollback();
+      return res.status(404).json({ error: 'That student is not in this class' });
+    }
+    await removeFromClassGroups(connection, req.params.classId, req.params.studentId);
+    await connection.commit();
+    res.json({ removed: true });
+  } catch {
+    await connection.rollback();
+    res.status(500).json({ error: 'Could not remove student' });
+  } finally {
+    connection.release();
+  }
+}
+router.delete('/:classId/students/:studentId', teachers, removeStudent);
 
 // Checks if the due_date is valid and not in the past, rejecting days that don't exist like 2026-02-31. A date with no time means the end of that day.
 // currentDueDate is the date being edited, if any: it's allowed even if it has passed, since it isn't changing.
