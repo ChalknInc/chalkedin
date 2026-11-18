@@ -78,7 +78,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
 | POST   | `/api/classes/join`  | Students only. Joins a class with its join code. Body: `{ "join_code" }`. 404 if no class has that code, 409 if already in it |
 | GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
-| POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student. 409 if they're already in the class |
+| POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. 404 if no student has that username, 409 if they're already in the class |
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
 | GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
 | DELETE | `/api/classes/:classId/students/:studentId` | Role restricted to class teacher. Removes a student from the class and its study groups (ownership passes on; empty student-made groups are deleted). Their submissions and grades are kept |

@@ -128,6 +128,9 @@ async function addStudent(req, res) {
        select ?, id from users where username = ? and role = 'student'`,
       [req.params.classId, username.trim()]
     );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'No student has that username' });
+    }
     res.status(201).json({ added: result.affectedRows });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {

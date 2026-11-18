@@ -30,9 +30,8 @@ test('adding a student needs a username, and only adds students', async () => {
   assert.equal((await send('POST', path, teacher.cookie, { username: '  ' })).status, 400);
   assert.equal((await send('POST', path, teacher.cookie, { username: 5 })).status, 400);
 
-  const res = await send('POST', path, teacher.cookie, { username: otherTeacher.username });
-  assert.equal(res.status, 201);
-  assert.deepEqual(await res.json(), { added: 0 });
+  assert.equal((await send('POST', path, teacher.cookie, { username: otherTeacher.username })).status, 404);
+  assert.equal((await send('POST', path, teacher.cookie, { username: 'no_such_user_here' })).status, 404);
 });
 
 test('a teacher removes a student; their work is kept and they leave the class', async () => {
