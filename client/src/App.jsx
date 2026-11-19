@@ -27,6 +27,7 @@ const endpoints = [
   { name: 'Add student', method: 'POST', path: '/api/classes/:classId/students', body: ['username'] },
   { name: 'Get students', method: 'GET', path: '/api/classes/:classId/students' },
   { name: 'Search students', method: 'GET', path: '/api/classes/:classId/students/search', query: ['q'] },
+  { name: 'Search class', method: 'GET', path: '/api/classes/:classId/search', query: ['q'] },
   {
     name: 'Create assignment',
     method: 'POST',
