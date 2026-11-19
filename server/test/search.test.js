@@ -30,3 +30,16 @@ test('class search finds assignments, announcements and feedback, keeping anonym
   assert.equal((await search(alice, 'x'.repeat(101))).status, 400);
   assert.equal((await search(outsider, 'lab')).status, 403);
 });
+
+test('student search needs q and treats _ and % as plain characters', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const alice = await registerAndLogin('student');
+  const classId = await createClassWith(teacher, [alice]);
+  const search = (q) =>
+    send('GET', `/api/classes/${classId}/students/search${q === undefined ? '' : `?q=${encodeURIComponent(q)}`}`, teacher.cookie);
+
+  assert.equal((await search()).status, 400);
+  assert.equal((await search('  ')).status, 400);
+  assert.equal((await (await search('%')).json()).students.length, 0);
+  assert.equal((await (await search(alice.username)).json()).students.length, 1);
+});
