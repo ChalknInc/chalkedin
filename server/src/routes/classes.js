@@ -95,14 +95,21 @@ router.get('/:classId', members, getClass);
 
 // Adds a student to the class by username. Role restricted to class teacher.
 async function addStudent(req, res) {
+  const username = req.body?.username;
+  if (typeof username !== 'string' || !username.trim()) {
+    return res.status(400).json({ error: 'username is required' });
+  }
   try {
     const [result] = await pool.execute(
       `insert into enrollments (class_id, student_id)
        select ?, id from users where username = ? and role = 'student'`,
-      [req.params.classId, req.body.username]
+      [req.params.classId, username.trim()]
     );
     res.status(201).json({ added: result.affectedRows });
-  } catch {
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'That student is already in this class' });
+    }
     res.status(500).json({ error: 'Could not add student' });
   }
 }
