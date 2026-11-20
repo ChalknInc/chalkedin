@@ -180,7 +180,6 @@ function App() {
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/home" element={<HomePlaceholder />} />
       <Route path="/api-tester" element={<ApiTester />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
       <Route path="/dashboard" element={<StudentDashboard />} />
       <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
