@@ -10,3 +10,17 @@ export async function getCurrentUser() {
   const data = await res.json()
   return data.user
 }
+
+// Gets the logged-in user's profile ({ id, username, role, display_name, ... }),
+// or null if no one is logged in.
+export async function getMyProfile() {
+  const res = await fetch('/api/auth/profile')
+  if (res.status === 401) {
+    return null
+  }
+  if (!res.ok) {
+    throw new Error(`Could not get your profile (${res.status})`)
+  }
+  const data = await res.json()
+  return data.profile
+}
