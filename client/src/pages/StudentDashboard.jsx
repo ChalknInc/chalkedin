@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getCurrentUser } from '../api/auth.js'
 import { getEnrolledClasses } from '../api/classes.js'
 import ClassesTable from '../components/ClassesTable.jsx'
+import JoinClassForm from '../components/JoinClassForm.jsx'
 import './StudentDashboard.css'
 
 // The student's home page: a header and a table of their classes.
@@ -43,6 +44,16 @@ function StudentDashboard() {
     }
   }, [])
 
+  // Reloads the table after the student joins a class, so the new class shows up.
+  async function handleJoined() {
+    try {
+      setClasses(await getEnrolledClasses())
+    } catch (err) {
+      setError(err.message)
+      setStatus('error')
+    }
+  }
+
   return (
     <div className="student-dashboard">
       <header className="student-dashboard-header">
@@ -62,6 +73,7 @@ function StudentDashboard() {
 
         {status === 'ready' && (
           <section>
+            {user.role === 'student' && <JoinClassForm onJoined={handleJoined} />}
             <h2>My classes</h2>
             {user.role !== 'student' && <p>You are logged in as a teacher, so no enrolled classes are shown.</p>}
             <ClassesTable classes={classes} />
