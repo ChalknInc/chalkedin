@@ -158,19 +158,19 @@ router.delete('/:groupId', members, deleteGroup);
 // Locks the group's row until the transaction ends, so joins, leaves and assignments to
 // one group happen one at a time and can never go over its limit. Returns the group with
 // its current member count, or null if it isn't in this class.
-async function lockGroup(connection, req) {
+async function lockGroup(connection, classId, groupId) {
   const [rows] = await connection.execute(
     `select g.id, g.owner_id, g.max_members, g.owner_id = c.teacher_id as teacher_made
        from study_groups g
        join classes c on c.id = g.class_id
       where g.id = ? and g.class_id = ?
       for update of g`,
-    [req.params.groupId, req.params.classId]
+    [groupId, classId]
   );
   if (rows.length === 0) return null;
   const [[{ count }]] = await connection.execute(
     'select count(*) as count from study_group_members where group_id = ? for share',
-    [req.params.groupId]
+    [groupId]
   );
   return { ...rows[0], teacher_made: Boolean(rows[0].teacher_made), member_count: count };
 }
@@ -182,7 +182,7 @@ async function changeMembership(req, res, failMessage, change) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
-    const group = await lockGroup(connection, req);
+    const group = await lockGroup(connection, req.params.classId, req.params.groupId);
     const [status, body] = group ? await change(connection, group) : [404, { error: 'Study group not found' }];
     if (status < 300) await connection.commit();
     else await connection.rollback();
@@ -229,6 +229,23 @@ async function removeFromGroup(connection, group, studentId) {
     );
   }
   return { groupDeleted: false };
+}
+
+// Takes a student out of every study group in a class, one group at a time with each group
+// locked, the same way as leaving one. Used when a student leaves or is removed from the class.
+async function removeFromClassGroups(connection, classId, studentId) {
+  const [rows] = await connection.execute(
+    `select m.group_id
+       from study_group_members m
+       join study_groups g on g.id = m.group_id
+      where g.class_id = ? and m.student_id = ?
+      order by m.group_id`,
+    [classId, studentId]
+  );
+  for (const { group_id: groupId } of rows) {
+    const group = await lockGroup(connection, classId, groupId);
+    if (group) await removeFromGroup(connection, group, studentId);
+  }
 }
 
 // Joins a study group. Groups the teacher made are locked, so only the teacher adds to them.
@@ -321,3 +338,5 @@ function removeMember(req, res) {
 router.delete('/:groupId/members/:userId', teachers, removeMember);
 
 module.exports = router;
+// The classes routes use this when a student leaves or is removed from a class.
+module.exports.removeFromClassGroups = removeFromClassGroups;
