@@ -61,6 +61,7 @@ const endpoints = [
     path: '/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade',
     body: ['score', 'feedback'],
   },
+  { name: 'Get gradebook', method: 'GET', path: '/api/classes/:classId/gradebook' },
   { name: 'Post feedback', method: 'POST', path: '/api/classes/:classId/feedback', body: ['body', 'anonymous'] },
   { name: 'Get feedback', method: 'GET', path: '/api/classes/:classId/feedback', query: ['sort'] },
   { name: 'Delete feedback', method: 'DELETE', path: '/api/classes/:classId/feedback/:postId' },
