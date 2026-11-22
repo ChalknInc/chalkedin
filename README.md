@@ -80,8 +80,9 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
 | POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. 404 if no student has that username, 409 if they're already in the class |
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
-| GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
+| GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name. `q` is required, up to 100 characters |
 | DELETE | `/api/classes/:classId/students/:studentId` | Role restricted to class teacher. Removes a student from the class and its study groups (ownership passes on; empty student-made groups are deleted). Their submissions and grades are kept |
+| GET    | `/api/classes/:classId/search?q=` | Members only. Searches the class's assignments, announcements and feedback posts. `q` is required, up to 100 characters. Anonymous posts never show who wrote them |
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }`. Title up to 200 characters, description up to 5000, points a whole number from 1 to 10000 (default 100) |
 | GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments, soonest due first; ones with no due date come last |
 | GET    | `/api/classes/:classId/assignments/:assignmentId` | Members only. Gets one assignment |
