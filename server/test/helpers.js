@@ -39,25 +39,34 @@ function cookieFrom(res) {
 
 // Deletes the given test users and everything in the classes they teach.
 // Nothing cascades, so rows that reference others are deleted first.
+// The ids are looked up first and deleted one at a time, so each delete locks
+// only its own rows and can't deadlock with other test files still running.
 async function deleteTestUsers(usernames) {
   if (usernames.length === 0) return;
-  const classIds = 'select id from classes where teacher_id in (select id from users where username in (?))';
-  const postIds = `select id from feedback_posts where class_id in (${classIds})`;
-  await pool.query(`delete from feedback_votes where post_id in (${postIds})`, [usernames]);
-  await pool.query(`delete from feedback_comments where post_id in (${postIds})`, [usernames]);
-  await pool.query(
-    `delete from study_group_members where group_id in (select id from study_groups where class_id in (${classIds}))`,
-    [usernames]
-  );
-  await pool.query(
-    `delete from submissions where assignment_id in (select id from assignments where class_id in (${classIds}))`,
-    [usernames]
-  );
-  for (const table of ['assignments', 'announcements', 'feedback_posts', 'study_groups', 'enrollments']) {
-    await pool.query(`delete from ${table} where class_id in (${classIds})`, [usernames]);
+  async function ids(sql, values) {
+    if (values.length === 0) return [];
+    const [rows] = await pool.query(sql, [values]);
+    return rows.map((row) => row.id);
   }
-  await pool.query('delete from classes where teacher_id in (select id from users where username in (?))', [usernames]);
-  await pool.query('delete from users where username in (?)', [usernames]);
+  async function deleteEach(table, column, values) {
+    for (const value of values) {
+      await pool.query(`delete from ${table} where ${column} = ?`, [value]);
+    }
+  }
+  const userIds = await ids('select id from users where username in (?)', usernames);
+  const classIds = await ids('select id from classes where teacher_id in (?)', userIds);
+  const postIds = await ids('select id from feedback_posts where class_id in (?)', classIds);
+  const groupIds = await ids('select id from study_groups where class_id in (?)', classIds);
+  const assignmentIds = await ids('select id from assignments where class_id in (?)', classIds);
+  await deleteEach('feedback_votes', 'post_id', postIds);
+  await deleteEach('feedback_comments', 'post_id', postIds);
+  await deleteEach('study_group_members', 'group_id', groupIds);
+  await deleteEach('submissions', 'assignment_id', assignmentIds);
+  for (const table of ['assignments', 'announcements', 'feedback_posts', 'study_groups', 'enrollments']) {
+    await deleteEach(table, 'class_id', classIds);
+  }
+  await deleteEach('classes', 'id', classIds);
+  await deleteEach('users', 'id', userIds);
 }
 
 // Sets up a test file: starts the server before its tests, then stops it and deletes
