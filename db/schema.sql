@@ -136,3 +136,12 @@ create table study_group_members (
   foreign key (group_id) references study_groups(id),
   foreign key (student_id) references users(id)
 );
+
+-- One-time codes that turn an account into a teacher. used_by is null until a code is used.
+create table teacher_codes (
+  code       varchar(8) primary key,
+  used_by    bigint unique,
+  used_at    datetime,
+  created_at datetime not null default current_timestamp,
+  foreign key (used_by) references users(id)
+);
