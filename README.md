@@ -73,6 +73,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
 | GET    | `/api/auth/me`       | Returns the logged-in user, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
+| POST   | `/api/teachers/activate` | Makes the logged-in user a teacher with a one-time code. Body: `{ "key" }`. 404 if the code is invalid or used, 409 if already a teacher |
 | POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }` |
 | GET    | `/api/classes`       | Gets the classes the user teaches |
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |

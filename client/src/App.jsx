@@ -12,6 +12,7 @@ const endpoints = [
   { name: 'Log in', method: 'POST', path: '/api/auth/login', body: ['username', 'password'] },
   { name: 'Current user', method: 'GET', path: '/api/auth/me' },
   { name: 'Log out', method: 'POST', path: '/api/auth/logout' },
+  { name: 'Activate teacher', method: 'POST', path: '/api/teachers/activate', body: ['key'] },
   { name: 'Get profile', method: 'GET', path: '/api/auth/profile' },
   {
     name: 'Update profile',
