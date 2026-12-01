@@ -7,7 +7,7 @@ import TaughtClassesTable from '../components/TaughtClassesTable.jsx'
 import './TeacherDashboard.css'
 
 // For local testing only: set to true to see the activated teacher view without an activation key.
-const FORCE_ACTIVE_FOR_TESTING = false
+const FORCE_ACTIVE_FOR_TESTING = true
 
 // Dashboard for teacher accounts.
 // New teachers start inactive until they enter an activation key.

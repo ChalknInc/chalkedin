@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import './ClassesTable.css'
 
 // Formats a date from the server, e.g. "Nov 7, 2026".
@@ -6,6 +7,7 @@ function formatDate(value) {
 }
 
 // Shows the classes a teacher teaches, with the join code students use to join.
+// Each class name links to that class's teacher page.
 function TaughtClassesTable({ classes }) {
   if (classes.length === 0) {
     return <p className="classes-table-empty">You haven't created any classes yet.</p>
@@ -23,7 +25,9 @@ function TaughtClassesTable({ classes }) {
       <tbody>
         {classes.map((course) => (
           <tr key={course.id}>
-            <td>{course.name}</td>
+            <td>
+              <Link to={`/teacher/classes/${course.id}`}>{course.name}</Link>
+            </td>
             <td>{course.join_code}</td>
             <td>{formatDate(course.created_at)}</td>
           </tr>

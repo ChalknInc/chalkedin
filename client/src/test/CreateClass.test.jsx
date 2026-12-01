@@ -2,6 +2,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import TeacherDashboard from '../pages/TeacherDashboard.jsx'
 
 afterEach(() => {
@@ -33,7 +34,7 @@ test('an active teacher can create a class and see it in their list', async () =
   const fetchMock = fakeServer({
     createResponse: () => jsonResponse({ class: { id: 7, name: 'CS 35L', join_code: 'ABC123' } }, 201),
   })
-  render(<TeacherDashboard />)
+  render(<MemoryRouter><TeacherDashboard /></MemoryRouter>)
 
   expect(await screen.findByText("You haven't created any classes yet.")).toBeTruthy()
 
@@ -55,7 +56,7 @@ test('an empty class name shows an error and does not call the server', async ()
   const user = userEvent.setup()
   const createResponse = vi.fn()
   fakeServer({ createResponse })
-  render(<TeacherDashboard />)
+  render(<MemoryRouter><TeacherDashboard /></MemoryRouter>)
 
   await user.click(await screen.findByRole('button', { name: 'Create class' }))
   await user.type(screen.getByLabelText('Class name'), '   ')
@@ -71,7 +72,7 @@ test('a server error (duplicate name) is shown and the pop-up stays open', async
     classes: [{ id: 3, name: 'Math 31A', join_code: 'XYZ789', created_at: '2026-11-01T00:00:00Z' }],
     createResponse: () => jsonResponse({ error: 'You already have a class with that name' }, 409),
   })
-  render(<TeacherDashboard />)
+  render(<MemoryRouter><TeacherDashboard /></MemoryRouter>)
 
   expect(await screen.findByText('Math 31A')).toBeTruthy()
 
@@ -88,7 +89,7 @@ test('cancel closes the pop-up without creating a class', async () => {
   const user = userEvent.setup()
   const createResponse = vi.fn()
   fakeServer({ createResponse })
-  render(<TeacherDashboard />)
+  render(<MemoryRouter><TeacherDashboard /></MemoryRouter>)
 
   await user.click(await screen.findByRole('button', { name: 'Create class' }))
   await user.click(screen.getByRole('button', { name: 'Cancel' }))
