@@ -22,6 +22,25 @@
   border-bottom: 1px solid #ccc;
 }
 
+.teacher-class-section h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.teacher-class-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.teacher-class-button {
+  padding: 6px 14px;
+  border: 1px solid #999;
+  background: #f0f0f0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .teacher-class-loading {
   color: #555;
 }
