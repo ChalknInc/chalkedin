@@ -92,14 +92,14 @@ function StudentGradesPage() {
           setStatus('error')
           return
         }
-        const [course, classAssignments, submissions] = await Promise.all([
+        const [classData, classAssignments, submissions] = await Promise.all([
           getClass(classId),
           getAssignments(classId),
           getMySubmissions(classId),
         ])
         if (ignore) return
         setStudent(profile)
-        setClassInfo(course)
+        setClassInfo(classData.class)
         setAssignments(classAssignments)
         setSubmissionsByAssignment(new Map(submissions.map((submission) => [submission.assignment_id, submission])))
         setStatus('ready')

@@ -56,12 +56,6 @@ async function getJson(url, failMessage) {
   return data
 }
 
-// Gets one class: id, name, teacher_username and teacher_display_name.
-export async function getClass(classId) {
-  const data = await getJson(`/api/classes/${encodeURIComponent(classId)}`, 'Could not get the class')
-  return data.class
-}
-
 // Gets a class's assignments, soonest due first.
 // Each has id, title, description, due_date and points_possible.
 export async function getAssignments(classId) {
