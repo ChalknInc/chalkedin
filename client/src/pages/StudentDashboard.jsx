@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { getCurrentUser } from '../api/auth.js'
 import { getEnrolledClasses } from '../api/classes.js'
 import ClassesTable from '../components/ClassesTable.jsx'
+import JoinClassForm from '../components/JoinClassForm.jsx'
 import './StudentDashboard.css'
 
 // The student's home page: a header and a table of their classes.
@@ -11,6 +13,8 @@ function StudentDashboard() {
   // 'loading' | 'ready' | 'logged-out' | 'error'
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
+  // Shown under the join box when the class list can't be reloaded after joining.
+  const [reloadError, setReloadError] = useState('')
 
   // Loads the user and their classes once, when the page opens.
   useEffect(() => {
@@ -43,12 +47,26 @@ function StudentDashboard() {
     }
   }, [])
 
+  // Reloads the table after the student joins a class, so the new class shows up.
+  // If that fails, the rest of the dashboard stays and the error shows under the join box.
+  async function handleJoined() {
+    setReloadError('')
+    try {
+      setClasses(await getEnrolledClasses())
+    } catch (err) {
+      setReloadError(`Could not reload your classes: ${err.message}`)
+    }
+  }
+
   return (
     <div className="student-dashboard">
       <header className="student-dashboard-header">
         <strong>ChalkedIn</strong>
         {user && <span>Logged in as {user.username}</span>}
-        <a href="#">API tester</a>
+        <nav className="student-dashboard-links">
+          <Link className="student-dashboard-link" to="/profile">My profile</Link>
+          <a className="student-dashboard-link" href="#">API tester</a>
+        </nav>
       </header>
 
       <main className="student-dashboard-main">
@@ -62,6 +80,12 @@ function StudentDashboard() {
 
         {status === 'ready' && (
           <section>
+            {user.role === 'student' && <JoinClassForm onJoined={handleJoined} />}
+            {reloadError && (
+              <p className="student-dashboard-error" role="alert">
+                {reloadError}
+              </p>
+            )}
             <h2>My classes</h2>
             {user.role !== 'student' && <p>You are logged in as a teacher, so no enrolled classes are shown.</p>}
             <ClassesTable classes={classes} />

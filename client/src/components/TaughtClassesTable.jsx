@@ -7,7 +7,7 @@ function formatDate(value) {
 }
 
 // Shows the classes a teacher teaches, with the join code students use to join.
-// Each class name links to that class's teacher page.
+// Each class name links to that class's page.
 function TaughtClassesTable({ classes }) {
   if (classes.length === 0) {
     return <p className="classes-table-empty">You haven't created any classes yet.</p>
@@ -26,7 +26,7 @@ function TaughtClassesTable({ classes }) {
         {classes.map((course) => (
           <tr key={course.id}>
             <td>
-              <Link to={`/teacher/classes/${course.id}`}>{course.name}</Link>
+              <Link to={`/classes/${course.id}`}>{course.name}</Link>
             </td>
             <td>{course.join_code}</td>
             <td>{formatDate(course.created_at)}</td>
