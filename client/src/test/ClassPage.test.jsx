@@ -2,7 +2,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import ClassPage from '../pages/ClassPage.jsx'
 import TeacherDashboard from '../pages/TeacherDashboard.jsx'
 
@@ -336,4 +336,41 @@ test('a due date is sent as 11:59 PM that day in local time', async () => {
   await waitFor(() => expect(fetchMock.mock.calls.some(([, options]) => options?.method === 'POST')).toBe(true))
   const createCall = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST')
   expect(JSON.parse(createCall[1].body).due_date).toBe(new Date('2099-12-15T23:59:59').toISOString())
+})
+
+test('switching classes does not fetch the new class’s assignments before the class itself has loaded', async () => {
+  const fetchMock = mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/assignments': () => json(200, { assignments: [] }),
+    'GET /api/classes/8': () => new Promise(() => {}),
+    'GET /api/classes/8/assignments': () => json(200, { assignments: [] }),
+  })
+  const user = userEvent.setup()
+
+  render(
+    <MemoryRouter initialEntries={['/classes/7?tab=assignments']}>
+      <Link to="/classes/8?tab=assignments">Other class</Link>
+      <Routes>
+        <Route path="/classes/:classId" element={<ClassPage />} />
+      </Routes>
+    </MemoryRouter>
+  )
+
+  expect(await screen.findByRole('heading', { name: 'CS 35L' })).toBeTruthy()
+  expect(await screen.findByText('No assignments yet.')).toBeTruthy()
+
+  await user.click(screen.getByRole('link', { name: 'Other class' }))
+
+  expect(await screen.findByText('Loading class...')).toBeTruthy()
+  expect(screen.queryByRole('heading', { name: 'CS 35L' })).toBeNull()
+
+  const pathOf = (input) => {
+    const raw =
+      typeof input === 'string' ? input : input instanceof Request ? input.url : String(input)
+    return new URL(raw, 'http://localhost').pathname
+  }
+  const class8SubFetches = fetchMock.mock.calls
+    .map(([input]) => pathOf(input))
+    .filter((path) => path.startsWith('/api/classes/8/'))
+  expect(class8SubFetches).toEqual([])
 })
