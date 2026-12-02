@@ -17,8 +17,10 @@ function formatDate(value) {
   return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-// Shows the logged-in user's profile: name, username, role, basic information and join date.
-// Empty fields show "Not added yet" so the user knows what they can fill in.
+// Shows a profile: name, username, role, basic information and join date.
+// At /profile it shows your own, and empty fields say "Not added yet" so you know what
+// you can fill in. At /profile/:userId it shows someone else's, and empty fields are
+// left out, since there is nothing useful to show.
 function ProfilePage() {
   const { userId } = useParams()
   const isOwnProfile = userId === undefined
@@ -58,6 +60,8 @@ function ProfilePage() {
     return <p className="profile-page-error">Please log in to see your profile.</p>
   }
 
+  const visibleFields = PROFILE_FIELDS.filter(({ key }) => isOwnProfile || profile[key])
+
   return (
     <div className="profile-page">
       <main className="profile-page-main">
@@ -68,7 +72,7 @@ function ProfilePage() {
         </p>
 
         <dl className="profile-page-fields">
-          {PROFILE_FIELDS.filter(({ key }) => isOwnProfile || profile[key]).map(({ key, label }) => (
+          {visibleFields.map(({ key, label }) => (
             <div className="profile-page-field" key={key}>
               <dt>{label}</dt>
               <dd className={profile[key] ? undefined : 'profile-page-empty'}>
