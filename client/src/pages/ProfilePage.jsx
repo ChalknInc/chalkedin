@@ -22,10 +22,13 @@ function formatDate(value) {
 // At /profile it shows your own, and empty fields say "Not added yet" so you know what
 // you can fill in. At /profile/:userId it shows someone else's, and empty fields are
 // left out, since there is nothing useful to show.
+// At /profile?setup=1 (where new users land after signing up) it welcomes them, opens the
+// edit form straight away, and sends them to their dashboard once they save or skip.
 function ProfilePage() {
   const { userId } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  // Setup mode only applies to your own profile, never to /profile/:userId.
   const isSetup = userId === undefined && searchParams.get('setup') === '1'
   const [profile, setProfile] = useState(null)
   const [currentUserId, setCurrentUserId] = useState(null)
@@ -77,6 +80,7 @@ function ProfilePage() {
     setEditing(false)
   }
 
+  // Ends profile setup: teachers go to their dashboard, students to theirs.
   function goToDashboard() {
     navigate(profile.role === 'teacher' ? '/teacher-dashboard' : '/dashboard')
   }
@@ -104,7 +108,7 @@ function ProfilePage() {
           <span className="profile-page-role">{profile.role === 'teacher' ? 'Teacher' : 'Student'}</span>
         </p>
 
-        {isSetup && <p>Welcome! Tell us a bit about yourself.</p>}
+        {isSetup && <p className="profile-page-welcome">Welcome! Tell us a bit about yourself.</p>}
 
         {isOwnProfile && !editing && (
           <button type="button" className="profile-page-button" onClick={() => setEditing(true)}>

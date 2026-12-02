@@ -58,6 +58,13 @@
   font-style: italic;
 }
 
+.profile-page-welcome {
+  margin: 16px 0 0;
+  padding: 12px;
+  border: 1px dashed #999;
+  background: #fafafa;
+}
+
 .profile-page-button {
   margin-top: 12px;
   padding: 6px 14px;

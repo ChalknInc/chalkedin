@@ -44,6 +44,8 @@ function SignupPage() {
       } else if (!res.ok) {
         setError("Something went wrong. Please try again.");
       } else {
+        // Signed up and logged in. Go to profile setup first, so new users can add
+        // their basic information; it sends them on to the right dashboard afterwards.
         navigate("/profile?setup=1");
       }
     } catch {
