@@ -4,6 +4,9 @@ import './AssignmentCalendar.css'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
+// The label shown on an assignment for each status. Assignments still to do ('to_do') get none.
+const STATUS_LABELS = { missing: 'Missing', submitted: 'Submitted', graded: 'Graded' }
+
 // A key for one calendar day in local time, e.g. "2026-11-15" for December 15 (months start at 0).
 function dayKey(date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
@@ -19,6 +22,21 @@ function groupByDueDay(assignments) {
     byDay.get(key).push(assignment)
   }
   return byDay
+}
+
+// One assignment: its title, class and status, linking to the class's Assignments tab.
+function CalendarItem({ assignment }) {
+  const statusLabel = STATUS_LABELS[assignment.status]
+  return (
+    <Link
+      className={`assignment-calendar-item assignment-calendar-item-${assignment.status}`}
+      to={`/classes/${assignment.class_id}?tab=assignments`}
+    >
+      <span className="assignment-calendar-item-title">{assignment.title}</span>
+      <span className="assignment-calendar-item-class">{assignment.class_name}</span>
+      {statusLabel && <span className="assignment-calendar-item-status">{statusLabel}</span>}
+    </Link>
+  )
 }
 
 // A month calendar of the student's assignments across all their classes, each on the day
@@ -39,6 +57,7 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
   const todayKey = dayKey(today)
   const dueByDay = groupByDueDay(assignments)
   const nothingDue = days.every((day) => !dueByDay.has(dayKey(day)))
+  const noDueDate = assignments.filter((assignment) => !assignment.due_date)
 
   // Moves the calendar `offset` months forward (or back, when negative).
   function showMonth(offset) {
@@ -79,17 +98,7 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
             >
               <span className="assignment-calendar-date">{day.getDate()}</span>
               {(dueByDay.get(key) ?? []).map((assignment) => (
-                <Link
-                  key={assignment.id}
-                  className="assignment-calendar-item"
-                  to={`/classes/${assignment.class_id}?tab=assignments`}
-                >
-                  <span className="assignment-calendar-item-title">{assignment.title}</span>
-                  <span className="assignment-calendar-item-class">{assignment.class_name}</span>
-                  {assignment.status === 'missing' && <span>Missing</span>}
-                  {assignment.status === 'submitted' && <span>Submitted</span>}
-                  {assignment.status === 'graded' && <span>Graded</span>}
-                </Link>
+                <CalendarItem key={assignment.id} assignment={assignment} />
               ))}
             </li>
           )
@@ -98,17 +107,12 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
 
       {nothingDue && <p className="assignment-calendar-empty">Nothing due this month.</p>}
 
-      {assignments.some((assignment) => !assignment.due_date) && (
-        <section aria-labelledby="assignment-calendar-no-date">
-          <h4 id="assignment-calendar-no-date">No due date</h4>
-          {assignments
-            .filter((assignment) => !assignment.due_date)
-            .map((assignment) => (
-              <Link key={assignment.id} to={`/classes/${assignment.class_id}?tab=assignments`}>
-                <span>{assignment.title}</span>
-                <span>{assignment.class_name}</span>
-              </Link>
-            ))}
+      {noDueDate.length > 0 && (
+        <section className="assignment-calendar-no-date" aria-labelledby="assignment-calendar-no-date-heading">
+          <h4 id="assignment-calendar-no-date-heading">No due date</h4>
+          {noDueDate.map((assignment) => (
+            <CalendarItem key={assignment.id} assignment={assignment} />
+          ))}
         </section>
       )}
     </section>
