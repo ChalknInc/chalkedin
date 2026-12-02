@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { getCurrentUser } from '../api/auth.js'
 import { getTaughtClasses } from '../api/classes.js'
 import ActivateTeacherForm from '../components/ActivateTeacherForm.jsx'
@@ -95,6 +96,7 @@ function TeacherDashboard() {
         <span className="teacher-dashboard-status">
           {isActive ? 'Teacher' : 'Inactive teacher'}
         </span>
+        <Link to="/profile">My profile</Link>
       </header>
 
       <main className="teacher-dashboard-main">

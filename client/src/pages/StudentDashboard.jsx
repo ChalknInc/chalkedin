@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { getCurrentUser } from '../api/auth.js'
 import { getEnrolledClasses } from '../api/classes.js'
 import ClassesTable from '../components/ClassesTable.jsx'
@@ -48,6 +49,7 @@ function StudentDashboard() {
       <header className="student-dashboard-header">
         <strong>ChalkedIn</strong>
         {user && <span>Logged in as {user.username}</span>}
+        <Link to="/profile">My profile</Link>
         <a href="#">API tester</a>
       </header>
 
