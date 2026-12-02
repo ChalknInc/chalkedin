@@ -43,7 +43,6 @@ function JoinClassForm({ onJoined }) {
           value={code}
           onChange={(event) => setCode(event.target.value.trim())}
           placeholder="e.g. A1B2C3D4"
-          maxLength={8}
           autoComplete="off"
           spellCheck={false}
           disabled={joining}

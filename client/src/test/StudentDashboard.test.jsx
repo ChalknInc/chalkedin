@@ -114,3 +114,16 @@ test('if the class list cannot reload after joining, the error shows under the j
   expect(screen.getByText('You joined CS 35L.')).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'My classes' })).toBeTruthy()
 })
+
+test('a pasted code with spaces around it is sent whole', async () => {
+  const fetchMock = mockApi({ join: () => json(201, { class: { id: 7, name: 'CS 35L' } }) })
+  const user = userEvent.setup()
+  renderDashboard()
+  await user.click(await screen.findByLabelText('Join code'))
+  await user.paste(' A1B2C3D4 ')
+  expect(screen.getByLabelText('Join code').value).toBe('A1B2C3D4')
+  await user.click(screen.getByRole('button', { name: 'Join' }))
+  await screen.findByText('You joined CS 35L.')
+  const joinCall = fetchMock.mock.calls.find(([url]) => url === '/api/classes/join')
+  expect(JSON.parse(joinCall[1].body)).toEqual({ join_code: 'A1B2C3D4' })
+})
