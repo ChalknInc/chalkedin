@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import App from '../App.jsx'
+
+// Alex Kim (a student) is logged in. Ms. Rivera teaches one of Alex's classes.
+const alexProfile = {
+  id: 2, username: 'alex_kim', role: 'student', display_name: 'Alex Kim',
+  bio: null, pronouns: null, grade: null, school: null, created_at: '2026-09-01T12:00:00.000Z',
+}
+const riveraProfile = {
+  id: 7, username: 'ms_rivera', role: 'teacher', display_name: 'Ms. Rivera',
+  bio: null, pronouns: null, grade: null, school: 'Westwood High', created_at: '2026-08-15T12:00:00.000Z',
+}
+
+const responses = {
+  '/api/auth/me': { user: { id: 2, username: 'alex_kim', role: 'student' } },
+  '/api/auth/profile': { profile: alexProfile },
+  '/api/auth/profile/7': { profile: riveraProfile },
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => {
+    const body = responses[url]
+    return new Response(JSON.stringify(body ?? { error: 'Not found' }), {
+      status: body ? 200 : 404,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }))
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+function openAppAt(path) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+test('/profile shows your own profile instead of going to the login page', async () => {
+  openAppAt('/profile')
+
+  expect(await screen.findByRole('heading', { name: 'Alex Kim' })).toBeTruthy()
+})
+
+test('/profile/:userId shows that user\'s profile', async () => {
+  openAppAt('/profile/7')
+
+  expect(await screen.findByRole('heading', { name: 'Ms. Rivera' })).toBeTruthy()
+})
+
+test('/profile?setup=1, where signup sends new users, shows profile setup', async () => {
+  openAppAt('/profile?setup=1')
+
+  expect(await screen.findByText('Welcome! Tell us a bit about yourself.')).toBeTruthy()
+})
