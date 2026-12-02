@@ -98,7 +98,9 @@ export function addStudent(classId, username) {
   return request(`/api/classes/${classId}/students`, { method: 'POST', body: { username } })
 }
 
-// Gets every assignment in the logged-in student's classes.
+// Gets every assignment in the logged-in student's classes, soonest due first (no due date last).
+// Each has id, class_id, class_name, title, due_date, points_possible and status
+// ('to_do', 'missing', 'submitted' or 'graded'). Students only.
 export async function getTodo() {
   const data = await getJson('/api/classes/todo', 'Could not get your assignments')
   return data.assignments

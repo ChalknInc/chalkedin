@@ -7,7 +7,7 @@ import ClassesTable from '../components/ClassesTable.jsx'
 import JoinClassForm from '../components/JoinClassForm.jsx'
 import './StudentDashboard.css'
 
-// The student's home page: a header and a table of their classes.
+// The student's home page: a header, a calendar of their assignments and a table of their classes.
 function StudentDashboard() {
   const [user, setUser] = useState(null)
   const [classes, setClasses] = useState([])
@@ -16,9 +16,10 @@ function StudentDashboard() {
   const [error, setError] = useState('')
   // Shown under the join box when the class list can't be reloaded after joining.
   const [reloadError, setReloadError] = useState('')
+  // Every assignment in the student's classes, for the calendar. Stays empty for teachers.
   const [todo, setTodo] = useState([])
 
-  // Loads the user and their classes once, when the page opens.
+  // Loads the user, their classes and (for students) their assignments once, when the page opens.
   useEffect(() => {
     let ignore = false // stops state updates if the page closes mid-request
 
@@ -91,9 +92,10 @@ function StudentDashboard() {
               </p>
             )}
             {user.role === 'student' && (
-              <section aria-label="Assignment calendar">
+              <>
+                <h2>My calendar</h2>
                 <AssignmentCalendar assignments={todo} />
-              </section>
+              </>
             )}
             <h2>My classes</h2>
             {user.role !== 'student' && <p>You are logged in as a teacher, so no enrolled classes are shown.</p>}

@@ -65,7 +65,7 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
   }
 
   return (
-    <section className="assignment-calendar">
+    <section className="assignment-calendar" aria-label="Assignment calendar">
       <div className="assignment-calendar-header">
         <button type="button" aria-label="Previous month" onClick={() => showMonth(-1)}>
           &larr;
