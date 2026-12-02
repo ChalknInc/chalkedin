@@ -1,0 +1,52 @@
+/* Wireframe layout: gray boxes and borders only, matching the teacher dashboard. */
+.teacher-class {
+  font-family: system-ui, sans-serif;
+  color: #222;
+}
+
+.teacher-class-header {
+  padding: 12px 24px;
+  border-bottom: 1px solid #999;
+  background: #f0f0f0;
+}
+
+.teacher-class-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.teacher-class-main h1 {
+  margin-top: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ccc;
+}
+
+.teacher-class-section h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.teacher-class-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.teacher-class-button {
+  padding: 6px 14px;
+  border: 1px solid #999;
+  background: #f0f0f0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.teacher-class-loading {
+  color: #555;
+}
+
+.teacher-class-error {
+  border: 1px solid #999;
+  padding: 12px;
+  background: #fafafa;
+}

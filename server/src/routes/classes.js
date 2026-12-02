@@ -4,6 +4,7 @@ const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
 const { requireClassMember, requireClassRole, requireClassAssignment } = require('../middleware/classAccess');
+const { removeFromClassGroups } = require('./studyGroups');
 
 const router = express.Router();
 
@@ -12,6 +13,15 @@ const teachers = [...members, requireClassRole('teacher')];
 const students = [...members, requireClassRole('student')];
 const ISO_DATE = /^\d{4}[-]\d{2}[-]\d{2}$/;
 const ISO_DATETIME = /^\d{4}[-]\d{2}[-]\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+
+const MAX_SEARCH_LENGTH = 100;
+
+// Turns the ?q= search text into a LIKE pattern, or returns null if it's missing or too long.
+// % and _ are escaped so they're searched for as plain characters instead of matching anything.
+function searchPattern(q) {
+  if (typeof q !== 'string' || !q.trim() || q.trim().length > MAX_SEARCH_LENGTH) return null;
+  return `%${q.trim().replace(/[\\%_]/g, '\\$&')}%`;
+}
 
 // Returns an 8-character join code, e.g. "A1B2C3D4".
 function generateJoinCode() {
@@ -127,6 +137,9 @@ async function addStudent(req, res) {
        select ?, id from users where username = ? and role = 'student'`,
       [req.params.classId, username.trim()]
     );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'No student has that username' });
+    }
     res.status(201).json({ added: result.affectedRows });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
@@ -157,8 +170,11 @@ router.get('/:classId/students', teachers, getStudents);
 
 // Searches the class's students by username or display name. Role restricted to class teacher.
 async function searchStudents(req, res) {
+  const pattern = searchPattern(req.query.q);
+  if (!pattern) {
+    return res.status(400).json({ error: `q is required, up to ${MAX_SEARCH_LENGTH} characters` });
+  }
   try {
-    const pattern = `%${req.query.q}%`;
     const [rows] = await pool.execute(
       `select u.id, u.username, u.display_name, u.bio, u.created_at, e.enrolled_at
          from enrollments e
@@ -173,6 +189,32 @@ async function searchStudents(req, res) {
   }
 }
 router.get('/:classId/students/search', teachers, searchStudents);
+
+// Removes a student from the class and from its study groups. Their submissions and grades
+// are kept, so nothing is lost if they rejoin. Role restricted to class teacher.
+async function removeStudent(req, res) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [result] = await connection.execute('delete from enrollments where class_id = ? and student_id = ?', [
+      req.params.classId,
+      req.params.studentId,
+    ]);
+    if (result.affectedRows === 0) {
+      await connection.rollback();
+      return res.status(404).json({ error: 'That student is not in this class' });
+    }
+    await removeFromClassGroups(connection, req.params.classId, req.params.studentId);
+    await connection.commit();
+    res.json({ removed: true });
+  } catch {
+    await connection.rollback();
+    res.status(500).json({ error: 'Could not remove student' });
+  } finally {
+    connection.release();
+  }
+}
+router.delete('/:classId/students/:studentId', teachers, removeStudent);
 
 // Checks if the due_date is valid and not in the past, rejecting days that don't exist like 2026-02-31. A date with no time means the end of that day.
 // currentDueDate is the date being edited, if any: it's allowed even if it has passed, since it isn't changing.
@@ -517,5 +559,46 @@ async function gradeSubmission(req, res) {
   }
 }
 router.put('/:classId/assignments/:assignmentId/submissions/:submissionId/grade', teachers, requireClassAssignment, gradeSubmission);
+
+// Searches the class's assignments, announcements and feedback posts for ?q=.
+// Anonymous feedback posts never show who wrote them. Members only.
+async function searchClass(req, res) {
+  const pattern = searchPattern(req.query.q);
+  if (!pattern) {
+    return res.status(400).json({ error: `q is required, up to ${MAX_SEARCH_LENGTH} characters` });
+  }
+  const classId = req.params.classId;
+  try {
+    const [assignments] = await pool.execute(
+      `select id, title, description, due_date, points_possible
+         from assignments
+        where class_id = ? and (title like ? or description like ?)
+        order by due_date is null, due_date, id`,
+      [classId, pattern, pattern]
+    );
+    const [announcements] = await pool.execute(
+      `select id, title, body, created_at
+         from announcements
+        where class_id = ? and (title like ? or body like ?)
+        order by created_at desc, id desc`,
+      [classId, pattern, pattern]
+    );
+    const [feedbackRows] = await pool.execute(
+      `select p.id, p.body, p.is_anonymous as anonymous, p.created_at,
+              if(p.is_anonymous, null, u.username) as author_username,
+              if(p.is_anonymous, null, u.display_name) as author_display_name
+         from feedback_posts p
+         join users u on u.id = p.author_id
+        where p.class_id = ? and p.body like ?
+        order by p.created_at desc, p.id desc`,
+      [classId, pattern]
+    );
+    const feedbackPosts = feedbackRows.map((row) => ({ ...row, anonymous: Boolean(row.anonymous) }));
+    res.json({ assignments, announcements, feedback_posts: feedbackPosts });
+  } catch {
+    res.status(500).json({ error: 'Could not search class' });
+  }
+}
+router.get('/:classId/search', members, searchClass);
 
 module.exports = router;
