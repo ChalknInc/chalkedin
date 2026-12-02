@@ -54,6 +54,9 @@ function ProfilePage() {
     }
   }, [userId])
 
+  // After a save, reload the profile so the page shows exactly what the server stored.
+  // If the reload fails, the save still worked, so show the saved fields the way the
+  // server stores them (trimmed, with "" as empty) instead of leaving the form open.
   async function handleSaved(savedFields) {
     try {
       setProfile(await getMyProfile())
@@ -91,7 +94,9 @@ function ProfilePage() {
         </p>
 
         {isOwnProfile && !editing && (
-          <button type="button" onClick={() => setEditing(true)}>Edit profile</button>
+          <button type="button" className="profile-page-button" onClick={() => setEditing(true)}>
+            Edit profile
+          </button>
         )}
 
         {editing ? (

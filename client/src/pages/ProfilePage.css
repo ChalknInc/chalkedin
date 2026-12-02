@@ -58,6 +58,52 @@
   font-style: italic;
 }
 
+.profile-page-button {
+  margin-top: 12px;
+  padding: 6px 14px;
+  border: 1px solid #999;
+  background: #f0f0f0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.profile-page-button:disabled {
+  color: #999;
+  cursor: default;
+}
+
+.edit-profile-form {
+  margin: 16px 0;
+}
+
+.edit-profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.edit-profile-field label {
+  font-weight: 600;
+}
+
+.edit-profile-field input,
+.edit-profile-field textarea {
+  padding: 6px 8px;
+  border: 1px solid #999;
+  font: inherit;
+}
+
+.edit-profile-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.edit-profile-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .profile-page-joined {
   font-size: 13px;
   color: #555;
