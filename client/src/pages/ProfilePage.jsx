@@ -1,50 +1,81 @@
 import { useEffect, useState } from 'react'
 import { getMyProfile } from '../api/auth.js'
+import './ProfilePage.css'
 
+// The profile fields shown on the page, in order. Grade is left out on purpose:
+// the server stores it, but profiles don't show it.
+const PROFILE_FIELDS = [
+  { key: 'pronouns', label: 'Pronouns' },
+  { key: 'school', label: 'School' },
+  { key: 'bio', label: 'Bio' },
+]
+
+// Formats a date from the server, e.g. "Sep 1, 2026". Always US format so the
+// page looks the same for everyone.
+function formatDate(value) {
+  return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+// Shows the logged-in user's profile: name, username, role, basic information and join date.
+// Empty fields show "Not added yet" so the user knows what they can fill in.
 function ProfilePage() {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
+    let cancelled = false
+
     getMyProfile()
-      .then(setProfile)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+      .then((myProfile) => {
+        if (!cancelled) setProfile(myProfile)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   if (loading) {
-    return <p>Loading...</p>
+    return <p className="profile-page-loading">Loading...</p>
   }
 
   if (error) {
-    return <p>{error}</p>
+    return <p className="profile-page-error">{error}</p>
   }
 
   if (!profile) {
-    return <p>Please log in to see your profile.</p>
+    return <p className="profile-page-error">Please log in to see your profile.</p>
   }
 
-  const joined = new Date(profile.created_at).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-
   return (
-    <div>
-      <h1>{profile.display_name || profile.username}</h1>
-      <p>@{profile.username}</p>
-      <p>{profile.role === 'teacher' ? 'Teacher' : 'Student'}</p>
-      <dl>
-        <dt>Pronouns</dt>
-        <dd>{profile.pronouns || 'Not added yet'}</dd>
-        <dt>School</dt>
-        <dd>{profile.school || 'Not added yet'}</dd>
-        <dt>Bio</dt>
-        <dd>{profile.bio || 'Not added yet'}</dd>
-      </dl>
-      <p>Joined {joined}</p>
+    <div className="profile-page">
+      <main className="profile-page-main">
+        <h1>{profile.display_name || profile.username}</h1>
+        <p className="profile-page-subtitle">
+          <span>@{profile.username}</span>
+          <span className="profile-page-role">{profile.role === 'teacher' ? 'Teacher' : 'Student'}</span>
+        </p>
+
+        <dl className="profile-page-fields">
+          {PROFILE_FIELDS.map(({ key, label }) => (
+            <div className="profile-page-field" key={key}>
+              <dt>{label}</dt>
+              <dd className={profile[key] ? undefined : 'profile-page-empty'}>
+                {profile[key] || 'Not added yet'}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="profile-page-joined">Joined {formatDate(profile.created_at)}</p>
+      </main>
     </div>
   )
 }
