@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import ProfilePage from '../pages/ProfilePage.jsx'
 
@@ -167,4 +168,161 @@ test('says the profile was not found when the server returns 404', async () => {
 
   expect(await screen.findByText(/Profile not found/)).toBeTruthy()
   expect(screen.queryByRole('heading')).toBeNull()
+})
+
+// Editing your own profile
+
+// A fake server that behaves like the real one for profiles: Alex (id 2) is logged in,
+// saves change what later requests return, and every PUT body is recorded in `saves`.
+// Pass `saveError` to make every save fail with a 400 and that message.
+function startProfileServer({ saveError } = {}) {
+  const profiles = { 2: { ...alexProfile }, 7: { ...riveraProfile } }
+  const saves = []
+
+  function reply(body, status = 200) {
+    return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+  }
+
+  vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
+    const method = options.method ?? 'GET'
+
+    if (url === '/api/auth/me') {
+      return reply({ user: { id: 2, username: 'alex_kim', role: 'student' } })
+    }
+    if (url === '/api/auth/profile' && method === 'GET') {
+      return reply({ profile: profiles[2] })
+    }
+    if (url === '/api/auth/profile' && method === 'PUT') {
+      const body = JSON.parse(options.body)
+      saves.push(body)
+      if (saveError) return reply({ error: saveError }, 400)
+      // Like the server: trims each value and stores "" as empty.
+      for (const [field, value] of Object.entries(body)) {
+        profiles[2][field] = value?.trim() || null
+      }
+      return reply({ updated: true })
+    }
+    const match = url.match(/^\/api\/auth\/profile\/(\d+)$/)
+    if (match && profiles[match[1]]) {
+      return reply({ profile: profiles[match[1]] })
+    }
+    return reply({ error: 'Profile not found' }, 404)
+  }))
+
+  return { saves }
+}
+
+// Opens your own profile and clicks "Edit profile".
+async function openEditForm(user) {
+  openMyProfile()
+  await user.click(await screen.findByRole('button', { name: 'Edit profile' }))
+}
+
+test('shows an Edit profile button on your own profile', async () => {
+  startProfileServer()
+  openMyProfile()
+
+  expect(await screen.findByRole('button', { name: 'Edit profile' })).toBeTruthy()
+})
+
+test('does not show an Edit profile button on another user\'s profile', async () => {
+  startProfileServer()
+  openProfileAt('/profile/7')
+
+  await screen.findByRole('heading', { name: 'Ms. Rivera' })
+  expect(screen.queryByRole('button', { name: 'Edit profile' })).toBeNull()
+})
+
+test('the edit form is filled in with your current information and has no grade field', async () => {
+  const user = userEvent.setup()
+  startProfileServer()
+  await openEditForm(user)
+
+  expect(screen.getByLabelText('Display name').value).toBe('Alex Kim')
+  expect(screen.getByLabelText('Pronouns').value).toBe('they/them')
+  expect(screen.getByLabelText('School').value).toBe('Westwood High')
+  expect(screen.getByLabelText('Bio').value).toBe('I like biology and drawing.')
+  expect(screen.queryByLabelText(/grade/i)).toBeNull()
+})
+
+test('saving sends only the changed fields, closes the form and shows the new information', async () => {
+  const user = userEvent.setup()
+  const { saves } = startProfileServer()
+  await openEditForm(user)
+
+  await user.clear(screen.getByLabelText('Bio'))
+  await user.type(screen.getByLabelText('Bio'), 'Now I like chemistry.')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByText('Now I like chemistry.')).toBeTruthy()
+  expect(saves).toEqual([{ bio: 'Now I like chemistry.' }])
+  expect(screen.queryByLabelText('Bio')).toBeNull()
+  expect(screen.getByText('they/them')).toBeTruthy()
+})
+
+test('clearing a field saves it as empty and shows "Not added yet"', async () => {
+  const user = userEvent.setup()
+  const { saves } = startProfileServer()
+  await openEditForm(user)
+
+  await user.clear(screen.getByLabelText('School'))
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByText('Not added yet')).toBeTruthy()
+  expect(saves).toEqual([{ school: '' }])
+  expect(screen.queryByText('Westwood High')).toBeNull()
+})
+
+test('cancel closes the form without saving anything', async () => {
+  const user = userEvent.setup()
+  const { saves } = startProfileServer()
+  await openEditForm(user)
+
+  await user.type(screen.getByLabelText('Pronouns'), ' and he/him')
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  expect(screen.queryByLabelText('Pronouns')).toBeNull()
+  expect(screen.getByText('they/them')).toBeTruthy()
+  expect(saves).toEqual([])
+})
+
+test('a rejected save shows the server error and keeps the form open with your changes', async () => {
+  const user = userEvent.setup()
+  startProfileServer({ saveError: 'school must be at most 100 characters' })
+  await openEditForm(user)
+
+  await user.clear(screen.getByLabelText('School'))
+  await user.type(screen.getByLabelText('School'), 'Riverside Academy')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByText('school must be at most 100 characters')).toBeTruthy()
+  expect(screen.getByLabelText('School').value).toBe('Riverside Academy')
+})
+
+test('the inputs use the same length limits as the server', async () => {
+  const user = userEvent.setup()
+  startProfileServer()
+  await openEditForm(user)
+
+  expect(screen.getByLabelText('Display name').maxLength).toBe(100)
+  expect(screen.getByLabelText('Pronouns').maxLength).toBe(30)
+  expect(screen.getByLabelText('School').maxLength).toBe(100)
+  expect(screen.getByLabelText('Bio').maxLength).toBe(1000)
+})
+
+test('Save is disabled until something is changed', async () => {
+  const user = userEvent.setup()
+  startProfileServer()
+  await openEditForm(user)
+
+  expect(screen.getByRole('button', { name: 'Save' }).disabled).toBe(true)
+  await user.type(screen.getByLabelText('Display name'), '!')
+  expect(screen.getByRole('button', { name: 'Save' }).disabled).toBe(false)
+})
+
+test('opening your own id at /profile/:userId is treated as your own profile', async () => {
+  startProfileServer()
+  openProfileAt('/profile/2')
+
+  expect(await screen.findByRole('button', { name: 'Edit profile' })).toBeTruthy()
 })
