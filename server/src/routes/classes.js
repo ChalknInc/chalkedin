@@ -85,6 +85,8 @@ async function getEnrolledClasses(req, res) {
 }
 router.get('/enrolled', requireAuth, getEnrolledClasses);
 
+// [GenAI Use] Prompt: "Add a route for students to join a class with its join code. The case that I will test is that a teacher receives an 8-character join code when they create a class and shares it with their students, who enter it to join. Do the most basic version first, then add error handling. Show me the completed files before you commit."
+// [GenAI Use] LLM Response Start
 // POST route that lets students join a class with its code
 async function joinClass(req, res) {
   const joinCode = req.body?.join_code;
@@ -106,6 +108,8 @@ async function joinClass(req, res) {
   }
 }
 router.post('/join', requireAuth, requireRole('student'), joinClass);
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I built it in steps: a basic version first, then error handling (400 for a missing code, 404 for an unknown code, 409 for joining twice), then tests for working and failing requests. I checked that a lowercase code with spaces still works. After a teammate's review, I renamed the field from code to join_code so it matches how classes return the code.
 
 // Gets a class and its teacher, for the class page and its tabs.
 async function getClass(req, res) {
