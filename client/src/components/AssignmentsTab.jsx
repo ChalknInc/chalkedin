@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react'
-import {
-  createAssignment,
-  deleteAssignment,
-  getAssignments,
-  getMySubmissions,
-  updateAssignment,
-} from '../api/assignments.js'
+import { createAssignment, deleteAssignment, updateAssignment } from '../api/assignments.js'
+import { getAssignments, getMySubmissions } from '../api/classes.js'
 import AssignmentForm from './AssignmentForm.jsx'
 import SubmissionForm from './SubmissionForm.jsx'
 import './AssignmentsTab.css'

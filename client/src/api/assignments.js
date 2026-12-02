@@ -1,11 +1,5 @@
 import { request } from './request.js'
 
-// Gets the class's assignments, soonest due first. Any member of the class.
-export async function getAssignments(classId) {
-  const data = await request(`/api/classes/${classId}/assignments`)
-  return data.assignments
-}
-
 // Creates an assignment. Teacher only. `fields` is { title, description, due_date, points_possible }.
 export function createAssignment(classId, fields) {
   return request(`/api/classes/${classId}/assignments`, { method: 'POST', body: fields })
@@ -27,10 +21,4 @@ export function submitAssignment(classId, assignmentId, text) {
     method: 'PUT',
     body: { text },
   })
-}
-
-// Gets the logged-in student's submissions in the class.
-export async function getMySubmissions(classId) {
-  const data = await request(`/api/classes/${classId}/my-submissions`)
-  return data.submissions
 }
