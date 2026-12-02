@@ -25,6 +25,7 @@ const endpoints = [
   { name: 'Create class', method: 'POST', path: '/api/classes', body: ['name'] },
   { name: 'Get taught classes', method: 'GET', path: '/api/classes' },
   { name: 'Get enrolled classes', method: 'GET', path: '/api/classes/enrolled' },
+  { name: 'Get to-do list', method: 'GET', path: '/api/classes/todo' },
   { name: 'Join class', method: 'POST', path: '/api/classes/join', body: ['join_code'] },
   { name: 'Get class', method: 'GET', path: '/api/classes/:classId' },
   { name: 'Add student', method: 'POST', path: '/api/classes/:classId/students', body: ['username'] },

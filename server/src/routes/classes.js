@@ -85,6 +85,37 @@ async function getEnrolledClasses(req, res) {
 }
 router.get('/enrolled', requireAuth, getEnrolledClasses);
 
+// Returns where a student stands on an assignment: graded, submitted, missing (past due
+// with nothing turned in) or to_do.
+function assignmentStatus(row) {
+  if (row.graded_at) return 'graded';
+  if (row.submitted_at) return 'submitted';
+  if (row.due_date && row.due_date < new Date()) return 'missing';
+  return 'to_do';
+}
+
+// Gets every assignment in the student's classes, soonest due first (no due date last),
+// each with its status and score. Students only.
+async function getTodo(req, res) {
+  try {
+    const [rows] = await pool.execute(
+      `select a.id, a.class_id, c.name as class_name, a.title, a.due_date, a.points_possible,
+              s.submitted_at, s.score, s.graded_at
+         from enrollments e
+         join classes c on c.id = e.class_id
+         join assignments a on a.class_id = e.class_id
+         left join submissions s on s.assignment_id = a.id and s.student_id = e.student_id
+        where e.student_id = ?
+        order by a.due_date is null, a.due_date, a.id`,
+      [req.user.id]
+    );
+    res.json({ assignments: rows.map((row) => ({ ...row, status: assignmentStatus(row) })) });
+  } catch {
+    res.status(500).json({ error: 'Could not get to-do list' });
+  }
+}
+router.get('/todo', requireAuth, requireRole('student'), getTodo);
+
 // [GenAI Use] Prompt: "Add a route for students to join a class with its join code. The case that I will test is that a teacher receives an 8-character join code when they create a class and shares it with their students, who enter it to join. Do the most basic version first, then add error handling. Show me the completed files before you commit."
 // [GenAI Use] LLM Response Start
 // POST route that lets students join a class with its code
