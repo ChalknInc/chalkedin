@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate} from 'react-router'
 import { getCurrentUser } from '../api/auth.js'
 import { getEnrolledClasses } from '../api/classes.js'
 import ClassesTable from '../components/ClassesTable.jsx'
@@ -44,6 +44,23 @@ function StudentDashboard() {
     }
   }, [])
 
+  const navigate = useNavigate()
+
+  async function handleLogout() {
+    try {
+      const res = await fetch('/api/auth/logout', { method: 'POST' })
+      if (!res.ok) {
+        setError('Could not log out. Please try again.')
+        setStatus('error')
+        return
+      }
+      navigate('/login')
+    } catch {
+      setError('Could not reach the server')
+      setStatus('error')
+    }
+  }
+
   return (
     <div className="student-dashboard">
       <header className="student-dashboard-header">
@@ -51,6 +68,7 @@ function StudentDashboard() {
         {user && <span>Logged in as {user.username}</span>}
         <nav className="student-dashboard-links">
           <Link className="student-dashboard-link" to="/profile">My profile</Link>
+          <Link className="student-dashboard-link" to="/login" onClick={handleLogout}>Logout</Link>
           <a className="student-dashboard-link" href="#">API tester</a>
         </nav>
       </header>
