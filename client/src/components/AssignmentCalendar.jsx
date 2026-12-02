@@ -26,9 +26,10 @@ function groupByDueDay(assignments) {
 // `assignments` is the list GET /api/classes/todo returns.
 function AssignmentCalendar({ assignments, today: todayProp }) {
   const [today] = useState(() => todayProp ?? new Date())
+  const [shown, setShown] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
 
-  const year = today.getFullYear()
-  const monthIndex = today.getMonth()
+  const year = shown.getFullYear()
+  const monthIndex = shown.getMonth()
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate()
   const days = Array.from({ length: daysInMonth }, (_, index) => new Date(year, monthIndex, index + 1))
   // How many blank cells go before the 1st, so it lands under its weekday.
@@ -38,7 +39,13 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
 
   return (
     <section className="assignment-calendar">
-      <h3>{today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
+      <button type="button" aria-label="Previous month" onClick={() => setShown(new Date(year, monthIndex - 1, 1))}>
+        &larr;
+      </button>
+      <h3>{shown.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
+      <button type="button" aria-label="Next month" onClick={() => setShown(new Date(year, monthIndex + 1, 1))}>
+        &rarr;
+      </button>
 
       <div className="assignment-calendar-weekdays" aria-hidden="true">
         {WEEKDAYS.map((weekday) => (
@@ -71,6 +78,8 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
           )
         })}
       </ol>
+
+      {days.every((day) => !dueByDay.has(dayKey(day))) && <p>Nothing due this month.</p>}
     </section>
   )
 }
