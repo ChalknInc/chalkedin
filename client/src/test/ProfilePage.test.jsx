@@ -18,11 +18,24 @@ const alexProfile = {
   created_at: '2026-09-01T12:00:00.000Z',
 }
 
-// Replaces fetch with a fake server that answers GET /api/auth/profile
-// with `body` and `status`.
-function startFakeServer(body, status = 200) {
+// Ms. Rivera teaches one of Alex's classes. She has left her pronouns and bio empty.
+const riveraProfile = {
+  id: 7,
+  username: 'ms_rivera',
+  role: 'teacher',
+  display_name: 'Ms. Rivera',
+  bio: null,
+  pronouns: null,
+  grade: '12th',
+  school: 'Westwood High',
+  created_at: '2026-08-15T12:00:00.000Z',
+}
+
+// Replaces fetch with a fake server that answers GET `path` with `body` and
+// `status`, and 404s every other address.
+function startFakeServerAt(path, body, status = 200) {
   vi.stubGlobal('fetch', vi.fn(async (url) => {
-    if (url !== '/api/auth/profile') {
+    if (url !== path) {
       return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 })
     }
     return new Response(JSON.stringify(body), {
@@ -32,19 +45,29 @@ function startFakeServer(body, status = 200) {
   }))
 }
 
+// Fake server for the logged-in user's own profile.
+function startFakeServer(body, status = 200) {
+  startFakeServerAt('/api/auth/profile', body, status)
+}
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
 
-function openMyProfile() {
+function openProfileAt(path) {
   render(
-    <MemoryRouter initialEntries={['/profile']}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/:userId" element={<ProfilePage />} />
       </Routes>
     </MemoryRouter>,
   )
+}
+
+function openMyProfile() {
+  openProfileAt('/profile')
 }
 
 test('shows loading while the profile is being fetched', () => {
@@ -103,4 +126,45 @@ test('shows an error when the profile cannot be loaded', async () => {
   openMyProfile()
 
   expect(await screen.findByText(/Could not get your profile/)).toBeTruthy()
+})
+
+// Viewing another user's profile at /profile/:userId
+
+test('shows another user\'s basic information', async () => {
+  startFakeServerAt('/api/auth/profile/7', { profile: riveraProfile })
+  openProfileAt('/profile/7')
+
+  expect(await screen.findByRole('heading', { name: 'Ms. Rivera' })).toBeTruthy()
+  expect(screen.getByText('@ms_rivera')).toBeTruthy()
+  expect(screen.getByText('Teacher')).toBeTruthy()
+  expect(screen.getByText('Westwood High')).toBeTruthy()
+  expect(screen.getByText('Joined Aug 15, 2026')).toBeTruthy()
+})
+
+test('hides empty fields on another user\'s profile instead of saying "Not added yet"', async () => {
+  startFakeServerAt('/api/auth/profile/7', { profile: riveraProfile })
+  openProfileAt('/profile/7')
+
+  await screen.findByRole('heading', { name: 'Ms. Rivera' })
+  expect(screen.queryByText('Not added yet')).toBeNull()
+  expect(screen.queryByText('Pronouns')).toBeNull()
+  expect(screen.queryByText('Bio')).toBeNull()
+  expect(screen.getByText('School')).toBeTruthy()
+})
+
+test('never shows grade on another user\'s profile', async () => {
+  startFakeServerAt('/api/auth/profile/7', { profile: riveraProfile })
+  openProfileAt('/profile/7')
+
+  await screen.findByRole('heading', { name: 'Ms. Rivera' })
+  expect(screen.queryByText('12th')).toBeNull()
+  expect(screen.queryByText(/grade/i)).toBeNull()
+})
+
+test('says the profile was not found when the server returns 404', async () => {
+  startFakeServerAt('/api/auth/profile/99', { error: 'Profile not found' }, 404)
+  openProfileAt('/profile/99')
+
+  expect(await screen.findByText(/Profile not found/)).toBeTruthy()
+  expect(screen.queryByRole('heading')).toBeNull()
 })
