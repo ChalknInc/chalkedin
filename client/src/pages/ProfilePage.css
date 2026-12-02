@@ -1,0 +1,135 @@
+/* Wireframe layout: gray boxes and borders only, matching the dashboards. */
+.profile-page {
+  font-family: system-ui, sans-serif;
+  color: #222;
+}
+
+.profile-page-main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.profile-page-back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #222;
+  font-size: 14px;
+}
+
+.profile-page-main h1 {
+  margin: 0;
+}
+
+.profile-page-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ccc;
+  color: #555;
+}
+
+.profile-page-role {
+  padding: 2px 10px;
+  border: 1px solid #999;
+  background: #fff;
+  font-size: 13px;
+  color: #222;
+}
+
+.profile-page-fields {
+  margin: 16px 0;
+}
+
+.profile-page-field {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.profile-page-field dt {
+  font-weight: 600;
+}
+
+.profile-page-field dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.profile-page-empty {
+  color: #888;
+  font-style: italic;
+}
+
+.profile-page-welcome {
+  margin: 16px 0 0;
+  padding: 12px;
+  border: 1px dashed #999;
+  background: #fafafa;
+}
+
+.profile-page-button {
+  margin-top: 12px;
+  padding: 6px 14px;
+  border: 1px solid #999;
+  background: #f0f0f0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.profile-page-button:disabled {
+  color: #999;
+  cursor: default;
+}
+
+.edit-profile-form {
+  margin: 16px 0;
+}
+
+.edit-profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.edit-profile-field label {
+  font-weight: 600;
+}
+
+.edit-profile-field input,
+.edit-profile-field textarea {
+  padding: 6px 8px;
+  border: 1px solid #999;
+  font: inherit;
+}
+
+.edit-profile-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.edit-profile-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.profile-page-joined {
+  font-size: 13px;
+  color: #555;
+}
+
+.profile-page-loading {
+  padding: 24px;
+  color: #555;
+}
+
+.profile-page-error {
+  border: 1px solid #999;
+  padding: 12px;
+  background: #fafafa;
+}

@@ -122,9 +122,10 @@ test('a 500 response shows "Something went wrong. Please try again."', async () 
 })
 
 // Stand-in home page that shows the user it was handed, so the test can check it.
-function FakePage({ name }) {
-  const { state } = useLocation()
-  return <p>{name} for {state?.user?.username} ({state?.user?.role})</p>
+// Stand-in for the profile page that shows the address it was opened at.
+function FakeProfilePage() {
+  const { pathname, search } = useLocation()
+  return <p>Profile page at {pathname}{search}</p>
 }
 
 async function signUpAs(role, username) {
@@ -134,22 +135,23 @@ async function signUpAs(role, username) {
     <MemoryRouter initialEntries={['/signup']}>
       <Routes>
         <Route path="/signup" element={<SignupPage />} />
-        <Route path="/dashboard" element={<FakePage name="Dashboard" />} />
-        <Route path="/teacher-dashboard" element={<FakePage name="Teacher dashboard" />} />
+        <Route path="/profile" element={<FakeProfilePage />} />
+        <Route path="/dashboard" element={<p>Dashboard</p>} />
+        <Route path="/teacher-dashboard" element={<p>Teacher dashboard</p>} />
       </Routes>
     </MemoryRouter>
   )
   await submitForm(user, { ...validForm, username, role })
 }
 
-test('a successful teacher sign-up goes to /teacher-dashboard and passes along the new user', async () => {
+test('a successful teacher sign-up goes to profile setup at /profile?setup=1', async () => {
   await signUpAs('Teacher', 'new_teacher')
-  expect(await screen.findByText('Teacher dashboard for new_teacher (teacher)')).toBeTruthy()
+  expect(await screen.findByText('Profile page at /profile?setup=1')).toBeTruthy()
 })
 
-test('a successful student sign-up goes to /dashboard and passes along the new user', async () => {
+test('a successful student sign-up goes to profile setup at /profile?setup=1', async () => {
   await signUpAs('Student', 'new_student')
-  expect(await screen.findByText('Dashboard for new_student (student)')).toBeTruthy()
+  expect(await screen.findByText('Profile page at /profile?setup=1')).toBeTruthy()
 })
 
 // Replaces fetch with a fake that holds back its answer until the test calls respond(status, body).
