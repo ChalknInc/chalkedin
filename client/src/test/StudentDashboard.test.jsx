@@ -25,14 +25,22 @@ const joinedClass = {
 }
 
 // Fakes the API. `join` answers POST /api/classes/join. Joining adds the class to the enrolled list.
-function mockApi({ me = student, join }) {
+// With failReload, getting the class list after a join answers 500.
+function mockApi({ me = student, join, failReload = false }) {
   let enrolled = []
+  let joined = false
   const fetchMock = vi.fn(async (url, options = {}) => {
     if (url === '/api/auth/me') return json(200, { user: me })
-    if (url === '/api/classes/enrolled') return json(200, { classes: enrolled })
+    if (url === '/api/classes/enrolled') {
+      if (failReload && joined) return json(500, { error: 'Server error' })
+      return json(200, { classes: enrolled })
+    }
     if (url === '/api/classes/join' && options.method === 'POST') {
       const res = join(JSON.parse(options.body))
-      if (res.status === 201) enrolled = [joinedClass]
+      if (res.status === 201) {
+        enrolled = [joinedClass]
+        joined = true
+      }
       return res
     }
     return json(404, { error: 'Not found' })
@@ -92,4 +100,17 @@ test('teachers do not see the join box', async () => {
 
   await screen.findByText('My classes')
   expect(screen.queryByLabelText('Join code')).toBeNull()
+})
+
+test('if the class list cannot reload after joining, the error shows under the join box', async () => {
+  mockApi({ join: () => json(201, { class: { id: 7, name: 'CS 35L' } }), failReload: true })
+  const user = userEvent.setup()
+  renderDashboard()
+
+  await user.type(await screen.findByLabelText('Join code'), 'a1b2c3d4')
+  await user.click(screen.getByRole('button', { name: 'Join' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Could not reload your classes: Server error')
+  expect(screen.getByText('You joined CS 35L.')).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'My classes' })).toBeTruthy()
 })
