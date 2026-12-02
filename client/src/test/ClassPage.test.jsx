@@ -347,6 +347,56 @@ test('a due date is sent as 11:59 PM that day in local time', async () => {
   expect(JSON.parse(createCall[1].body).due_date).toBe(new Date('2099-12-15T23:59:59').toISOString())
 })
 
+//Gen AI prompt: Prompt: Write one Vitest + React Testing Library test for a React 19 component. Return only the test.
+//Stack: vitest (jsdom), @testing-library/react, @testing-library/user-event v14, react-router v7
+//(imports come from 'react-router'). Assume these are already imported:
+//- `render`, `screen` from '@testing-library/react'
+//- `userEvent` from '@testing-library/user-event'
+//- `Link`, `MemoryRouter`, `Route`, `Routes` from 'react-router'
+//- `ClassPage`, the component under test
+//Helpers already in the test file (use them, don't redefine them):
+
+//```js
+// Builds a JSON Response like the server sends.
+//function json(status, body) {
+//  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+//}
+//const course = { id: 7, name: 'CS 35L', teacher_id: 1, teacher_username: 'ms_rivera', teacher_display_name: 'Ms. Rivera' }
+// Stubs global fetch. `routes` maps "METHOD /url" to a function that returns a Response
+// (or a Promise of one). Unknown routes answer 404. Returns the vi.fn mock.
+//function mockApi(routes) { ... }
+//```
+//How ClassPage works:
+//- It's mounted at `/classes/:classId` and reads `classId` with `useParams`. The tab comes from
+//  `?tab=` (e.g. `?tab=assignments`).
+//- On mount, and whenever `classId` changes, it fetches `GET /api/classes/:classId`, which answers
+//  `{ class, my_role }` (my_role is 'teacher' or 'student').
+//- While that request is pending it shows the text "Loading class...". Once it loads, it shows the
+//  class name as a heading (e.g. "CS 35L") and the tabs.
+//- The Assignments tab is a child component. In its own effect, right after it mounts, it fetches
+//  `GET /api/classes/:classId/assignments`. With an empty list it shows "No assignments yet.".
+
+//The bug to catch: when the user navigates from /classes/7 to /classes/8 inside the same router, the
+//same ClassPage instance stays mounted. React runs child effects before parent effects, so on the
+//first render with classId=8 the Assignments tab still sees the old "loaded" state and fetches
+//  `/api/classes/8/assignments` BEFORE ClassPage's effect has reset anything or learned the user's role
+//  in class 8. One fix people try is calling setStatus('loading') / setCourse(null) at the top of
+//  ClassPage's effect. Your test must FAIL against that fix.
+
+//Test requirements:
+//1. Start at `/classes/7?tab=assignments`. Class 7 loads as a teacher with no assignments.
+//2. Render a `<Link to="/classes/8?tab=assignments">Other class</Link>` inside the MemoryRouter but
+//   outside <Routes>, so clicking it changes classId without remounting ClassPage.
+//3. Make `GET /api/classes/8` never resolve (`new Promise(() => {})`), so the page stays in its
+//   loading state for class 8.
+//4. Wait for "No assignments yet.", then click "Other class".
+//5. Assert that "Loading class..." appears, that the "CS 35L" heading is gone, and that NO fetch
+//   was made to any URL starting with `/api/classes/8/` (check `fetchMock.mock.calls`).
+//6. Use the Assignments tab, not a tab that delays its fetch with a timer: the bug only shows
+//   when the child fetches immediately in its effect.
+
+
+//Claude Opus 5.5 response starts
 test('switching classes does not fetch the new class’s assignments before the class itself has loaded', async () => {
   const fetchMock = mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
@@ -383,6 +433,12 @@ test('switching classes does not fetch the new class’s assignments before the 
     .filter((path) => path.startsWith('/api/classes/8/'))
   expect(class8SubFetches).toEqual([])
 })
+
+// GenAI response ends
+// Reflection: The real API answers { assignments: [...] }, not []. With [], the Assignments tab crashed on assignments.length, so the test failed for the wrong reason. With the right shape, it fails on the reviewer's version only because /api/classes/8/assignments was requested too early. 
+// Changed 'GET /api/classes/7/assignments': () => json(200, []) to  'GET /api/classes/7/assignments': () => json(200, { assignments: [] }), and likewise for class 8
+
+
 
 test('a failed delete error goes away after creating an assignment', async () => {
   mockApi({
