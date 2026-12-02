@@ -18,6 +18,7 @@ function StudentDashboard() {
   const [reloadError, setReloadError] = useState('')
   // Every assignment in the student's classes, for the calendar. Stays empty for teachers.
   const [todo, setTodo] = useState([])
+  const [todoError, setTodoError] = useState('')
 
   // Loads the user, their classes and (for students) their assignments once, when the page opens.
   useEffect(() => {
@@ -32,11 +33,20 @@ function StudentDashboard() {
           return
         }
         const enrolled = await getEnrolledClasses()
-        const assignments = me.role === 'student' ? await getTodo() : []
+        let assignments = []
+        let calendarError = ''
+        if (me.role === 'student') {
+          try {
+            assignments = await getTodo()
+          } catch (err) {
+            calendarError = `Could not load your calendar: ${err.message}`
+          }
+        }
         if (ignore) return
         setUser(me)
         setClasses(enrolled)
         setTodo(assignments)
+        setTodoError(calendarError)
         setStatus('ready')
       } catch (err) {
         if (ignore) return
@@ -60,6 +70,12 @@ function StudentDashboard() {
       setClasses(await getEnrolledClasses())
     } catch (err) {
       setReloadError(`Could not reload your classes: ${err.message}`)
+    }
+    try {
+      setTodo(await getTodo())
+      setTodoError('')
+    } catch (err) {
+      setTodoError(`Could not load your calendar: ${err.message}`)
     }
   }
 
@@ -94,7 +110,7 @@ function StudentDashboard() {
             {user.role === 'student' && (
               <>
                 <h2>My calendar</h2>
-                <AssignmentCalendar assignments={todo} />
+                {todoError ? <p>{todoError}</p> : <AssignmentCalendar assignments={todo} />}
               </>
             )}
             <h2>My classes</h2>
