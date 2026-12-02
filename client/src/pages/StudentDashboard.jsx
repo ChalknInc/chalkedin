@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getCurrentUser } from '../api/auth.js'
-import { getEnrolledClasses } from '../api/classes.js'
+import { getEnrolledClasses, getTodo } from '../api/classes.js'
+import AssignmentCalendar from '../components/AssignmentCalendar.jsx'
 import ClassesTable from '../components/ClassesTable.jsx'
 import JoinClassForm from '../components/JoinClassForm.jsx'
 import './StudentDashboard.css'
@@ -15,6 +16,7 @@ function StudentDashboard() {
   const [error, setError] = useState('')
   // Shown under the join box when the class list can't be reloaded after joining.
   const [reloadError, setReloadError] = useState('')
+  const [todo, setTodo] = useState([])
 
   // Loads the user and their classes once, when the page opens.
   useEffect(() => {
@@ -29,9 +31,11 @@ function StudentDashboard() {
           return
         }
         const enrolled = await getEnrolledClasses()
+        const assignments = me.role === 'student' ? await getTodo() : []
         if (ignore) return
         setUser(me)
         setClasses(enrolled)
+        setTodo(assignments)
         setStatus('ready')
       } catch (err) {
         if (ignore) return
@@ -85,6 +89,11 @@ function StudentDashboard() {
               <p className="student-dashboard-error" role="alert">
                 {reloadError}
               </p>
+            )}
+            {user.role === 'student' && (
+              <section aria-label="Assignment calendar">
+                <AssignmentCalendar assignments={todo} />
+              </section>
             )}
             <h2>My classes</h2>
             {user.role !== 'student' && <p>You are logged in as a teacher, so no enrolled classes are shown.</p>}

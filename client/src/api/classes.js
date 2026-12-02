@@ -97,3 +97,9 @@ export async function searchStudents(classId, query) {
 export function addStudent(classId, username) {
   return request(`/api/classes/${classId}/students`, { method: 'POST', body: { username } })
 }
+
+// Gets every assignment in the logged-in student's classes.
+export async function getTodo() {
+  const data = await getJson('/api/classes/todo', 'Could not get your assignments')
+  return data.assignments
+}
