@@ -27,6 +27,11 @@ function ClassPage() {
   // Loads the class and the user's role in it.
   useEffect(() => {
     let ignore = false // stops state updates if the page closes mid-request
+    // Forget the previous class, so its name and tabs don't show while this one loads.
+    setStatus('loading')
+    setCourse(null)
+    setRole(null)
+    setError('')
 
     async function load() {
       try {
