@@ -26,6 +26,7 @@ function groupByDueDay(assignments) {
 // `assignments` is the list GET /api/classes/todo returns.
 function AssignmentCalendar({ assignments, today: todayProp }) {
   const [today] = useState(() => todayProp ?? new Date())
+  // The first day of the month on screen. Starts on today's month.
   const [shown, setShown] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
 
   const year = shown.getFullYear()
@@ -36,16 +37,24 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
   const leadingBlanks = days[0].getDay()
   const todayKey = dayKey(today)
   const dueByDay = groupByDueDay(assignments)
+  const nothingDue = days.every((day) => !dueByDay.has(dayKey(day)))
+
+  // Moves the calendar `offset` months forward (or back, when negative).
+  function showMonth(offset) {
+    setShown(new Date(year, monthIndex + offset, 1))
+  }
 
   return (
     <section className="assignment-calendar">
-      <button type="button" aria-label="Previous month" onClick={() => setShown(new Date(year, monthIndex - 1, 1))}>
-        &larr;
-      </button>
-      <h3>{shown.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
-      <button type="button" aria-label="Next month" onClick={() => setShown(new Date(year, monthIndex + 1, 1))}>
-        &rarr;
-      </button>
+      <div className="assignment-calendar-header">
+        <button type="button" aria-label="Previous month" onClick={() => showMonth(-1)}>
+          &larr;
+        </button>
+        <h3>{shown.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
+        <button type="button" aria-label="Next month" onClick={() => showMonth(1)}>
+          &rarr;
+        </button>
+      </div>
 
       <div className="assignment-calendar-weekdays" aria-hidden="true">
         {WEEKDAYS.map((weekday) => (
@@ -79,7 +88,7 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
         })}
       </ol>
 
-      {days.every((day) => !dueByDay.has(dayKey(day))) && <p>Nothing due this month.</p>}
+      {nothingDue && <p className="assignment-calendar-empty">Nothing due this month.</p>}
     </section>
   )
 }
