@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import './AssignmentCalendar.css'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -78,10 +79,17 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
             >
               <span className="assignment-calendar-date">{day.getDate()}</span>
               {(dueByDay.get(key) ?? []).map((assignment) => (
-                <div key={assignment.id} className="assignment-calendar-item">
+                <Link
+                  key={assignment.id}
+                  className="assignment-calendar-item"
+                  to={`/classes/${assignment.class_id}?tab=assignments`}
+                >
                   <span className="assignment-calendar-item-title">{assignment.title}</span>
                   <span className="assignment-calendar-item-class">{assignment.class_name}</span>
-                </div>
+                  {assignment.status === 'missing' && <span>Missing</span>}
+                  {assignment.status === 'submitted' && <span>Submitted</span>}
+                  {assignment.status === 'graded' && <span>Graded</span>}
+                </Link>
               ))}
             </li>
           )
@@ -89,6 +97,20 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
       </ol>
 
       {nothingDue && <p className="assignment-calendar-empty">Nothing due this month.</p>}
+
+      {assignments.some((assignment) => !assignment.due_date) && (
+        <section aria-labelledby="assignment-calendar-no-date">
+          <h4 id="assignment-calendar-no-date">No due date</h4>
+          {assignments
+            .filter((assignment) => !assignment.due_date)
+            .map((assignment) => (
+              <Link key={assignment.id} to={`/classes/${assignment.class_id}?tab=assignments`}>
+                <span>{assignment.title}</span>
+                <span>{assignment.class_name}</span>
+              </Link>
+            ))}
+        </section>
+      )}
     </section>
   )
 }
