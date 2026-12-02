@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { getCurrentUser, getMyProfile, getUserProfile } from '../api/auth.js'
 import EditProfileForm from '../components/EditProfileForm.jsx'
 import './ProfilePage.css'
@@ -31,11 +31,11 @@ function ProfilePage() {
   // Setup mode only applies to your own profile, never to /profile/:userId.
   const isSetup = userId === undefined && searchParams.get('setup') === '1'
   const [profile, setProfile] = useState(null)
-  const [currentUserId, setCurrentUserId] = useState(null)
+  const [currentUser, setCurrentUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(isSetup)
-  const isOwnProfile = userId === undefined || (currentUserId !== null && String(currentUserId) === userId)
+  const isOwnProfile = userId === undefined || (currentUser !== null && String(currentUser.id) === userId)
 
   useEffect(() => {
     let cancelled = false
@@ -46,7 +46,7 @@ function ProfilePage() {
       .then(([loaded, currentUser]) => {
         if (cancelled) return
         setProfile(loaded)
-        setCurrentUserId(currentUser?.id ?? null)
+        setCurrentUser(currentUser)
       })
       .catch((err) => {
         if (!cancelled) setError(err.message)
@@ -98,10 +98,14 @@ function ProfilePage() {
   }
 
   const visibleFields = PROFILE_FIELDS.filter(({ key }) => isOwnProfile || profile[key])
+  const viewerRole = userId === undefined ? profile.role : currentUser?.role
 
   return (
     <div className="profile-page">
       <main className="profile-page-main">
+        {viewerRole && !isSetup && (
+          <Link to={viewerRole === 'teacher' ? '/teacher-dashboard' : '/dashboard'}>Back to dashboard</Link>
+        )}
         <h1>{profile.display_name || profile.username}</h1>
         <p className="profile-page-subtitle">
           <span>@{profile.username}</span>
