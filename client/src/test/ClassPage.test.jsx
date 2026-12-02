@@ -110,6 +110,15 @@ test('shows the server error when the user is not in the class', async () => {
   mockApi({ 'GET /api/classes/7': () => json(403, { error: 'You are not enrolled in this class' }) })
   renderClassPage()
   expect(await screen.findByText('You are not enrolled in this class')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Back to dashboard' }).getAttribute('href')).toBe('/dashboard')
+  expect(screen.queryByRole('link', { name: 'Log in' })).toBeNull()
+})
+
+test('asks the user to log in when they are logged out', async () => {
+  mockApi({ 'GET /api/classes/7': () => json(401, { error: 'Not logged in' }) })
+  renderClassPage()
+  expect(await screen.findByText('Not logged in')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login')
 })
 
 test('a teacher adds a student by username and the roster reloads', async () => {

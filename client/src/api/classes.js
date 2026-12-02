@@ -25,11 +25,14 @@ export async function getTaughtClasses() {
 // Gets one class the logged-in user teaches or is enrolled in.
 // Returns { class, my_role }: class has id, name, teacher_id, created_at, teacher_username
 // and teacher_display_name; my_role is 'teacher' or 'student'.
+// The error it throws has the response's status, so 401 (not logged in) can be told apart.
 export async function getClass(classId) {
   const res = await fetch(`/api/classes/${encodeURIComponent(classId)}`)
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    throw new Error(data.error ?? `Could not get class (${res.status})`)
+    const err = new Error(data.error ?? `Could not get class (${res.status})`)
+    err.status = res.status
+    throw err
   }
   return data
 }

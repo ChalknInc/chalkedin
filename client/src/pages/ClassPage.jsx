@@ -26,6 +26,8 @@ function ClassPage() {
   // 'loading' | 'ready' | 'error'
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
+  // True when the server answered 401, so the error links to the login page.
+  const [loggedOut, setLoggedOut] = useState(false)
 
   // Loads the class and the user's role in it.
   useEffect(() => {
@@ -43,6 +45,7 @@ function ClassPage() {
         if (ignore) return
         // fetch throws a TypeError when the server isn't running.
         setError(err instanceof TypeError ? 'Could not reach the server' : err.message)
+        setLoggedOut(err.status === 401)
         setLoadedClassId(classId)
         setStatus('error')
       }
@@ -62,7 +65,7 @@ function ClassPage() {
     return (
       <div className="class-page-message">
         <p className="class-page-error">{error}</p>
-        <Link to="/login">Log in</Link>
+        {loggedOut ? <Link to="/login">Log in</Link> : <Link to="/dashboard">Back to dashboard</Link>}
       </div>
     )
   }
