@@ -62,6 +62,8 @@ function openProfileAt(path) {
       <Routes>
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/:userId" element={<ProfilePage />} />
+        <Route path="/dashboard" element={<h1>Student dashboard</h1>} />
+        <Route path="/teacher-dashboard" element={<h1>Teacher dashboard</h1>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -176,8 +178,10 @@ test('says the profile was not found when the server returns 404', async () => {
 // saves change what later requests return, and every PUT body is recorded in `saves`.
 // Pass `saveError` to make every save fail with a 400 and that message.
 // Pass `failReloads: true` to make GET /api/auth/profile fail with a 500 after the first time.
-function startProfileServer({ saveError, failReloads = false } = {}) {
+// Pass `loggedInAs: 7` to be logged in as Ms. Rivera (a teacher) instead of Alex.
+function startProfileServer({ saveError, failReloads = false, loggedInAs = 2 } = {}) {
   const profiles = { 2: { ...alexProfile }, 7: { ...riveraProfile } }
+  const me = profiles[loggedInAs]
   const saves = []
   let profileLoads = 0
 
@@ -189,12 +193,12 @@ function startProfileServer({ saveError, failReloads = false } = {}) {
     const method = options.method ?? 'GET'
 
     if (url === '/api/auth/me') {
-      return reply({ user: { id: 2, username: 'alex_kim', role: 'student' } })
+      return reply({ user: { id: me.id, username: me.username, role: me.role } })
     }
     if (url === '/api/auth/profile' && method === 'GET') {
       profileLoads += 1
       if (failReloads && profileLoads > 1) return reply({ error: 'Could not get profile' }, 500)
-      return reply({ profile: profiles[2] })
+      return reply({ profile: me })
     }
     if (url === '/api/auth/profile' && method === 'PUT') {
       const body = JSON.parse(options.body)
@@ -202,7 +206,7 @@ function startProfileServer({ saveError, failReloads = false } = {}) {
       if (saveError) return reply({ error: saveError }, 400)
       // Like the server: trims each value and stores "" as empty.
       for (const [field, value] of Object.entries(body)) {
-        profiles[2][field] = value?.trim() || null
+        me[field] = value?.trim() || null
       }
       return reply({ updated: true })
     }
@@ -344,4 +348,58 @@ test('when the save works but reloading the profile fails, the form still closes
   expect(saves).toEqual([{ pronouns: '  she/her  ' }])
   expect(screen.queryByLabelText('Pronouns')).toBeNull()
   expect(screen.getByRole('button', { name: 'Edit profile' })).toBeTruthy()
+})
+
+// Setting up your profile right after signing up, at /profile?setup=1
+
+test('profile setup shows a welcome message and opens the edit form straight away', async () => {
+  startProfileServer()
+  openProfileAt('/profile?setup=1')
+
+  expect(await screen.findByText('Welcome! Tell us a bit about yourself.')).toBeTruthy()
+  expect(screen.getByLabelText('Display name').value).toBe('Alex Kim')
+})
+
+test('in profile setup, "Skip for now" replaces Cancel and takes a student to their dashboard without saving', async () => {
+  const user = userEvent.setup()
+  const { saves } = startProfileServer()
+  openProfileAt('/profile?setup=1')
+
+  await screen.findByText('Welcome! Tell us a bit about yourself.')
+  expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Skip for now' }))
+
+  expect(await screen.findByRole('heading', { name: 'Student dashboard' })).toBeTruthy()
+  expect(saves).toEqual([])
+})
+
+test('in profile setup, "Skip for now" takes a teacher to the teacher dashboard', async () => {
+  const user = userEvent.setup()
+  startProfileServer({ loggedInAs: 7 })
+  openProfileAt('/profile?setup=1')
+
+  await user.click(await screen.findByRole('button', { name: 'Skip for now' }))
+
+  expect(await screen.findByRole('heading', { name: 'Teacher dashboard' })).toBeTruthy()
+})
+
+test('in profile setup, saving sends the changes and then goes to the dashboard', async () => {
+  const user = userEvent.setup()
+  const { saves } = startProfileServer()
+  openProfileAt('/profile?setup=1')
+
+  await user.clear(await screen.findByLabelText('School'))
+  await user.type(screen.getByLabelText('School'), 'Riverside Academy')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByRole('heading', { name: 'Student dashboard' })).toBeTruthy()
+  expect(saves).toEqual([{ school: 'Riverside Academy' }])
+})
+
+test('without ?setup=1 there is no welcome message', async () => {
+  startProfileServer()
+  openMyProfile()
+
+  await screen.findByRole('heading', { name: 'Alex Kim' })
+  expect(screen.queryByText('Welcome! Tell us a bit about yourself.')).toBeNull()
 })
