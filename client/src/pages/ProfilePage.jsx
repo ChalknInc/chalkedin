@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { getMyProfile } from '../api/auth.js'
+import { useParams } from 'react-router'
+import { getMyProfile, getUserProfile } from '../api/auth.js'
 import './ProfilePage.css'
 
 // The profile fields shown on the page, in order. Grade is left out on purpose:
@@ -19,6 +20,8 @@ function formatDate(value) {
 // Shows the logged-in user's profile: name, username, role, basic information and join date.
 // Empty fields show "Not added yet" so the user knows what they can fill in.
 function ProfilePage() {
+  const { userId } = useParams()
+  const isOwnProfile = userId === undefined
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -26,9 +29,10 @@ function ProfilePage() {
   useEffect(() => {
     let cancelled = false
 
-    getMyProfile()
-      .then((myProfile) => {
-        if (!cancelled) setProfile(myProfile)
+    const loadProfile = isOwnProfile ? getMyProfile() : getUserProfile(userId)
+    loadProfile
+      .then((loaded) => {
+        if (!cancelled) setProfile(loaded)
       })
       .catch((err) => {
         if (!cancelled) setError(err.message)
@@ -40,7 +44,7 @@ function ProfilePage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [isOwnProfile, userId])
 
   if (loading) {
     return <p className="profile-page-loading">Loading...</p>
@@ -64,7 +68,7 @@ function ProfilePage() {
         </p>
 
         <dl className="profile-page-fields">
-          {PROFILE_FIELDS.map(({ key, label }) => (
+          {PROFILE_FIELDS.filter(({ key }) => isOwnProfile || profile[key]).map(({ key, label }) => (
             <div className="profile-page-field" key={key}>
               <dt>{label}</dt>
               <dd className={profile[key] ? undefined : 'profile-page-empty'}>
