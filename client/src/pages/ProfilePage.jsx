@@ -18,6 +18,11 @@ function formatDate(value) {
   return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+// The dashboard for a role: teachers have their own, everyone else uses the student one.
+function dashboardPath(role) {
+  return role === 'teacher' ? '/teacher-dashboard' : '/dashboard'
+}
+
 // Shows a profile: name, username, role, basic information and join date.
 // At /profile it shows your own, and empty fields say "Not added yet" so you know what
 // you can fill in. At /profile/:userId it shows someone else's, and empty fields are
@@ -82,7 +87,7 @@ function ProfilePage() {
 
   // Ends profile setup: teachers go to their dashboard, students to theirs.
   function goToDashboard() {
-    navigate(profile.role === 'teacher' ? '/teacher-dashboard' : '/dashboard')
+    navigate(dashboardPath(profile.role))
   }
 
   if (loading) {
@@ -98,13 +103,16 @@ function ProfilePage() {
   }
 
   const visibleFields = PROFILE_FIELDS.filter(({ key }) => isOwnProfile || profile[key])
+  // The role of whoever is looking at the page, so "Back to dashboard" goes to their own
+  // dashboard (a student viewing a teacher's profile goes back to the student dashboard).
+  // Unknown if we couldn't tell who is logged in, and then the link is hidden.
   const viewerRole = userId === undefined ? profile.role : currentUser?.role
 
   return (
     <div className="profile-page">
       <main className="profile-page-main">
         {viewerRole && !isSetup && (
-          <Link to={viewerRole === 'teacher' ? '/teacher-dashboard' : '/dashboard'}>Back to dashboard</Link>
+          <Link className="profile-page-back" to={dashboardPath(viewerRole)}>Back to dashboard</Link>
         )}
         <h1>{profile.display_name || profile.username}</h1>
         <p className="profile-page-subtitle">
