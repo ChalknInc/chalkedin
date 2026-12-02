@@ -41,7 +41,7 @@ function JoinClassForm({ onJoined }) {
         <input
           id="join-code"
           value={code}
-          onChange={(event) => setCode(event.target.value)}
+          onChange={(event) => setCode(event.target.value.trim())}
           placeholder="e.g. A1B2C3D4"
           maxLength={8}
           autoComplete="off"
