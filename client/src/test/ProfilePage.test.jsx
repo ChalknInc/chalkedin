@@ -175,9 +175,11 @@ test('says the profile was not found when the server returns 404', async () => {
 // A fake server that behaves like the real one for profiles: Alex (id 2) is logged in,
 // saves change what later requests return, and every PUT body is recorded in `saves`.
 // Pass `saveError` to make every save fail with a 400 and that message.
-function startProfileServer({ saveError } = {}) {
+// Pass `failReloads: true` to make GET /api/auth/profile fail with a 500 after the first time.
+function startProfileServer({ saveError, failReloads = false } = {}) {
   const profiles = { 2: { ...alexProfile }, 7: { ...riveraProfile } }
   const saves = []
+  let profileLoads = 0
 
   function reply(body, status = 200) {
     return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -190,6 +192,8 @@ function startProfileServer({ saveError } = {}) {
       return reply({ user: { id: 2, username: 'alex_kim', role: 'student' } })
     }
     if (url === '/api/auth/profile' && method === 'GET') {
+      profileLoads += 1
+      if (failReloads && profileLoads > 1) return reply({ error: 'Could not get profile' }, 500)
       return reply({ profile: profiles[2] })
     }
     if (url === '/api/auth/profile' && method === 'PUT') {
@@ -325,4 +329,19 @@ test('opening your own id at /profile/:userId is treated as your own profile', a
   openProfileAt('/profile/2')
 
   expect(await screen.findByRole('button', { name: 'Edit profile' })).toBeTruthy()
+})
+
+test('when the save works but reloading the profile fails, the form still closes and shows what was saved', async () => {
+  const user = userEvent.setup()
+  const { saves } = startProfileServer({ failReloads: true })
+  await openEditForm(user)
+
+  await user.clear(screen.getByLabelText('Pronouns'))
+  await user.type(screen.getByLabelText('Pronouns'), '  she/her  ')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByText('she/her')).toBeTruthy()
+  expect(saves).toEqual([{ pronouns: '  she/her  ' }])
+  expect(screen.queryByLabelText('Pronouns')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Edit profile' })).toBeTruthy()
 })
