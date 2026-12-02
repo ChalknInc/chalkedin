@@ -18,12 +18,12 @@ async function activateTeacher(req, res) {
   try {
     await conn.beginTransaction();
     const [result] = await conn.execute(
-      'update teacher_codes set used_by = ?, used_at = current_timestamp where code = ? and used_by is null',
+      'update teacher_codes set used_by = ?, used_at = current_timestamp where code = ? and used_by is null and created_at > now() - interval 48 hour',
       [req.user.id, key.trim().toUpperCase()]
     );
     if (result.affectedRows === 0) {
       await conn.rollback();
-      return res.status(404).json({ error: 'That code is invalid or already used' });
+      return res.status(404).json({ error: 'That code is invalid, used or expired' });
     }
     await conn.execute("update users set role = 'teacher' where id = ?", [req.user.id]);
     await conn.commit();
