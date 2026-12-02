@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Write a test script that implements the necessary requirements for a grades page as discussed in the requirements document and in the above discussion."
+// [GenAI Use] LLM Response Start
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
@@ -136,3 +138,5 @@ test('the back to class button goes to the class page', async () => {
 
   expect(await screen.findByText('Class page')).toBeTruthy()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: After reading the tests written by the code, I was able to confirm that every test made sense and tested a real requirement for the grades page that we had discussed.
