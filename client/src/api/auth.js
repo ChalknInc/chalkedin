@@ -24,3 +24,24 @@ export async function getMyProfile() {
   const data = await res.json()
   return data.profile
 }
+
+export async function getUserProfile(userId) {
+  const res = await fetch(`/api/auth/profile/${userId}`)
+  const data = await res.json()
+  if (!res.ok) {
+    throw new Error(data.error)
+  }
+  return data.profile
+}
+
+export async function updateMyProfile(fields) {
+  const res = await fetch('/api/auth/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(fields),
+  })
+  const data = await res.json()
+  if (!res.ok) {
+    throw new Error(data.error)
+  }
+}
