@@ -1,0 +1,39 @@
+/* Wireframe styling: plain borders, no colors yet. */
+.join-class-form {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  background: #fafafa;
+}
+
+.join-class-form h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.join-class-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.join-class-form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.join-class-form-row input {
+  flex: 1;
+  max-width: 240px;
+  padding: 6px 8px;
+  font: inherit;
+  text-transform: uppercase;
+}
+
+.join-class-form-success {
+  color: #060;
+}
+
+.join-class-form-error {
+  color: #a00;
+}
