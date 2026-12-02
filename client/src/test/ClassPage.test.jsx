@@ -143,7 +143,7 @@ test('a teacher adds a student by username and the roster reloads', async () => 
   expect(JSON.parse(addCall[1].body)).toEqual({ username: 'alex_kim' })
 })
 
-test('adding a username that is not a student shows an error', async () => {
+test('adding a username that is not a student shows an error (server answers 404)', async () => {
   mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
     'GET /api/classes/7/students': () => json(200, { students: [] }),
