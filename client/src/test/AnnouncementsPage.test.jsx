@@ -15,12 +15,12 @@ const responses = {
     announcements: [
       {
         id: 31, class_id: 1, author_id: 1, title: 'Field trip forms', body: 'Bring your signed form by Friday.',
-        created_at: '2026-11-12T20:00:00.000Z', updated_at: null,
+        created_at: '2026-11-12T12:00:00.000Z', updated_at: null,
         author_username: 'ms_rivera', author_display_name: 'Ms. Rivera',
       },
       {
         id: 30, class_id: 1, author_id: 1, title: null, body: 'No class on Monday.',
-        created_at: '2026-11-05T20:00:00.000Z', updated_at: null,
+        created_at: '2026-11-05T12:00:00.000Z', updated_at: null,
         author_username: 'ms_rivera', author_display_name: 'Ms. Rivera',
       },
     ],
@@ -34,7 +34,7 @@ const responses = {
     announcements: [
       {
         id: 40, class_id: 2, author_id: 3, title: 'Essay topics', body: 'Pick one topic from the list.',
-        created_at: '2026-11-10T20:00:00.000Z', updated_at: null,
+        created_at: '2026-11-10T12:00:00.000Z', updated_at: null,
         author_username: 'mr_chen', author_display_name: null,
       },
     ],
