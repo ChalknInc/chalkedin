@@ -66,6 +66,7 @@ async function deleteTestUsers(usernames) {
     await deleteEach(table, 'class_id', classIds);
   }
   await deleteEach('classes', 'id', classIds);
+  await deleteEach('teacher_codes', 'used_by', userIds);
   await deleteEach('users', 'id', userIds);
 }
 
