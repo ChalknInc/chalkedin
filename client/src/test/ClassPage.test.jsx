@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import ClassPage from '../pages/ClassPage.jsx'
+import TeacherDashboard from '../pages/TeacherDashboard.jsx'
 
 afterEach(() => {
   // Remove the rendered page and the fake fetch so tests don't affect each other.
@@ -42,6 +43,18 @@ function renderClassPage(search = '') {
   render(
     <MemoryRouter initialEntries={[`/classes/7${search}`]}>
       <Routes>
+        <Route path="/classes/:classId" element={<ClassPage />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+// Renders the teacher dashboard and the class page, starting at `path`.
+function renderTeacherRoutes(path) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
         <Route path="/classes/:classId" element={<ClassPage />} />
       </Routes>
     </MemoryRouter>,
@@ -271,4 +284,21 @@ test('a student cannot submit after the due date', async () => {
 
   expect(await screen.findByText('The due date has passed, so you can no longer submit.')).toBeTruthy()
   expect(screen.queryByLabelText('Your answer')).toBeNull()
+})
+
+test('clicking a class on the teacher dashboard opens its class page', async () => {
+  mockApi({
+    'GET /api/auth/me': () => json(200, { user: { id: 1, username: 'ms_rivera', role: 'teacher', teacher_active: true } }),
+    'GET /api/classes': () =>
+      json(200, { classes: [{ id: 7, name: 'CS 35L', join_code: 'ABC12345', created_at: '2026-11-01T00:00:00.000Z' }] }),
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/students': () => json(200, { students: [] }),
+  })
+  const user = userEvent.setup()
+  renderTeacherRoutes('/teacher-dashboard')
+
+  await user.click(await screen.findByRole('link', { name: 'CS 35L' }))
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'CS 35L' })).toBeTruthy()
+  expect(tabNames()).toEqual(['Students', 'Assignments', 'Announcements', 'Feedback'])
 })

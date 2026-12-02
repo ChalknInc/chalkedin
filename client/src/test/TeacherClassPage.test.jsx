@@ -42,17 +42,6 @@ function renderAt(path) {
   )
 }
 
-test('clicking a class on the dashboard opens that class page', async () => {
-  const user = userEvent.setup()
-  const fetchMock = fakeServer(() => jsonResponse({ class: cs35l, my_role: 'teacher' }))
-  renderAt('/teacher-dashboard')
-
-  await user.click(await screen.findByRole('link', { name: 'CS 35L' }))
-
-  expect(await screen.findByRole('heading', { level: 1, name: 'CS 35L' })).toBeTruthy()
-  expect(fetchMock).toHaveBeenCalledWith('/api/classes/7')
-})
-
 test('the back link returns to the dashboard', async () => {
   const user = userEvent.setup()
   fakeServer(() => jsonResponse({ class: cs35l, my_role: 'teacher' }))
