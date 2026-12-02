@@ -560,6 +560,34 @@ async function gradeSubmission(req, res) {
 }
 router.put('/:classId/assignments/:assignmentId/submissions/:submissionId/grade', teachers, requireClassAssignment, gradeSubmission);
 
+// Gets each student's progress in the class: how many assignments they submitted, how many
+// were graded, how many are missing (past due with nothing turned in), and their average
+// grade as a percentage of the points possible, or null if nothing is graded yet.
+// Role restricted to class teacher.
+async function getGradebook(req, res) {
+  try {
+    const [students] = await pool.execute(
+      `select u.id, u.username, u.display_name,
+              count(s.id) as submitted,
+              count(s.graded_at) as graded,
+              coalesce(sum(a.due_date < current_timestamp and s.id is null), 0) as missing,
+              round(avg(s.score / a.points_possible) * 100, 1) as average_percent
+         from enrollments e
+         join users u on u.id = e.student_id
+         left join assignments a on a.class_id = e.class_id
+         left join submissions s on s.assignment_id = a.id and s.student_id = e.student_id
+        where e.class_id = ?
+        group by u.id, u.username, u.display_name
+        order by u.username`,
+      [req.params.classId]
+    );
+    res.json({ students });
+  } catch {
+    res.status(500).json({ error: 'Could not get gradebook' });
+  }
+}
+router.get('/:classId/gradebook', teachers, getGradebook);
+
 // Searches the class's assignments, announcements and feedback posts for ?q=.
 // Anonymous feedback posts never show who wrote them. Members only.
 async function searchClass(req, res) {

@@ -96,6 +96,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | GET    | `/api/classes/:classId/my-submissions` | Members only. Gets the user's own submissions and grades |
 | GET    | `/api/classes/:classId/assignments/:assignmentId/submissions` | Role restricted to class teacher. Gets every submission for an assignment |
 | PUT    | `/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade` | Role restricted to class teacher. Saves a grade. Body: `{ "score", "feedback"? }`, with score from 0 to the points possible. Returns 404 if there's no such submission |
+| GET    | `/api/classes/:classId/gradebook` | Role restricted to class teacher. Gets each student's `submitted`, `graded` and `missing` counts and `average_percent` (their average grade as a percentage, or null if nothing is graded) |
 | GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
 | PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Only the fields sent change; `""` or `null` clears one. Body: `{ "display_name"?, "bio"?, "pronouns"?, "grade"?, "school"? }` |
 | GET    | `/api/auth/profile/:userId` | Gets another user's profile. Only for yourself or someone you share a class with; otherwise 404 |
