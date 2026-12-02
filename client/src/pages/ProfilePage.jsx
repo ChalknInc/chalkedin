@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
-import { getMyProfile, getUserProfile } from '../api/auth.js'
+import { getCurrentUser, getMyProfile, getUserProfile } from '../api/auth.js'
+import EditProfileForm from '../components/EditProfileForm.jsx'
 import './ProfilePage.css'
 
 // The profile fields shown on the page, in order. Grade is left out on purpose:
@@ -23,18 +24,23 @@ function formatDate(value) {
 // left out, since there is nothing useful to show.
 function ProfilePage() {
   const { userId } = useParams()
-  const isOwnProfile = userId === undefined
   const [profile, setProfile] = useState(null)
+  const [currentUserId, setCurrentUserId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [editing, setEditing] = useState(false)
+  const isOwnProfile = userId === undefined || (currentUserId !== null && String(currentUserId) === userId)
 
   useEffect(() => {
     let cancelled = false
 
-    const loadProfile = isOwnProfile ? getMyProfile() : getUserProfile(userId)
-    loadProfile
-      .then((loaded) => {
-        if (!cancelled) setProfile(loaded)
+    const loadProfile = userId === undefined ? getMyProfile() : getUserProfile(userId)
+    const loadCurrentUser = userId === undefined ? Promise.resolve(null) : getCurrentUser().catch(() => null)
+    Promise.all([loadProfile, loadCurrentUser])
+      .then(([loaded, currentUser]) => {
+        if (cancelled) return
+        setProfile(loaded)
+        setCurrentUserId(currentUser?.id ?? null)
       })
       .catch((err) => {
         if (!cancelled) setError(err.message)
@@ -46,7 +52,12 @@ function ProfilePage() {
     return () => {
       cancelled = true
     }
-  }, [isOwnProfile, userId])
+  }, [userId])
+
+  async function handleSaved() {
+    setProfile(await getMyProfile())
+    setEditing(false)
+  }
 
   if (loading) {
     return <p className="profile-page-loading">Loading...</p>
@@ -71,16 +82,24 @@ function ProfilePage() {
           <span className="profile-page-role">{profile.role === 'teacher' ? 'Teacher' : 'Student'}</span>
         </p>
 
-        <dl className="profile-page-fields">
-          {visibleFields.map(({ key, label }) => (
-            <div className="profile-page-field" key={key}>
-              <dt>{label}</dt>
-              <dd className={profile[key] ? undefined : 'profile-page-empty'}>
-                {profile[key] || 'Not added yet'}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {isOwnProfile && !editing && (
+          <button type="button" onClick={() => setEditing(true)}>Edit profile</button>
+        )}
+
+        {editing ? (
+          <EditProfileForm profile={profile} onSaved={handleSaved} onCancel={() => setEditing(false)} />
+        ) : (
+          <dl className="profile-page-fields">
+            {visibleFields.map(({ key, label }) => (
+              <div className="profile-page-field" key={key}>
+                <dt>{label}</dt>
+                <dd className={profile[key] ? undefined : 'profile-page-empty'}>
+                  {profile[key] || 'Not added yet'}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
         <p className="profile-page-joined">Joined {formatDate(profile.created_at)}</p>
       </main>
