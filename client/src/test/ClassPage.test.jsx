@@ -383,3 +383,26 @@ test('switching classes does not fetch the new class’s assignments before the 
     .filter((path) => path.startsWith('/api/classes/8/'))
   expect(class8SubFetches).toEqual([])
 })
+
+test('a failed delete error goes away after creating an assignment', async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/assignments': () => json(200, { assignments: [assignment] }),
+    'DELETE /api/classes/7/assignments/3': () =>
+      json(409, { error: 'Students have already submitted this assignment, so it cannot be deleted' }),
+    'POST /api/classes/7/assignments': () => json(201, { id: 4 }),
+  })
+  const user = userEvent.setup()
+  renderClassPage('?tab=assignments')
+
+  await user.click(await screen.findByRole('button', { name: 'Delete' }))
+  await user.click(screen.getByRole('button', { name: 'Yes, delete' }))
+  expect(await screen.findByText(/cannot be deleted/)).toBeTruthy()
+
+  await user.click(screen.getByRole('button', { name: 'New assignment' }))
+  await user.type(screen.getByLabelText('Title'), 'Lab 2')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByRole('button', { name: 'New assignment' })).toBeTruthy()
+  expect(screen.queryByText(/cannot be deleted/)).toBeNull()
+})

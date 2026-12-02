@@ -61,12 +61,14 @@ function AssignmentsTab({ classId, isTeacher }) {
 
   async function handleCreate(fields) {
     await createAssignment(classId, fields)
+    setActionError('')
     setCreating(false)
     reload()
   }
 
   async function handleUpdate(assignmentId, fields) {
     await updateAssignment(classId, assignmentId, fields)
+    setActionError('')
     setEditingId(null)
     reload()
   }
