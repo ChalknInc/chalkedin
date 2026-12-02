@@ -93,10 +93,12 @@ function TeacherDashboard() {
     <div className="teacher-dashboard">
       <header className="teacher-dashboard-header">
         <strong>{user.username}</strong>
-        <span className="teacher-dashboard-status">
-          {isActive ? 'Teacher' : 'Inactive teacher'}
-        </span>
-        <Link to="/profile">My profile</Link>
+        <div className="teacher-dashboard-header-right">
+          <span className="teacher-dashboard-status">
+            {isActive ? 'Teacher' : 'Inactive teacher'}
+          </span>
+          <Link className="teacher-dashboard-link" to="/profile">My profile</Link>
+        </div>
       </header>
 
       <main className="teacher-dashboard-main">
