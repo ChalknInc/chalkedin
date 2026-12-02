@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import AssignmentCalendar from '../components/AssignmentCalendar.jsx'
 
@@ -76,4 +77,37 @@ test('shows assignments from different classes due the same day', () => {
   const cell = dayCell('December 15, 2026')
   expect(within(cell).getByText('Lab 3')).toBeTruthy()
   expect(within(cell).getByText('Problem set 5')).toBeTruthy()
+})
+
+test('next and previous move between months', async () => {
+  const user = userEvent.setup()
+  renderCalendar([assignment({ title: 'Final project', due_date: due(2027, 0, 8) })])
+
+  expect(screen.queryByText('Final project')).toBeNull()
+
+  await user.click(screen.getByRole('button', { name: 'Next month' }))
+  expect(screen.getByRole('heading', { name: 'January 2027' })).toBeTruthy()
+  expect(within(dayCell('January 8, 2027')).getByText('Final project')).toBeTruthy()
+
+  await user.click(screen.getByRole('button', { name: 'Previous month' }))
+  await user.click(screen.getByRole('button', { name: 'Previous month' }))
+  expect(screen.getByRole('heading', { name: 'November 2026' })).toBeTruthy()
+  expect(dayCell('November 30, 2026')).toBeTruthy()
+})
+
+test('today is only marked in its own month', async () => {
+  const user = userEvent.setup()
+  renderCalendar([])
+
+  await user.click(screen.getByRole('button', { name: 'Next month' }))
+  expect(dayCell('January 2, 2027').getAttribute('aria-current')).toBeNull()
+})
+
+test('says when nothing is due in the shown month', async () => {
+  const user = userEvent.setup()
+  renderCalendar([assignment({ due_date: due(2026, 11, 15) })])
+
+  expect(screen.queryByText('Nothing due this month.')).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Next month' }))
+  expect(screen.getByText('Nothing due this month.')).toBeTruthy()
 })
