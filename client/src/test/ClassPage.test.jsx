@@ -147,14 +147,14 @@ test('adding a username that is not a student shows an error', async () => {
   mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
     'GET /api/classes/7/students': () => json(200, { students: [] }),
-    'POST /api/classes/7/students': () => json(201, { added: 0 }),
+    'POST /api/classes/7/students': () => json(404, { error: 'No student has that username' }),
   })
   const user = userEvent.setup()
   renderClassPage()
 
   await user.type(await screen.findByLabelText('Add a student by username'), 'nobody')
   await user.click(screen.getByRole('button', { name: 'Add student' }))
-  expect((await screen.findByRole('alert')).textContent).toBe('No student has the username nobody.')
+  expect((await screen.findByRole('alert')).textContent).toBe('No student has that username')
 })
 
 test('typing in the search box searches the roster', async () => {

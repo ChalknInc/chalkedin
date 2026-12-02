@@ -59,12 +59,8 @@ function StudentsTab({ classId }) {
 
     setAdding(true)
     try {
-      const result = await addStudent(classId, trimmed)
-      // The server answers { added: 0 } when no student has that username.
-      if (result.added === 0) {
-        setAddError(`No student has the username ${trimmed}.`)
-        return
-      }
+      // The server answers 404 when no student has that username, which lands in the catch below.
+      await addStudent(classId, trimmed)
       setAddMessage(`Added ${trimmed}.`)
       setUsername('')
       setReloadCount((count) => count + 1)
