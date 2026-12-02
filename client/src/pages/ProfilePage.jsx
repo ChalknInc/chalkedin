@@ -54,8 +54,16 @@ function ProfilePage() {
     }
   }, [userId])
 
-  async function handleSaved() {
-    setProfile(await getMyProfile())
+  async function handleSaved(savedFields) {
+    try {
+      setProfile(await getMyProfile())
+    } catch {
+      const updated = { ...profile }
+      for (const [key, value] of Object.entries(savedFields)) {
+        updated[key] = value.trim() || null
+      }
+      setProfile(updated)
+    }
     setEditing(false)
   }
 

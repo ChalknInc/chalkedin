@@ -29,7 +29,7 @@ function EditProfileForm({ profile, onSaved, onCancel }) {
     setError('')
     try {
       await updateMyProfile(changed)
-      onSaved()
+      onSaved(changed)
     } catch (err) {
       setError(err.message)
       setSaving(false)
