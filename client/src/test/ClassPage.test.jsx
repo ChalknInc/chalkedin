@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import ClassPage from '../pages/ClassPage.jsx'
@@ -317,4 +317,23 @@ test('the back link on a teacher class page goes to the teacher dashboard', asyn
   await user.click(screen.getByRole('link', { name: /Dashboard/ }))
 
   expect(await screen.findByRole('heading', { name: 'Teacher Dashboard' })).toBeTruthy()
+})
+
+test('a due date is sent as 11:59 PM that day in local time', async () => {
+  const fetchMock = mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/assignments': () => json(200, { assignments: [] }),
+    'POST /api/classes/7/assignments': () => json(201, { id: 3 }),
+  })
+  const user = userEvent.setup()
+  renderClassPage('?tab=assignments')
+
+  await user.click(await screen.findByRole('button', { name: 'New assignment' }))
+  await user.type(screen.getByLabelText('Title'), 'Lab 1')
+  fireEvent.change(screen.getByLabelText('Due date (optional)'), { target: { value: '2099-12-15' } })
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  await waitFor(() => expect(fetchMock.mock.calls.some(([, options]) => options?.method === 'POST')).toBe(true))
+  const createCall = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST')
+  expect(JSON.parse(createCall[1].body).due_date).toBe(new Date('2099-12-15T23:59:59').toISOString())
 })

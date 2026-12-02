@@ -13,6 +13,8 @@ function toDateInputValue(value) {
 // Calls onSave(fields) with { title, description, points_possible, due_date? }. onSave
 // should throw to show an error. When editing, due_date is only sent if it changed,
 // because the server rejects a past due date unless it's the one already saved.
+// due_date is 11:59:59 PM on the picked day in the teacher's own time zone, so picking
+// today works and the date doesn't show a day off for teachers behind UTC.
 function AssignmentForm({ assignment = null, onSave, onCancel }) {
   const initialDueDate = toDateInputValue(assignment?.due_date)
   const [title, setTitle] = useState(assignment?.title ?? '')
@@ -36,7 +38,8 @@ function AssignmentForm({ assignment = null, onSave, onCancel }) {
 
     const fields = { title: title.trim(), description, points_possible: pointsNumber }
     if (!assignment || dueDate !== initialDueDate) {
-      fields.due_date = dueDate // "" clears the due date
+      // "" clears the due date.
+      fields.due_date = dueDate ? new Date(`${dueDate}T23:59:59`).toISOString() : ''
     }
 
     setSaving(true)
