@@ -111,3 +111,43 @@ test('says when nothing is due in the shown month', async () => {
   await user.click(screen.getByRole('button', { name: 'Next month' }))
   expect(screen.getByText('Nothing due this month.')).toBeTruthy()
 })
+
+test('each assignment links to its class page assignments tab', () => {
+  renderCalendar([assignment({ title: 'Lab 3', class_id: 7 })])
+
+  const link = screen.getByRole('link', { name: /Lab 3/ })
+  expect(link.getAttribute('href')).toBe('/classes/7?tab=assignments')
+})
+
+test('shows whether each assignment is missing, submitted or graded', () => {
+  renderCalendar([
+    assignment({ id: 1, title: 'Quiz 1', due_date: due(2026, 11, 1), status: 'missing' }),
+    assignment({ id: 2, title: 'Quiz 2', due_date: due(2026, 11, 10), status: 'submitted' }),
+    assignment({ id: 3, title: 'Quiz 3', due_date: due(2026, 11, 11), status: 'graded' }),
+    assignment({ id: 4, title: 'Quiz 4', due_date: due(2026, 11, 12), status: 'to_do' }),
+  ])
+
+  expect(within(dayCell('December 1, 2026')).getByText('Missing')).toBeTruthy()
+  expect(within(dayCell('December 10, 2026')).getByText('Submitted')).toBeTruthy()
+  expect(within(dayCell('December 11, 2026')).getByText('Graded')).toBeTruthy()
+  const toDoCell = within(dayCell('December 12, 2026'))
+  expect(toDoCell.queryByText('Missing')).toBeNull()
+  expect(toDoCell.queryByText('Submitted')).toBeNull()
+  expect(toDoCell.queryByText('Graded')).toBeNull()
+})
+
+test('assignments with no due date are listed under the calendar', () => {
+  renderCalendar([assignment({ title: 'Reading log', class_id: 9, due_date: null })])
+
+  const section = screen.getByRole('region', { name: 'No due date' })
+  expect(within(section).getByText('Reading log')).toBeTruthy()
+  expect(within(section).getByRole('link', { name: /Reading log/ }).getAttribute('href')).toBe(
+    '/classes/9?tab=assignments',
+  )
+})
+
+test('the no due date list is hidden when every assignment has a due date', () => {
+  renderCalendar([assignment({})])
+
+  expect(screen.queryByRole('region', { name: 'No due date' })).toBeNull()
+})
