@@ -18,7 +18,7 @@ function initialValues(profile) {
 // Form for editing your own profile. Only the fields you changed are sent, so a save
 // never overwrites fields you didn't touch. Clearing a field sends "", which empties it.
 // Calls onSaved(changedFields) after a successful save, and onCancel() when cancelled.
-function EditProfileForm({ profile, onSaved, onCancel }) {
+function EditProfileForm({ profile, onSaved, onCancel, cancelLabel = 'Cancel' }) {
   const [values, setValues] = useState(() => initialValues(profile))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -71,7 +71,7 @@ function EditProfileForm({ profile, onSaved, onCancel }) {
           Save
         </button>
         <button type="button" className="profile-page-button" onClick={onCancel}>
-          Cancel
+          {cancelLabel}
         </button>
       </div>
     </form>

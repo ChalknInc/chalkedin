@@ -44,10 +44,7 @@ function SignupPage() {
       } else if (!res.ok) {
         setError("Something went wrong. Please try again.");
       } else {
-        // Signed up and logged in: teachers go to their dashboard, students to theirs.
-        const data = await res.json();
-        const destination = data.user.role === "teacher" ? "/teacher-dashboard" : "/dashboard";
-        navigate(destination, { state: { user: data.user } });
+        navigate("/profile?setup=1");
       }
     } catch {
       // fetch throws when the server can't be reached.

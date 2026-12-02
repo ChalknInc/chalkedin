@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { getCurrentUser, getMyProfile, getUserProfile } from '../api/auth.js'
 import EditProfileForm from '../components/EditProfileForm.jsx'
 import './ProfilePage.css'
@@ -24,11 +24,14 @@ function formatDate(value) {
 // left out, since there is nothing useful to show.
 function ProfilePage() {
   const { userId } = useParams()
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const isSetup = userId === undefined && searchParams.get('setup') === '1'
   const [profile, setProfile] = useState(null)
   const [currentUserId, setCurrentUserId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(isSetup)
   const isOwnProfile = userId === undefined || (currentUserId !== null && String(currentUserId) === userId)
 
   useEffect(() => {
@@ -58,6 +61,10 @@ function ProfilePage() {
   // If the reload fails, the save still worked, so show the saved fields the way the
   // server stores them (trimmed, with "" as empty) instead of leaving the form open.
   async function handleSaved(savedFields) {
+    if (isSetup) {
+      goToDashboard()
+      return
+    }
     try {
       setProfile(await getMyProfile())
     } catch {
@@ -68,6 +75,10 @@ function ProfilePage() {
       setProfile(updated)
     }
     setEditing(false)
+  }
+
+  function goToDashboard() {
+    navigate(profile.role === 'teacher' ? '/teacher-dashboard' : '/dashboard')
   }
 
   if (loading) {
@@ -93,6 +104,8 @@ function ProfilePage() {
           <span className="profile-page-role">{profile.role === 'teacher' ? 'Teacher' : 'Student'}</span>
         </p>
 
+        {isSetup && <p>Welcome! Tell us a bit about yourself.</p>}
+
         {isOwnProfile && !editing && (
           <button type="button" className="profile-page-button" onClick={() => setEditing(true)}>
             Edit profile
@@ -100,7 +113,12 @@ function ProfilePage() {
         )}
 
         {editing ? (
-          <EditProfileForm profile={profile} onSaved={handleSaved} onCancel={() => setEditing(false)} />
+          <EditProfileForm
+            profile={profile}
+            onSaved={handleSaved}
+            onCancel={isSetup ? goToDashboard : () => setEditing(false)}
+            cancelLabel={isSetup ? 'Skip for now' : 'Cancel'}
+          />
         ) : (
           <dl className="profile-page-fields">
             {visibleFields.map(({ key, label }) => (
