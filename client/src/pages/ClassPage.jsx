@@ -20,6 +20,9 @@ function ClassPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [course, setCourse] = useState(null)
   const [role, setRole] = useState(null) // 'teacher' | 'student'
+  // The class that course, role and error belong to. While it doesn't match the address,
+  // the page shows "Loading class..." instead of the old class's name and tabs.
+  const [loadedClassId, setLoadedClassId] = useState(null)
   // 'loading' | 'ready' | 'error'
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
@@ -27,11 +30,6 @@ function ClassPage() {
   // Loads the class and the user's role in it.
   useEffect(() => {
     let ignore = false // stops state updates if the page closes mid-request
-    // Forget the previous class, so its name and tabs don't show while this one loads.
-    setStatus('loading')
-    setCourse(null)
-    setRole(null)
-    setError('')
 
     async function load() {
       try {
@@ -39,11 +37,13 @@ function ClassPage() {
         if (ignore) return
         setCourse(data.class)
         setRole(data.my_role)
+        setLoadedClassId(classId)
         setStatus('ready')
       } catch (err) {
         if (ignore) return
         // fetch throws a TypeError when the server isn't running.
         setError(err instanceof TypeError ? 'Could not reach the server' : err.message)
+        setLoadedClassId(classId)
         setStatus('error')
       }
     }
@@ -54,7 +54,7 @@ function ClassPage() {
     }
   }, [classId])
 
-  if (status === 'loading') {
+  if (status === 'loading' || loadedClassId !== classId) {
     return <p className="class-page-message">Loading class...</p>
   }
 
