@@ -7,6 +7,16 @@ import ClassesTable from '../components/ClassesTable.jsx'
 import JoinClassForm from '../components/JoinClassForm.jsx'
 import './StudentDashboard.css'
 
+// Loads the student's assignments for the calendar. Never throws: returns { assignments, error },
+// so a failed calendar shows its own error instead of replacing the whole dashboard.
+async function loadCalendar() {
+  try {
+    return { assignments: await getTodo(), error: '' }
+  } catch (err) {
+    return { assignments: [], error: `Could not load your calendar: ${err.message}` }
+  }
+}
+
 // The student's home page: a header, a calendar of their assignments and a table of their classes.
 function StudentDashboard() {
   const [user, setUser] = useState(null)
@@ -18,6 +28,7 @@ function StudentDashboard() {
   const [reloadError, setReloadError] = useState('')
   // Every assignment in the student's classes, for the calendar. Stays empty for teachers.
   const [todo, setTodo] = useState([])
+  // Shown in place of the calendar when its assignments can't load.
   const [todoError, setTodoError] = useState('')
 
   // Loads the user, their classes and (for students) their assignments once, when the page opens.
@@ -32,21 +43,15 @@ function StudentDashboard() {
           setStatus('logged-out')
           return
         }
-        const enrolled = await getEnrolledClasses()
-        let assignments = []
-        let calendarError = ''
-        if (me.role === 'student') {
-          try {
-            assignments = await getTodo()
-          } catch (err) {
-            calendarError = `Could not load your calendar: ${err.message}`
-          }
-        }
+        const [enrolled, calendar] = await Promise.all([
+          getEnrolledClasses(),
+          me.role === 'student' ? loadCalendar() : { assignments: [], error: '' },
+        ])
         if (ignore) return
         setUser(me)
         setClasses(enrolled)
-        setTodo(assignments)
-        setTodoError(calendarError)
+        setTodo(calendar.assignments)
+        setTodoError(calendar.error)
         setStatus('ready')
       } catch (err) {
         if (ignore) return
@@ -62,21 +67,20 @@ function StudentDashboard() {
     }
   }, [])
 
-  // Reloads the table after the student joins a class, so the new class shows up.
-  // If that fails, the rest of the dashboard stays and the error shows under the join box.
+  // Reloads the table and the calendar after the student joins a class, so the new class and
+  // its assignments show up. Both load at once. If the table fails, the rest of the dashboard
+  // stays and the error shows under the join box.
   async function handleJoined() {
     setReloadError('')
+    const calendarLoad = loadCalendar()
     try {
       setClasses(await getEnrolledClasses())
     } catch (err) {
       setReloadError(`Could not reload your classes: ${err.message}`)
     }
-    try {
-      setTodo(await getTodo())
-      setTodoError('')
-    } catch (err) {
-      setTodoError(`Could not load your calendar: ${err.message}`)
-    }
+    const calendar = await calendarLoad
+    setTodo(calendar.assignments)
+    setTodoError(calendar.error)
   }
 
   return (
@@ -110,7 +114,11 @@ function StudentDashboard() {
             {user.role === 'student' && (
               <>
                 <h2>My calendar</h2>
-                {todoError ? <p>{todoError}</p> : <AssignmentCalendar assignments={todo} />}
+                {todoError ? (
+                  <p className="student-dashboard-error">{todoError}</p>
+                ) : (
+                  <AssignmentCalendar assignments={todo} />
+                )}
               </>
             )}
             <h2>My classes</h2>
