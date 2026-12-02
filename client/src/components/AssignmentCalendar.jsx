@@ -1,31 +1,75 @@
-// A month calendar of the student's assignments, each on the day it's due.
-function AssignmentCalendar({ assignments, today }) {
+import { useState } from 'react'
+import './AssignmentCalendar.css'
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+// A key for one calendar day in local time, e.g. "2026-11-15" for December 15 (months start at 0).
+function dayKey(date) {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+}
+
+// Groups assignments by the local day they're due, keyed by dayKey. Skips ones with no due date.
+function groupByDueDay(assignments) {
+  const byDay = new Map()
+  for (const assignment of assignments) {
+    if (!assignment.due_date) continue
+    const key = dayKey(new Date(assignment.due_date))
+    if (!byDay.has(key)) byDay.set(key, [])
+    byDay.get(key).push(assignment)
+  }
+  return byDay
+}
+
+// A month calendar of the student's assignments across all their classes, each on the day
+// it's due in the student's own time zone. Opens on the month of `today` (a Date; tests pass
+// a fixed one, otherwise the clock is read once when the calendar first shows).
+// `assignments` is the list GET /api/classes/todo returns.
+function AssignmentCalendar({ assignments, today: todayProp }) {
+  const [today] = useState(() => todayProp ?? new Date())
+
   const year = today.getFullYear()
-  const month = today.getMonth()
-  const daysInMonth = new Date(year, month + 1, 0).getDate()
-  const days = Array.from({ length: daysInMonth }, (_, index) => new Date(year, month, index + 1))
+  const monthIndex = today.getMonth()
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate()
+  const days = Array.from({ length: daysInMonth }, (_, index) => new Date(year, monthIndex, index + 1))
+  // How many blank cells go before the 1st, so it lands under its weekday.
+  const leadingBlanks = days[0].getDay()
+  const todayKey = dayKey(today)
+  const dueByDay = groupByDueDay(assignments)
 
   return (
-    <section>
+    <section className="assignment-calendar">
       <h3>{today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>
-      <ol>
-        {days.map((day) => (
-          <li
-            key={day.getDate()}
-            aria-label={day.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-            aria-current={day.getDate() === today.getDate() ? 'date' : undefined}
-          >
-            {day.getDate()}
-            {assignments
-              .filter((assignment) => new Date(assignment.due_date).toDateString() === day.toDateString())
-              .map((assignment) => (
-                <div key={assignment.id}>
-                  <span>{assignment.title}</span>
-                  <span>{assignment.class_name}</span>
+
+      <div className="assignment-calendar-weekdays" aria-hidden="true">
+        {WEEKDAYS.map((weekday) => (
+          <span key={weekday}>{weekday}</span>
+        ))}
+      </div>
+
+      <ol className="assignment-calendar-grid">
+        {Array.from({ length: leadingBlanks }, (_, index) => (
+          <li key={`blank-${index}`} aria-hidden="true" />
+        ))}
+        {days.map((day) => {
+          const key = dayKey(day)
+          const isToday = key === todayKey
+          return (
+            <li
+              key={key}
+              className={isToday ? 'assignment-calendar-day assignment-calendar-today' : 'assignment-calendar-day'}
+              aria-label={day.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+              aria-current={isToday ? 'date' : undefined}
+            >
+              <span className="assignment-calendar-date">{day.getDate()}</span>
+              {(dueByDay.get(key) ?? []).map((assignment) => (
+                <div key={assignment.id} className="assignment-calendar-item">
+                  <span className="assignment-calendar-item-title">{assignment.title}</span>
+                  <span className="assignment-calendar-item-class">{assignment.class_name}</span>
                 </div>
               ))}
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ol>
     </section>
   )
