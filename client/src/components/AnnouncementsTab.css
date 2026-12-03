@@ -39,7 +39,11 @@
   color: #a00;
 }
 
+/*GenAI prompt: Add styling to the announcements tab body to keep the line breaks the teacher typed in the message.
+/GenAI response: */
 /* Keeps the line breaks the teacher typed in the message. */
 .announcements-tab-body {
   white-space: pre-wrap;
 }
+/*GenAI response ends
+Reflection: implements the requested styling to keep line breaks in the message body. used a css property which I wasn't aware of. */
