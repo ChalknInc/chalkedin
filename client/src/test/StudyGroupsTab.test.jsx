@@ -212,3 +212,94 @@ test('a teacher is told students can’t join or leave the groups they make', as
 // behaves as expected in various scenarios. Overall, these tests provide comprehensive coverage 
 // of the component's functionality and ensure that it handles both successful and error cases 
 // appropriately.
+
+
+//GenAI prompt: "Write tests for the StudyGroupsTab component that cover joining and leaving a study group,
+//including the case where leaving the last member deletes the group, and handling server errors for these actions."
+
+// GenAI response:
+test('a student joins a group and the list shows they’re in it', async () => {
+  let joined = false
+  mockStudyGroups({
+    groups: () => [group({ is_member: joined, member_count: joined ? 2 : 1 })],
+    routes: {
+      'POST /api/classes/7/study-groups/3/join': () => {
+        joined = true
+        return json(200, { joined: true })
+      },
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Join' }))
+
+  expect((await screen.findByRole('status')).textContent).toBe('You joined Midterm prep.')
+  expect(await within(card('Midterm prep')).findByText('You’re in this group')).toBeTruthy()
+  expect(within(card('Midterm prep')).getByRole('button', { name: 'Leave' })).toBeTruthy()
+})
+
+test('leaving the last spot in a group says the group was deleted', async () => {
+  let left = false
+  mockStudyGroups({
+    groups: () => (left ? [] : [group({ is_member: true, owner_username: 'alex_kim' })]),
+    routes: {
+      'POST /api/classes/7/study-groups/3/leave': () => {
+        left = true
+        return json(200, { left: true, group_deleted: true })
+      },
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Leave' }))
+
+  expect((await screen.findByRole('status')).textContent).toBe(
+    'You left Midterm prep. It was deleted because no one was left in it.',
+  )
+  expect(await screen.findByText('No study groups yet.')).toBeTruthy()
+})
+
+test('a full group can’t be joined, and the teacher’s groups have no Join or Leave', async () => {
+  mockStudyGroups({
+    groups: [
+      group({ id: 4, name: 'Lab buddies', member_count: 2, max_members: 2, is_full: true }),
+      group({ id: 3, name: 'Project team A', teacher_made: true, is_member: true }),
+    ],
+  })
+  openStudyGroups()
+
+  const full = await screen.findByRole('article', { name: 'Lab buddies' })
+  expect(within(full).getByRole('button', { name: 'Full' }).disabled).toBe(true)
+  const teachers = card('Project team A')
+  expect(within(teachers).getByText('Your teacher adds students to this group.')).toBeTruthy()
+  expect(within(teachers).queryByRole('button', { name: 'Leave' })).toBeNull()
+})
+
+test('a refused join shows the server error', async () => {
+  mockStudyGroups({
+    groups: [group({})],
+    routes: { 'POST /api/classes/7/study-groups/3/join': () => json(409, { error: 'This study group is full' }) },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Join' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe('This study group is full')
+})
+
+test('teachers don’t get Join or Leave buttons', async () => {
+  mockStudyGroups({ me: rivera, groups: [group({})] })
+  openStudyGroups()
+
+  const midterm = await screen.findByRole('article', { name: 'Midterm prep' })
+  expect(within(midterm).queryByRole('button', { name: 'Join' })).toBeNull()
+  expect(within(midterm).queryByRole('button', { name: 'Leave' })).toBeNull()
+})
+
+//genAI response ends
+// Reflection: The tests for joining and leaving study groups are well-structured and cover 
+// various scenarios; they provide comprehensive coverage of the join and leave
+// functionality in the StudyGroupsTab component.

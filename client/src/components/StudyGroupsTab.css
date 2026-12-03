@@ -83,3 +83,14 @@
   font-size: 14px;
   color: #555;
 }
+
+.study-group-card-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.study-groups-tab-success {
+  color: #060;
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { createStudyGroup, getStudyGroups } from '../api/studyGroups.js'
+import { createStudyGroup, getStudyGroups, joinStudyGroup, leaveStudyGroup } from '../api/studyGroups.js'
 import StudyGroupForm from './StudyGroupForm.jsx'
 import './StudyGroupsTab.css'
 
@@ -10,7 +10,8 @@ function memberCountText(group) {
 }
 
 // The Study groups tab: the class's study groups, newest first, for students and the teacher.
-// Anyone in the class can make a group.
+// Anyone in the class can make a group. Students join and leave groups, except the teacher's
+// groups, which only the teacher adds students to.
 function StudyGroupsTab({ classId, isTeacher }) {
   const [groups, setGroups] = useState([])
   // 'loading' | 'ready' | 'error'
@@ -19,6 +20,9 @@ function StudyGroupsTab({ classId, isTeacher }) {
   // Goes up by one after a change, so the list loads again.
   const [reloadCount, setReloadCount] = useState(0)
   const [creating, setCreating] = useState(false)
+  // What the last join or leave did, or why it failed. Shown above the list.
+  const [message, setMessage] = useState('')
+  const [actionError, setActionError] = useState('')
 
   useEffect(() => {
     let ignore = false // stops state updates if the tab closes mid-request
@@ -49,7 +53,38 @@ function StudyGroupsTab({ classId, isTeacher }) {
   async function handleCreate(fields) {
     await createStudyGroup(classId, fields)
     setCreating(false)
+    setMessage('')
+    setActionError('')
     reload()
+  }
+
+  // Runs one change to a group, then reloads the list. On success it shows messageFor(result);
+  // on failure, the server's reason (for example, the group filled up).
+  async function runAction(action, messageFor) {
+    setMessage('')
+    setActionError('')
+    try {
+      const result = await action()
+      setMessage(messageFor(result))
+      reload()
+    } catch (err) {
+      setActionError(err instanceof TypeError ? 'Could not reach the server' : err.message)
+    }
+  }
+
+  function handleJoin(group) {
+    return runAction(() => joinStudyGroup(classId, group.id), () => `You joined ${group.name}.`)
+  }
+
+  // The server deletes a student-made group when its last member leaves.
+  function handleLeave(group) {
+    return runAction(
+      () => leaveStudyGroup(classId, group.id),
+      (result) =>
+        result.group_deleted
+          ? `You left ${group.name}. It was deleted because no one was left in it.`
+          : `You left ${group.name}.`,
+    )
   }
 
   if (status === 'loading') return <p>Loading study groups...</p>
@@ -63,6 +98,17 @@ function StudyGroupsTab({ classId, isTeacher }) {
         <button type="button" className="study-groups-tab-new" onClick={() => setCreating(true)}>
           New study group
         </button>
+      )}
+
+      {message && (
+        <p className="study-groups-tab-success" role="status">
+          {message}
+        </p>
+      )}
+      {actionError && (
+        <p className="study-groups-tab-error" role="alert">
+          {actionError}
+        </p>
       )}
 
       {groups.length === 0 && <p className="study-groups-tab-empty">No study groups yet.</p>}
@@ -79,6 +125,21 @@ function StudyGroupsTab({ classId, isTeacher }) {
             {memberCountText(group)}
             {group.is_full && ' (full)'} · Made by {group.owner_display_name || group.owner_username}
           </p>
+
+          <div className="study-group-card-buttons">
+            {!isTeacher &&
+              (group.teacher_made ? (
+                <span className="study-group-note">Your teacher adds students to this group.</span>
+              ) : group.is_member ? (
+                <button type="button" onClick={() => handleLeave(group)}>
+                  Leave
+                </button>
+              ) : (
+                <button type="button" onClick={() => handleJoin(group)} disabled={group.is_full}>
+                  {group.is_full ? 'Full' : 'Join'}
+                </button>
+              ))}
+          </div>
         </article>
       ))}
     </div>
