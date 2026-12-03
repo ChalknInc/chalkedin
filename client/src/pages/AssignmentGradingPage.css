@@ -1,0 +1,31 @@
+/* Wireframe layout: gray boxes and borders only, like the class page. */
+.grading-page {
+  font-family: system-ui, sans-serif;
+  color: #222;
+}
+
+.grading-page-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.grading-page-back {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.grading-page-header h1 {
+  margin: 0;
+}
+
+.grading-page-details {
+  display: flex;
+  gap: 16px;
+  margin: 4px 0 16px;
+  color: #555;
+}
+
+.grading-page-error {
+  color: #b00020;
+}
