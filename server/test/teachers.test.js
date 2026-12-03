@@ -12,6 +12,8 @@ async function createCode() {
   return code;
 }
 
+// [GenAI Use] Prompt: "Write tests based on my previous testing guidelines. Test boundary cases on both sides for this function, like a fresh code versus a used one, and edge cases like a null or blank key. Here is the function name: activateTeacher."
+// [GenAI Use] LLM Response Start
 test('an inactive teacher can do nothing until they use a code', async () => {
   const teacher = await registerAndLogin('teacher', { activate: false });
   const code = await createCode();
@@ -43,3 +45,5 @@ test('activation fails with no key, an unknown or used code, for students, or wh
   assert.equal((await activate(first, { key: code })).status, 200);
   assert.equal((await activate(second, { key: code })).status, 404);
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests needed more prompting to cover both sides of each rule without testing too much. Some checks were too weak (false negatives: a used code could pass unnoticed), so each failure case now has its own expected status code.
