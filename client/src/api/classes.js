@@ -68,6 +68,13 @@ export async function getAssignments(classId) {
   return data.assignments
 }
 
+// Gets every assignment in the logged-in student's classes, soonest due first.
+// Each has id, class_id, class_name, title, due_date (null if none) and points_possible.
+export async function getTodo() {
+  const data = await getJson('/api/classes/todo', 'Could not get your to-do list')
+  return data.assignments
+}
+
 // Gets the logged-in student's submissions in a class.
 // Each has assignment_id, score (null until graded) and feedback.
 export async function getMySubmissions(classId) {

@@ -1,0 +1,36 @@
+/* Wireframe layout: gray boxes and borders only, matching the dashboards. */
+.todo-page {
+  font-family: system-ui, sans-serif;
+  color: #222;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.todo-page h1 {
+  margin-top: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ccc;
+}
+
+.todo-page-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.todo-page-table th,
+.todo-page-table td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: left;
+}
+
+.todo-page-table th {
+  background: #f0f0f0;
+}
+
+.todo-page-error {
+  border: 1px solid #999;
+  padding: 12px;
+  background: #fafafa;
+}

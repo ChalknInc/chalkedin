@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { getCurrentUser } from '../api/auth.js'
 import { getEnrolledClasses } from '../api/classes.js'
 import ClassesTable from '../components/ClassesTable.jsx'
@@ -70,6 +71,11 @@ function StudentDashboard() {
 
         {status === 'ready' && (
           <section>
+            {user.role === 'student' && (
+              <Link className="student-dashboard-button" to="/todo">
+                To-Do List
+              </Link>
+            )}
             {user.role === 'student' && <JoinClassForm onJoined={handleJoined} />}
             {reloadError && (
               <p className="student-dashboard-error" role="alert">
