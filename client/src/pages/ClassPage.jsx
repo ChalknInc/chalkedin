@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { getClass } from '../api/classes.js'
 import StudentsTab from '../components/StudentsTab.jsx'
 import AssignmentsTab from '../components/AssignmentsTab.jsx'
+import StudyGroupsTab from '../components/StudyGroupsTab.jsx'
 import './ClassPage.css'
 
 // The tabs on a class page. Students don't see the Students tab.
@@ -11,6 +12,7 @@ const TABS = [
   { id: 'assignments', label: 'Assignments' },
   { id: 'announcements', label: 'Announcements' },
   { id: 'feedback', label: 'Feedback' },
+  { id: 'study-groups', label: 'Study groups' },
 ]
 
 // One page per class, at /classes/:classId. The open tab is kept in the address
@@ -101,6 +103,7 @@ function ClassPage() {
           {activeTab === 'assignments' && <AssignmentsTab classId={classId} isTeacher={isTeacher} />}
           {activeTab === 'announcements' && <p className="class-page-placeholder">Announcements are coming soon.</p>}
           {activeTab === 'feedback' && <p className="class-page-placeholder">The feedback board is coming soon.</p>}
+          {activeTab === 'study-groups' && <StudyGroupsTab classId={classId} isTeacher={isTeacher} />}
         </section>
       </main>
     </div>
