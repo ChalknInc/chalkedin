@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { addStudent, getStudents, searchStudents } from '../api/classes.js'
 import './StudentsTab.css'
 
@@ -128,7 +129,9 @@ function StudentsTab({ classId }) {
           <tbody>
             {students.map((student) => (
               <tr key={student.id}>
-                <td>{student.username}</td>
+                <td>
+                  <Link to={`/profile/${student.id}`}>{student.username}</Link>
+                </td>
                 <td>{student.display_name || '-'}</td>
                 <td>{new Date(student.enrolled_at).toLocaleDateString()}</td>
               </tr>

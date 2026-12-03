@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Create a setup script for teammates, to install necessary resources."
+// [GenAI Use] LLM Response Start
 // One-time project setup: installs dependencies and creates server/.env.
 // Run from the repo root with: npm run setup
 
@@ -37,3 +39,5 @@ Setup complete. Next:
   2. Start the app:  npm run dev
   3. Open http://localhost:5173
 `);
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I wanted teammates to get running with one command, so this installs everything and creates server/.env for them.

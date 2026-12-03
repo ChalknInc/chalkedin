@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { createAssignment, deleteAssignment, updateAssignment } from '../api/assignments.js'
 import { getAssignments, getMySubmissions } from '../api/classes.js'
 import AssignmentForm from './AssignmentForm.jsx'
@@ -118,7 +119,13 @@ function AssignmentsTab({ classId, isTeacher }) {
         ) : (
           <article key={assignment.id} className="assignment-card">
             <header className="assignment-card-header">
-              <h3>{assignment.title}</h3>
+              <h3>
+                {isTeacher ? (
+                  <Link to={`/classes/${classId}/assignments/${assignment.id}`}>{assignment.title}</Link>
+                ) : (
+                  assignment.title
+                )}
+              </h3>
               <span>{assignment.points_possible} points</span>
             </header>
             <p className="assignment-card-due">{formatDueDate(assignment.due_date)}</p>

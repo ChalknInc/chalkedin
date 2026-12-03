@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Pivot to profile building for students/teachers. Profiles must not return password data, and the listed fields for the profile can be edited only. Also, it should be impossible for another account to edit someone else's profile data, only the owner of the profile should be able to do that."
+// [GenAI Use] LLM Response Start
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUsername, startServer, cookieFrom, makeTeacher, pool } = require('./helpers');
@@ -170,3 +172,5 @@ test('viewing a profile that does not exist looks the same as one you cannot see
   assert.equal(res.status, 404);
   assert.deepEqual(await res.json(), { error: 'Profile not found' });
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I read through each test to make sure it checks a real rule for this feature, including the failing cases (401, 403, 404, 409), and ran them against my local database before committing.

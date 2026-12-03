@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Let's pivot to the feedback chatbox feature. For this feature, students are able to send feedback anonymously or not and others can upvote it and comment under the post." and "teacher can remove feedback in case there's something inappropriate"
+// [GenAI Use] LLM Response Start
 const express = require('express');
 const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
@@ -251,3 +253,5 @@ async function deleteComment(req, res) {
 router.delete('/:postId/comments/:commentId', members, deleteComment);
 
 module.exports = router;
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I made anonymous posts hide the author from everyone, including the teacher, and checked this in the tests. Each student gets one vote per post and can't vote on their own. Teachers can delete posts and comments that are inappropriate, but always comment by name.

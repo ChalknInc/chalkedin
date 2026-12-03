@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Let's pivot to the feedback chatbox feature. For this feature, students are able to send feedback anonymously or not and others can upvote it and comment under the post." and "teacher can remove feedback in case there's something inappropriate"
+// [GenAI Use] LLM Response Start
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { useTestApp, pool } = require('./helpers');
@@ -242,3 +244,5 @@ test('deleting a post while others comment on it never fails or leaves comments 
     assert.equal(commentsRes.status, 404);
   }
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I read through each test to make sure it checks a real rule for this feature, including the failing cases (401, 403, 404, 409), and ran them against my local database before committing.

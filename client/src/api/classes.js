@@ -68,11 +68,35 @@ export async function getAssignments(classId) {
   return data.assignments
 }
 
+// Gets a class's announcements, newest first. Each has id, title (null if it has none),
+// body, created_at, updated_at (null unless edited), author_username and author_display_name.
+export async function getAnnouncements(classId) {
+  const data = await getJson(`/api/classes/${encodeURIComponent(classId)}/announcements`, 'Could not get announcements')
+  return data.announcements
+}
+
+// Posts an announcement to the class. Teacher of the class only. The title is optional.
+export function createAnnouncement(classId, title, body) {
+  return request(`/api/classes/${classId}/announcements`, { method: 'POST', body: { title, body } })
+}
+
 // Gets the logged-in student's submissions in a class.
 // Each has assignment_id, score (null until graded) and feedback.
 export async function getMySubmissions(classId) {
   const data = await getJson(`/api/classes/${encodeURIComponent(classId)}/my-submissions`, 'Could not get your grades')
   return data.submissions
+}
+
+// Gets the class's feedback posts, newest first. Each has id, body, created_at, and
+// author_username and author_display_name (both null when the post is anonymous).
+export async function getFeedback(classId) {
+  const data = await request(`/api/classes/${classId}/feedback`)
+  return data.posts
+}
+
+// Posts anonymous feedback to the class's teacher. Students only.
+export function createFeedback(classId, body) {
+  return request(`/api/classes/${classId}/feedback`, { method: 'POST', body: { body, anonymous: true } })
 }
 
 // Joins the class with this join code. Students only. Returns the class ({ id, name }).

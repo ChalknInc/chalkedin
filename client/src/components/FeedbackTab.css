@@ -1,0 +1,47 @@
+/* Wireframe styling to match the Assignments tab. Also styles FeedbackForm. */
+.feedback-tab label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+
+.feedback-tab input,
+.feedback-tab textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.feedback-tab-new {
+  margin-bottom: 16px;
+}
+
+.feedback-form {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: #fafafa;
+}
+
+.feedback-form h3 {
+  margin-top: 0;
+}
+
+.feedback-form-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* The same box as an assignment card. */
+.feedback-post {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.feedback-tab-error {
+  color: #a00;
+}

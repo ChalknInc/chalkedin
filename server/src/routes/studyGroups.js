@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "For study groups, let the creator choose the study group limit. When the last group member leaves, delete the group automatically. A student can be part of multiple groups, and the teacher can make groups to assign students to them if they want." and "For the bug: A student who creates a group should not be able to delete it after leaving. And the ownership of the study group should transfer to whoever joined after the owner."
+// [GenAI Use] LLM Response Start
 const express = require('express');
 const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
@@ -340,3 +342,5 @@ router.delete('/:groupId/members/:userId', teachers, removeMember);
 module.exports = router;
 // The classes routes use this when a student leaves or is removed from a class.
 module.exports.removeFromClassGroups = removeFromClassGroups;
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I set these rules myself and checked each one in study-groups.test.js. Each join or leave locks the group's row, so two students can't go over the limit at the same time. Later I found joins could still deadlock and fixed it in #36.

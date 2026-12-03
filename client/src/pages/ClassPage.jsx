@@ -3,6 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { getClass } from '../api/classes.js'
 import StudentsTab from '../components/StudentsTab.jsx'
 import AssignmentsTab from '../components/AssignmentsTab.jsx'
+import AnnouncementsTab from '../components/AnnouncementsTab.jsx'
+import FeedbackTab from '../components/FeedbackTab.jsx'
 import './ClassPage.css'
 
 // The tabs on a class page. Students don't see the Students tab.
@@ -79,7 +81,10 @@ function ClassPage() {
     <div className="class-page">
       <main className="class-page-main">
         <h1>{course.name}</h1>
-        <p className="class-page-teacher">Taught by {course.teacher_display_name || course.teacher_username}</p>
+        <p className="class-page-teacher">
+          Taught by{' '}
+          <Link to={`/profile/${course.teacher_id}`}>{course.teacher_display_name || course.teacher_username}</Link>
+        </p>
 
         <nav className="class-page-tabs" role="tablist">
           {tabs.map((tab) => (
@@ -99,8 +104,8 @@ function ClassPage() {
         <section className="class-page-panel" role="tabpanel">
           {activeTab === 'students' && <StudentsTab classId={classId} />}
           {activeTab === 'assignments' && <AssignmentsTab classId={classId} isTeacher={isTeacher} />}
-          {activeTab === 'announcements' && <p className="class-page-placeholder">Announcements are coming soon.</p>}
-          {activeTab === 'feedback' && <p className="class-page-placeholder">The feedback board is coming soon.</p>}
+          {activeTab === 'announcements' && <AnnouncementsTab classId={classId} isTeacher={isTeacher} />}
+          {activeTab === 'feedback' && <FeedbackTab classId={classId} isTeacher={isTeacher} />}
         </section>
       </main>
     </div>
