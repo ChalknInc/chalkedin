@@ -67,7 +67,7 @@ function AnnouncementsTab({ classId, isTeacher }) {
             Posted by {announcement.author_display_name || announcement.author_username} on{' '}
             {formatDate(announcement.created_at)}
           </p>
-          <p>{announcement.body}</p>
+          <p className="announcements-tab-body">{announcement.body}</p>
         </article>
       ))}
     </div>

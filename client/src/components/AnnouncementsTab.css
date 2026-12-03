@@ -38,3 +38,8 @@
 .announcements-tab-error {
   color: #a00;
 }
+
+/* Keeps the line breaks the teacher typed in the message. */
+.announcements-tab-body {
+  white-space: pre-wrap;
+}
