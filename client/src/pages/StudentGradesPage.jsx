@@ -25,6 +25,12 @@ function gradeText(assignment, submission) {
   return `${submission.score} / ${assignment.points_possible} (${formatPercent(percentOf(submission, assignment))})`
 }
 
+// The teacher's feedback on a graded submission. Ungraded or missing work shows nothing.
+function feedbackText(submission) {
+  if (submission?.score == null) return ''
+  return submission.feedback?.trim() || 'No feedback'
+}
+
 // Averages the student's percentages on graded assignments, each assignment counting
 // equally (no weightings). Returns null when nothing has been graded yet.
 function averagePercent(assignments, submissionsByAssignment) {
@@ -48,6 +54,7 @@ function GradesTable({ assignments, submissionsByAssignment }) {
           <th scope="col">Assignment</th>
           <th scope="col">Due</th>
           <th scope="col">Grade</th>
+          <th scope="col">Feedback</th>
         </tr>
       </thead>
       <tbody>
@@ -56,6 +63,7 @@ function GradesTable({ assignments, submissionsByAssignment }) {
             <td>{assignment.title}</td>
             <td>{assignment.due_date ? formatDate(assignment.due_date) : 'No due date'}</td>
             <td>{gradeText(assignment, submissionsByAssignment.get(assignment.id))}</td>
+            <td style={{ whiteSpace: 'pre-wrap' }}>{feedbackText(submissionsByAssignment.get(assignment.id))}</td>
           </tr>
         ))}
       </tbody>

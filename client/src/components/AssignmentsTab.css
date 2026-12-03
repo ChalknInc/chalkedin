@@ -88,6 +88,16 @@
   white-space: pre-wrap;
 }
 
+.submission-form-feedback {
+  border-left: 3px solid #999;
+  padding-left: 8px;
+}
+
+.submission-form-feedback-label {
+  font-weight: 600;
+  margin: 0;
+}
+
 .submission-form-closed,
 .assignments-tab-empty {
   border: 1px dashed #999;
