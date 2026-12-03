@@ -80,7 +80,10 @@ function ClassPage() {
     <div className="class-page">
       <main className="class-page-main">
         <h1>{course.name}</h1>
-        <p className="class-page-teacher">Taught by {course.teacher_display_name || course.teacher_username}</p>
+        <p className="class-page-teacher">
+          Taught by{' '}
+          <Link to={`/profile/${course.teacher_id}`}>{course.teacher_display_name || course.teacher_username}</Link>
+        </p>
 
         <nav className="class-page-tabs" role="tablist">
           {tabs.map((tab) => (
