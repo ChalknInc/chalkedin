@@ -87,6 +87,18 @@ export async function getMySubmissions(classId) {
   return data.submissions
 }
 
+// Gets the class's feedback posts, newest first. Each has id, body, created_at, and
+// author_username and author_display_name (both null when the post is anonymous).
+export async function getFeedback(classId) {
+  const data = await request(`/api/classes/${classId}/feedback`)
+  return data.posts
+}
+
+// Posts anonymous feedback to the class's teacher. Students only.
+export function createFeedback(classId, body) {
+  return request(`/api/classes/${classId}/feedback`, { method: 'POST', body: { body, anonymous: true } })
+}
+
 // Joins the class with this join code. Students only. Returns the class ({ id, name }).
 export async function joinClass(joinCode) {
   const data = await request('/api/classes/join', { method: 'POST', body: { join_code: joinCode } })

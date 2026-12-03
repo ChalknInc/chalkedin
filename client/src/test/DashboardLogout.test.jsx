@@ -60,7 +60,7 @@ test.each(dashboards)('logging out from the nav bar on the %s dashboard calls th
 
   await userEvent.click(await navBarLogoutButton())
 
-  expect(await screen.findByRole('heading', { name: 'Login Page' })).toBeTruthy()
+  expect(await screen.findByRole('heading', { name: 'ChalkedIn' })).toBeTruthy()
   expect(fetch).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' })
 })
 
@@ -73,7 +73,7 @@ test.each(dashboards)('a failed logout from the nav bar stays on the %s dashboar
   const nav = screen.getByRole('navigation', { name: 'Main' })
   expect((await within(nav).findByRole('alert')).textContent).toBe('Could not log out. Please try again.')
   expect(within(nav).getByRole('button', { name: 'Log out' })).toBeTruthy()
-  expect(screen.queryByRole('heading', { name: 'Login Page' })).toBeNull()
+  expect(screen.queryByRole('heading', { name: 'ChalkedIn' })).toBeNull()
 })
 
 test('the dashboards no longer have their own Logout button', async () => {

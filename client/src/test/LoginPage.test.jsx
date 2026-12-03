@@ -11,7 +11,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('clicking Submit sends the username and password to POST /api/auth/login', async () => {
+test('clicking Login sends the username and password to POST /api/auth/login', async () => {
   // Replace fetch with a fake that records its calls and answers like a login.
   const fetchMock = vi.fn().mockResolvedValue(
     new Response(JSON.stringify({ user: { id: 1, username: 'alex_kim', role: 'student' } }), {
@@ -31,7 +31,7 @@ test('clicking Submit sends the username and password to POST /api/auth/login', 
   )
   await user.type(screen.getByLabelText('Username'), 'alex_kim')
   await user.type(screen.getByLabelText('Password'), 'password123')
-  await user.click(screen.getByRole('button', { name: 'Submit' }))
+  await user.click(screen.getByRole('button', { name: 'Login' }))
 
   // Catch fetch call and check body contents
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
@@ -63,11 +63,11 @@ function renderLoginPage() {
   )
 }
 
-// Types into whichever fields have a value, then clicks Submit.
+// Types into whichever fields have a value, then clicks Login.
 async function submitForm(user, username, password) {
   if (username) await user.type(screen.getByLabelText('Username'), username)
   if (password) await user.type(screen.getByLabelText('Password'), password)
-  await user.click(screen.getByRole('button', { name: 'Submit' }))
+  await user.click(screen.getByRole('button', { name: 'Login' }))
 }
 
 test('a 401 response shows "Invalid username or password" and clears the form', async () => {
@@ -167,11 +167,11 @@ function mockSlowFetch() {
   return { fetchMock, respond }
 }
 
-test('Submit is disabled while waiting for the server and enabled again once it responds', async () => {
+test('Login is disabled while waiting for the server and enabled again once it responds', async () => {
   const { fetchMock, respond } = mockSlowFetch()
   const user = userEvent.setup()
   renderLoginPage()
-  const submitButton = screen.getByRole('button', { name: 'Submit' })
+  const submitButton = screen.getByRole('button', { name: 'Login' })
 
   await submitForm(user, 'alex_kim', 'wrongpassword')
   expect(submitButton.disabled).toBe(true)

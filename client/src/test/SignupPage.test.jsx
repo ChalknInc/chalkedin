@@ -32,19 +32,19 @@ function renderSignupPage() {
   )
 }
 
-// Fills in whichever fields have a value, picks the role if given, then clicks Submit.
+// Fills in whichever fields have a value, picks the role if given, then clicks Sign Up.
 async function submitForm(user, { username, password, confirmPassword, role }) {
   if (role) await user.click(screen.getByLabelText(role))
   if (username) await user.type(screen.getByLabelText('Username'), username)
   if (password) await user.type(screen.getByLabelText('Password'), password)
   if (confirmPassword) await user.type(screen.getByLabelText('Confirm Password'), confirmPassword)
-  await user.click(screen.getByRole('button', { name: 'Submit' }))
+  await user.click(screen.getByRole('button', { name: 'Sign Up' }))
 }
 
 // A complete, valid form. Tests override the fields they care about.
 const validForm = { username: 'new_teacher', password: 'password123', confirmPassword: 'password123' }
 
-test('clicking Submit sends the username, password and role to POST /api/auth/register', async () => {
+test('clicking Sign Up sends the username, password and role to POST /api/auth/register', async () => {
   const fetchMock = mockFetchResponse(201, { user: { id: 99, username: 'new_teacher', role: 'teacher' } })
   const user = userEvent.setup()
   renderSignupPage()
@@ -170,11 +170,11 @@ function mockSlowFetch() {
   return { fetchMock, respond }
 }
 
-test('Submit is disabled while waiting for the server and enabled again once it responds', async () => {
+test('Sign Up is disabled while waiting for the server and enabled again once it responds', async () => {
   const { fetchMock, respond } = mockSlowFetch()
   const user = userEvent.setup()
   renderSignupPage()
-  const submitButton = screen.getByRole('button', { name: 'Submit' })
+  const submitButton = screen.getByRole('button', { name: 'Sign Up' })
 
   await submitForm(user, validForm)
   expect(submitButton.disabled).toBe(true)
