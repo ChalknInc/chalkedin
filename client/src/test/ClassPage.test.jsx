@@ -126,7 +126,7 @@ test('a teacher posts an announcement and it shows in the list', async () => {
   await user.click(await screen.findByRole('button', { name: 'New announcement' }))
   await user.type(screen.getByLabelText('Title (optional)'), 'Quiz Friday')
   await user.type(screen.getByLabelText('Message'), 'Bring a pencil.')
-  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await user.click(screen.getByRole('button', { name: 'Post' }))
 
   expect(await screen.findByRole('heading', { name: 'Quiz Friday' })).toBeTruthy()
   expect(screen.getByText('Bring a pencil.')).toBeTruthy()
