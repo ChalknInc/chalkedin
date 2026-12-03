@@ -58,3 +58,21 @@ test('while the user is loading it shows only the name, not Log in', () => {
   expect(screen.getByText('ChalkedIn')).toBeTruthy()
   expect(screen.queryByRole('link')).toBeNull()
 })
+
+//GenAI prompt: Add a test to check that the nav bar shows a "Log out" button when a user is logged in.
+//GenAI response:
+test('a logged-in user sees a Log out button', () => {
+  renderNavBar(alex)
+  expect(screen.getByRole('button', { name: 'Log out' })).toBeTruthy()
+})
+//GenAI response ends
+//Reflection: works
+
+//GenAI prompt: Add a test to check that the nav bar does not show a "Log out" button when no user is logged in.
+//GenAI response:
+test('there is no Log out button when no one is logged in', () => {
+  renderNavBar(null)
+  expect(screen.queryByRole('button', { name: 'Log out' })).toBeNull()
+})
+//GenAI response ends
+//Reflection: works

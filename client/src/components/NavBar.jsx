@@ -36,6 +36,8 @@ function NavBar({ user }) {
         <NavLink className="navbar-link" to="/profile" end>My profile</NavLink>
       </div>
       <span className="navbar-user">{user.username}</span>
+      {/* Does nothing yet as the logout request is being added on another branch. */}
+      <button type="button" className="navbar-button">Log out</button>
     </nav>
   )
 }
