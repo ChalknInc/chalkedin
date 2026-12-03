@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import {Link, useNavigate} from 'react-router'
+import './SignupPage.css'
 
 // Sign-up page for students and teachers.
 function SignupPage() {
@@ -58,7 +59,7 @@ function SignupPage() {
 
   return (
     <main className="signup-page">
-      <h1>Sign Up Page</h1>
+      <h1>ChalkedIn</h1>
 
       {error && <p role="alert">{error}</p>}
 
@@ -126,7 +127,7 @@ function SignupPage() {
           or <Link to="/login">Login</Link>
         </p>
 
-        <button type="submit" disabled={submitting}>Submit</button>
+        <button type="submit" disabled={submitting}>Sign Up</button>
       </form>
    </main>
   )

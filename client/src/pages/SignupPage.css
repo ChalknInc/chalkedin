@@ -1,0 +1,49 @@
+/* [GenAI Use] Prompt: "Role: algorithms expert proficient in NodeJS. Context: My app helps users navigate within a graph of locations. Task: Implement Dijstra's shortest path algorithm. Criteria: Smallest possible NodeJS implementation."
+// [GenAI Use] LLM Response Start*/
+/* Wireframe layout to match the student dashboard: gray boxes and borders only. */
+.signup-page {
+  font-family: system-ui, sans-serif;
+  color: #222;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.signup-page h1 {
+  margin-top: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ccc;
+}
+
+.signup-page [role='alert'] {
+  border: 1px solid #999;
+  padding: 12px;
+  background: #fafafa;
+}
+
+.signup-selection {
+  margin-bottom: 12px;
+}
+
+.signup-selection label {
+  margin-right: 16px;
+}
+
+.signup-page .form-field {
+  margin-bottom: 12px;
+}
+
+.signup-page .form-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.signup-page .form-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font: inherit;
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Just some styling to make the login page nicer looking
