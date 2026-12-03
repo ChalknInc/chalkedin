@@ -15,6 +15,8 @@ const endpoints = [
   { name: 'Log in', method: 'POST', path: '/api/auth/login', body: ['username', 'password'] },
   { name: 'Current user', method: 'GET', path: '/api/auth/me' },
   { name: 'Log out', method: 'POST', path: '/api/auth/logout' },
+  { name: 'Activate teacher', method: 'POST', path: '/api/teachers/activate', body: ['key'] },
+  { name: 'Create teacher code', method: 'POST', path: '/api/teachers/codes' },
   { name: 'Get profile', method: 'GET', path: '/api/auth/profile' },
   {
     name: 'Update profile',
@@ -29,6 +31,9 @@ const endpoints = [
   { name: 'Get to-do list', method: 'GET', path: '/api/classes/todo' },
   { name: 'Join class', method: 'POST', path: '/api/classes/join', body: ['join_code'] },
   { name: 'Get class', method: 'GET', path: '/api/classes/:classId' },
+  { name: 'Rename class', method: 'PUT', path: '/api/classes/:classId', body: ['name'] },
+  { name: 'Delete class', method: 'DELETE', path: '/api/classes/:classId' },
+  { name: 'Leave class', method: 'DELETE', path: '/api/classes/:classId/enrollment' },
   { name: 'Add student', method: 'POST', path: '/api/classes/:classId/students', body: ['username'] },
   { name: 'Get students', method: 'GET', path: '/api/classes/:classId/students' },
   { name: 'Search students', method: 'GET', path: '/api/classes/:classId/students/search', query: ['q'] },
@@ -215,7 +220,6 @@ function App() {
       <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
       <Route path="/classes/:classId/grades" element={<StudentGradesPage />} />
       <Route path="/classes/:classId/announcements" element={<AnnouncementsPage />} />
-      <Route path="/teacher/classes/:classId" element={<TeacherClassPage />} />
       <Route path="/classes/:classId" element={<ClassPage />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/profile/:userId" element={<ProfilePage />} />

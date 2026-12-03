@@ -3,6 +3,8 @@ create table users (
   username      varchar(30) not null unique,
   password_hash varchar(255) not null,
   role          enum('student', 'teacher') not null default 'student',
+  -- Teachers start inactive and can't use teacher routes until they use a teacher code.
+  teacher_active boolean not null default false,
   display_name  varchar(100),
   bio           text,
   pronouns      varchar(30),
@@ -135,4 +137,13 @@ create table study_group_members (
   primary key (group_id, student_id),
   foreign key (group_id) references study_groups(id),
   foreign key (student_id) references users(id)
+);
+
+-- One-time codes that turn an account into a teacher. used_by is null until a code is used.
+create table teacher_codes (
+  code       varchar(8) primary key,
+  used_by    bigint unique,
+  used_at    datetime,
+  created_at datetime not null default current_timestamp,
+  foreign key (used_by) references users(id)
 );

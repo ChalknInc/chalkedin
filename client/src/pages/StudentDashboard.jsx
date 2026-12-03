@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { getCurrentUser } from '../api/auth.js'
+import { Link, useNavigate } from 'react-router'
+import { getCurrentUser, logout } from '../api/auth.js'
 import { getEnrolledClasses } from '../api/classes.js'
 import ClassesTable from '../components/ClassesTable.jsx'
 import JoinClassForm from '../components/JoinClassForm.jsx'
@@ -47,6 +47,18 @@ function StudentDashboard() {
     }
   }, [])
 
+  const navigate = useNavigate()
+  const [logoutError, setLogoutError] = useState('')
+
+  async function handleLogout() {
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (err) {
+      setLogoutError(err instanceof TypeError ? 'Could not reach the server' : err.message)
+    }
+  }
+
   // Reloads the table after the student joins a class, so the new class shows up.
   // If that fails, the rest of the dashboard stays and the error shows under the join box.
   async function handleJoined() {
@@ -65,6 +77,8 @@ function StudentDashboard() {
         {user && <span>Logged in as {user.username}</span>}
         <nav className="student-dashboard-links">
           <Link className="student-dashboard-link" to="/profile">My profile</Link>
+          <button type="button" className="student-dashboard-link" onClick={handleLogout}>Logout</button>
+          {logoutError && <span className="student-dashboard-error">{logoutError}</span>}
           <a className="student-dashboard-link" href="#">API tester</a>
         </nav>
       </header>

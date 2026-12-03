@@ -15,6 +15,7 @@ const ISO_DATE = /^\d{4}[-]\d{2}[-]\d{2}$/;
 const ISO_DATETIME = /^\d{4}[-]\d{2}[-]\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
 const MAX_SEARCH_LENGTH = 100;
+const MAX_CLASS_NAME_LENGTH = 100;
 
 // Turns the ?q= search text into a LIKE pattern, or returns null if it's missing or too long.
 // % and _ are escaped so they're searched for as plain characters instead of matching anything.
@@ -33,6 +34,9 @@ async function createClass(req, res) {
   const name = req.body?.name;
   if (typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ error: 'Class name is required' });
+  }
+  if (name.trim().length > MAX_CLASS_NAME_LENGTH) {
+    return res.status(400).json({ error: `Class name must be at most ${MAX_CLASS_NAME_LENGTH} characters` });
   }
   const trimmedName = name.trim();
   try{
@@ -159,6 +163,59 @@ async function getClass(req, res) {
   }
 }
 router.get('/:classId', members, getClass);
+
+// DELETE route that lets students leave a class and its study groups
+async function leaveClass(req, res) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.execute('delete from enrollments where class_id = ? and student_id = ?', [req.params.classId, req.user.id]);
+    await removeFromClassGroups(connection, req.params.classId, req.user.id);
+    await connection.commit();
+    res.json({ left: true });
+  } catch {
+    await connection.rollback();
+    res.status(500).json({ error: 'Could not leave class' });
+  } finally {
+    connection.release();
+  }
+}
+router.delete('/:classId/enrollment', students, leaveClass);
+
+// PUT route that lets teachers rename a class
+async function renameClass(req, res) {
+  const name = req.body?.name;
+  if (typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({ error: 'Class name is required' });
+  }
+  if (name.trim().length > MAX_CLASS_NAME_LENGTH) {
+    return res.status(400).json({ error: `Class name must be at most ${MAX_CLASS_NAME_LENGTH} characters` });
+  }
+  try {
+    await pool.execute('update classes set name = ? where id = ?', [name.trim(), req.params.classId]);
+    res.json({ renamed: true });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'You already have a class with that name' });
+    }
+    res.status(500).json({ error: 'Could not rename class' });
+  }
+}
+router.put('/:classId', teachers, renameClass);
+
+// DELETE route that lets teachers delete a class
+async function deleteClass(req, res) {
+  try {
+    await pool.execute('delete from classes where id = ?', [req.params.classId]);
+    res.json({ deleted: true });
+  } catch (err) {
+    if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+      return res.status(409).json({ error: 'This class still has students or content, so it cannot be deleted' });
+    }
+    res.status(500).json({ error: 'Could not delete class' });
+  }
+}
+router.delete('/:classId', teachers, deleteClass);
 
 // Adds a student to the class by username. Role restricted to class teacher.
 async function addStudent(req, res) {

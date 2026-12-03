@@ -37,6 +37,21 @@ function cookieFrom(res) {
   return setCookie ? setCookie.split(';')[0] : null;
 }
 
+// [GenAI Use] Prompt: "Write a helper function that sets the user's role to teacher, then logs in again so cookies use that new role."
+// [GenAI Use] LLM Response Start
+// Activates a test teacher and logs them in again so their cookie shows they are active.
+async function makeTeacher(baseUrl, username) {
+  await pool.execute('update users set teacher_active = true where username = ?', [username]);
+  const res = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password: 'testpass123' }),
+  });
+  return cookieFrom(res);
+}
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Since teachers now sign up inactive, the tests needed another way to get active teacher accounts. Setting the role in the db and logging in again keeps every existing teacher test working without going through a code each time.
+
 // Deletes the given test users and everything in the classes they teach.
 // Nothing cascades, so rows that reference others are deleted first.
 // The ids are looked up first and deleted one at a time, so each delete locks
@@ -66,6 +81,7 @@ async function deleteTestUsers(usernames) {
     await deleteEach(table, 'class_id', classIds);
   }
   await deleteEach('classes', 'id', classIds);
+  await deleteEach('teacher_codes', 'used_by', userIds);
   await deleteEach('users', 'id', userIds);
 }
 
@@ -99,12 +115,14 @@ function useTestApp() {
   }
 
   // Signs up a new test user with the given role and returns their username, id and login cookie.
-  async function registerAndLogin(role) {
+  // Teachers are activated unless activate is false.
+  async function registerAndLogin(role, { activate = true } = {}) {
     const username = randomUsername();
     usernames.push(username);
     const res = await send('POST', '/api/auth/register', null, { username, password: 'testpass123', role });
     const data = await res.json();
-    return { username, id: data.user.id, cookie: cookieFrom(res) };
+    const cookie = role === 'teacher' && activate ? await makeTeacher(baseUrl, username) : cookieFrom(res);
+    return { username, id: data.user.id, cookie };
   }
 
   // Creates a class taught by the teacher with the given students in it.
@@ -120,4 +138,4 @@ function useTestApp() {
   return { send, registerAndLogin, createClassWith };
 }
 
-module.exports = { randomUsername, startServer, cookieFrom, pool, useTestApp };
+module.exports = { randomUsername, startServer, cookieFrom, makeTeacher, pool, useTestApp };
