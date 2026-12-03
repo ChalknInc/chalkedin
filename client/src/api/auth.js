@@ -11,6 +11,14 @@ export async function getCurrentUser() {
   return data.user
 }
 
+// Logs the current user out. Throws if the server didn't accept the request.
+export async function logout() {
+  const res = await fetch('/api/auth/logout', { method: 'POST' })
+  if (!res.ok) {
+    throw new Error('Could not log out. Please try again.')
+  }
+}
+
 // Gets the logged-in user's profile ({ id, username, role, display_name, ... }),
 // or null if no one is logged in.
 export async function getMyProfile() {

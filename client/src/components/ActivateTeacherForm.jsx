@@ -33,7 +33,7 @@ function ActivateTeacherForm({ onActivated }) {
     <form className="activate-form" onSubmit={handleSubmit}>
       <h2>Activate your teacher account</h2>
       <p className="activate-form-help">
-        Your account has student access only. Enter the activation key from your
+        Your account is inactive right now. Enter the activation key from your
         administrator to unlock teacher features. Keys are single-use and expire
         after 24 hours.
       </p>
