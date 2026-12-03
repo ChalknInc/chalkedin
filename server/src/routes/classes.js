@@ -89,6 +89,8 @@ async function getEnrolledClasses(req, res) {
 }
 router.get('/enrolled', requireAuth, getEnrolledClasses);
 
+// [GenAI Use] Prompt: "GET /api/classes/todo: assignments due across all of a student's classes, marked submitted, graded or missing."
+// [GenAI Use] LLM Response Start
 // Returns where a student stands on an assignment: graded, submitted, missing (past due
 // with nothing turned in) or to_do.
 function assignmentStatus(row) {
@@ -119,6 +121,8 @@ async function getTodo(req, res) {
   }
 }
 router.get('/todo', requireAuth, requireRole('student'), getTodo);
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I checked that students only see assignments from their own classes, that teachers get 403, and that each assignment shows the right status (to do, submitted, graded or missing) with the soonest due first. I tested it in the API tester and with todo.test.js.
 
 // [GenAI Use] Prompt: "Add a route for students to join a class with its join code. The case that I will test is that a teacher receives an 8-character join code when they create a class and shares it with their students, who enter it to join. Do the most basic version first, then add error handling. Show me the completed files before you commit."
 // [GenAI Use] LLM Response Start
@@ -389,6 +393,8 @@ async function getAssignments(req, res) {
 }
 router.get('/:classId/assignments', members, getAssignments);
 
+// [GenAI Use] Prompt: "We will separate the announcement table, add an optional title for announcements so the creator can add notes or context to the assignment. Edit/Delete options should be kept, but deleting assignments with submissions are refused."
+// [GenAI Use] LLM Response Start
 // Gets one of the class's assignments. An assignment from another class is not found.
 function getAssignment(req, res) {
   res.json({ assignment: req.assignment });
@@ -563,6 +569,8 @@ async function deleteAnnouncement(req, res) {
   }
 }
 router.delete('/:classId/announcements/:announcementId', teachers, deleteAnnouncement);
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I checked that edits only change the fields sent, that an assignment with submissions can't be deleted so students' work isn't lost, and that points can't go below a score already given. Only the class teacher can post or edit; everyone in the class can read. The assignments and announcements tests cover these.
 
 // PUT route that lets students submit text for an assignment
 async function submitAssignment(req, res) {
@@ -652,6 +660,8 @@ async function gradeSubmission(req, res) {
 }
 router.put('/:classId/assignments/:assignmentId/submissions/:submissionId/grade', teachers, requireClassAssignment, gradeSubmission);
 
+// [GenAI Use] Prompt: "Gradebook (GET /:classId/gradebook): each student's submitted, missing and graded counts plus their average score."
+// [GenAI Use] LLM Response Start
 // Gets each student's progress in the class: how many assignments they submitted, how many
 // were graded, how many are missing (past due with nothing turned in), and their average
 // grade as a percentage of the points possible, or null if nothing is graded yet.
@@ -679,7 +689,11 @@ async function getGradebook(req, res) {
   }
 }
 router.get('/:classId/gradebook', teachers, getGradebook);
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I made the average unweighted (each assignment counts the same) so it matches the grades page Dustin built. I checked that it's teachers only, that a student with nothing graded shows no average instead of 0, and that bad class ids return 404.
 
+// [GenAI Use] Prompt: "Class Search (GET /:classId/search?q=): search a class's assignments, announcements and feedback posts."
+// [GenAI Use] LLM Response Start
 // Searches the class's assignments, announcements and feedback posts for ?q=.
 // Anonymous feedback posts never show who wrote them. Members only.
 async function searchClass(req, res) {
@@ -720,5 +734,7 @@ async function searchClass(req, res) {
   }
 }
 router.get('/:classId/search', members, searchClass);
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I checked that % and _ in a search are treated as normal characters, that very long or empty searches are rejected, and that anonymous feedback posts never show who wrote them in results. Only class members can search.
 
 module.exports = router;

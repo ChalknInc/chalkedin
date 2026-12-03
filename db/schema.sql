@@ -61,6 +61,8 @@ create table submissions (
   foreign key (student_id) references users(id)
 );
 
+-- [GenAI Use] Prompt: "For the SQL table scheme, the future prospect of the tables should have the capability to store data for posting assignments to the class/students, student commenting on posts like assignments or sending private comments, a feedback chatbox to give feedback to the professor (being able to send anonymously or not and other upvoting it and being able to comment), study groups for the students, and profile building for students and teachers. Using the requirements document, create tables for each feature for data storage."
+-- [GenAI Use] LLM Response Start
 -- Posts from the teacher to the whole class. The title is optional.
 -- updated_at is set when the post is edited, so it stays null until then.
 create table announcements (
@@ -138,6 +140,8 @@ create table study_group_members (
   foreign key (group_id) references study_groups(id),
   foreign key (student_id) references users(id)
 );
+-- [GenAI Use] LLM Response End
+-- [GenAI Use] Reflection: I checked each table against the rules I set for these features: one vote per student per post, one membership per student per group, and foreign keys so rows can't point at missing classes or users. The profile columns on users (display_name to school) are also mine. Boris wrote the tables above this one.
 
 -- One-time codes that turn an account into a teacher. used_by is null until a code is used.
 create table teacher_codes (

@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Lets pivot to working on the posting assignments to the class and students feature." and "We will separate the announcement table, add an optional title for announcements so the creator can add notes or context to the assignment. Edit/Delete options should be kept, but deleting assignments with submissions are refused."
+// [GenAI Use] LLM Response Start
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { useTestApp } = require('./helpers');
@@ -107,3 +109,5 @@ test('a teacher can delete an announcement', async () => {
   assert.deepEqual(await getAnnouncements(teacher, classId), []);
   assert.equal((await send('DELETE', path, teacher.cookie)).status, 404);
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I read through each test to make sure it checks a real rule for this feature, including the failing cases (401, 403, 404, 409), and ran them against my local database before committing.
