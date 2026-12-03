@@ -207,6 +207,28 @@ test('typing in the search box searches the roster', async () => {
   expect(searches).toHaveLength(1)
 })
 
+test("clicking a student's username in the roster opens their profile", async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/students': () =>
+      json(200, { students: [{ id: 2, username: 'alex_kim', display_name: 'Alex Kim', enrolled_at: '2026-11-20T10:00:00.000Z' }] }),
+  })
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/classes/7']}>
+      <Routes>
+        <Route path="/classes/:classId" element={<ClassPage />} />
+        <Route path="/profile/:userId" element={<p>Profile page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+  const studentLink = await screen.findByRole('link', { name: 'alex_kim' })
+  expect(studentLink.getAttribute('href')).toBe('/profile/2')
+  await user.click(studentLink)
+  expect(await screen.findByText('Profile page')).toBeTruthy()
+})
+
 test('a teacher creates an assignment', async () => {
   let assignments = []
   const fetchMock = mockApi({
