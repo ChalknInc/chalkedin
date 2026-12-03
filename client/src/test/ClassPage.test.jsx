@@ -106,6 +106,18 @@ test('clicking a tab switches the panel', async () => {
   expect(screen.getByText('Announcements are coming soon.')).toBeTruthy()
 })
 
+test('a teacher reads feedback but cannot post it', async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/feedback': () =>
+      json(200, { posts: [{ id: 1, body: 'Great class!', created_at: '2026-12-01T10:00:00.000Z', author_username: null }] }),
+  })
+  renderClassPage('?tab=feedback')
+
+  expect(await screen.findByText('Great class!')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'New feedback' })).toBeNull()
+})
+
 test('shows the server error when the user is not in the class', async () => {
   mockApi({ 'GET /api/classes/7': () => json(403, { error: 'You are not enrolled in this class' }) })
   renderClassPage()
