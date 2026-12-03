@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { getClass } from '../api/classes.js'
 import StudentsTab from '../components/StudentsTab.jsx'
 import AssignmentsTab from '../components/AssignmentsTab.jsx'
+import AnnouncementsTab from '../components/AnnouncementsTab.jsx'
 import './ClassPage.css'
 
 // The tabs on a class page. Students don't see the Students tab.
@@ -99,7 +100,7 @@ function ClassPage() {
         <section className="class-page-panel" role="tabpanel">
           {activeTab === 'students' && <StudentsTab classId={classId} />}
           {activeTab === 'assignments' && <AssignmentsTab classId={classId} isTeacher={isTeacher} />}
-          {activeTab === 'announcements' && <p className="class-page-placeholder">Announcements are coming soon.</p>}
+          {activeTab === 'announcements' && <AnnouncementsTab classId={classId} isTeacher={isTeacher} />}
           {activeTab === 'feedback' && <p className="class-page-placeholder">The feedback board is coming soon.</p>}
         </section>
       </main>

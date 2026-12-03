@@ -1,0 +1,40 @@
+/* Wireframe styling to match the Assignments tab. Also styles AnnouncementForm. */
+.announcements-tab label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+
+.announcements-tab input,
+.announcements-tab textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.announcements-tab-new {
+  margin-bottom: 16px;
+}
+
+.announcement-form {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: #fafafa;
+}
+
+.announcement-form h3 {
+  margin-top: 0;
+}
+
+.announcement-form-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.announcements-tab-error {
+  color: #a00;
+}

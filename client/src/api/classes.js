@@ -75,6 +75,11 @@ export async function getAnnouncements(classId) {
   return data.announcements
 }
 
+// Posts an announcement to the class. Teacher of the class only. The title is optional.
+export function createAnnouncement(classId, title, body) {
+  return request(`/api/classes/${classId}/announcements`, { method: 'POST', body: { title, body } })
+}
+
 // Gets the logged-in student's submissions in a class.
 // Each has assignment_id, score (null until graded) and feedback.
 export async function getMySubmissions(classId) {

@@ -98,12 +98,40 @@ test('clicking a tab switches the panel', async () => {
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
     'GET /api/classes/7/assignments': () => json(200, { assignments: [] }),
     'GET /api/classes/7/my-submissions': () => json(200, { submissions: [] }),
+    'GET /api/classes/7/announcements': () => json(200, { announcements: [] }),
   })
   const user = userEvent.setup()
   renderClassPage()
 
   await user.click(await screen.findByRole('tab', { name: 'Announcements' }))
-  expect(screen.getByText('Announcements are coming soon.')).toBeTruthy()
+  expect(await screen.findByText('This class has no announcements yet.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'New announcement' })).toBeNull()
+})
+
+test('a teacher posts an announcement and it shows in the list', async () => {
+  let announcements = []
+  const fetchMock = mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/announcements': () => json(200, { announcements }),
+    'POST /api/classes/7/announcements': () => {
+      announcements = [
+        { id: 1, title: 'Quiz Friday', body: 'Bring a pencil.', created_at: '2026-12-01T10:00:00.000Z', author_username: 'ms_rivera' },
+      ]
+      return json(201, { id: 1 })
+    },
+  })
+  const user = userEvent.setup()
+  renderClassPage('?tab=announcements')
+
+  await user.click(await screen.findByRole('button', { name: 'New announcement' }))
+  await user.type(screen.getByLabelText('Title (optional)'), 'Quiz Friday')
+  await user.type(screen.getByLabelText('Message'), 'Bring a pencil.')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByRole('heading', { name: 'Quiz Friday' })).toBeTruthy()
+  expect(screen.getByText('Bring a pencil.')).toBeTruthy()
+  const postCall = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST')
+  expect(JSON.parse(postCall[1].body)).toEqual({ title: 'Quiz Friday', body: 'Bring a pencil.' })
 })
 
 test('shows the server error when the user is not in the class', async () => {

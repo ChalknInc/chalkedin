@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
-import AnnouncementsPage from './pages/AnnouncementsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
@@ -221,7 +220,6 @@ function App() {
         <Route path="/dashboard" element={<StudentDashboard />} />
         <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
         <Route path="/classes/:classId/grades" element={<StudentGradesPage />} />
-        <Route path="/classes/:classId/announcements" element={<AnnouncementsPage />} />
         <Route path="/classes/:classId" element={<ClassPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/:userId" element={<ProfilePage />} />
