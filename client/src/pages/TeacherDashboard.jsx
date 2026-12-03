@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { getCurrentUser } from '../api/auth.js'
+import { Link, useNavigate } from 'react-router'
+import { getCurrentUser, logout } from '../api/auth.js'
 import { getTaughtClasses } from '../api/classes.js'
 import ActivateTeacherForm from '../components/ActivateTeacherForm.jsx'
 import CreateClassModal from '../components/CreateClassModal.jsx'
@@ -42,6 +42,18 @@ function TeacherDashboard() {
       cancelled = true
     }
   }, [])
+
+  const navigate = useNavigate()
+  const [logoutError, setLogoutError] = useState('')
+
+  async function handleLogout() {
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (err) {
+      setLogoutError(err instanceof TypeError ? 'Could not reach the server' : err.message)
+    }
+  }
 
   // Load the teacher's classes once they're an active teacher.
   useEffect(() => {
@@ -98,6 +110,8 @@ function TeacherDashboard() {
             {isActive ? 'Teacher' : 'Inactive teacher'}
           </span>
           <Link className="teacher-dashboard-link" to="/profile">My profile</Link>
+          <button type="button" className="teacher-dashboard-link" onClick={handleLogout}>Logout</button>
+          {logoutError && <span className="teacher-dashboard-error">{logoutError}</span>}
         </div>
       </header>
 
