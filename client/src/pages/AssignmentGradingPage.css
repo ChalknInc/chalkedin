@@ -42,6 +42,46 @@
   background: #f2f2f2;
 }
 
+/* Read by screen readers but not shown, e.g. the header of the View button column. */
+.grading-page-hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.grading-page-submission {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid #ccc;
+  background: #fafafa;
+}
+
+.grading-page-submission-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.grading-page-submission-header h2 {
+  margin: 0;
+}
+
+.grading-page-submission-time {
+  margin: 4px 0 12px;
+  color: #555;
+}
+
+/* Keeps the student's line breaks and wraps long lines. */
+.grading-page-submission-text {
+  white-space: pre-wrap;
+  padding: 12px;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
 .grading-page-empty {
   color: #555;
 }

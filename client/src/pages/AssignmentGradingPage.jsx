@@ -27,7 +27,8 @@ function submissionStatus(assignment, submission) {
 }
 
 // One row per student in the class, with the status of their work on the assignment.
-function StudentsTable({ assignment, students, submissionsByStudent }) {
+// Students who turned something in get a View button, which calls onView(student).
+function StudentsTable({ assignment, students, submissionsByStudent, onView }) {
   if (students.length === 0) {
     return <p className="grading-page-empty">No students in this class yet.</p>
   }
@@ -39,6 +40,9 @@ function StudentsTable({ assignment, students, submissionsByStudent }) {
           <th scope="col">Student</th>
           <th scope="col">Status</th>
           <th scope="col">Submitted</th>
+          <th scope="col">
+            <span className="grading-page-hidden-label">Actions</span>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -51,11 +55,43 @@ function StudentsTable({ assignment, students, submissionsByStudent }) {
               </td>
               <td>{submissionStatus(assignment, submission)}</td>
               <td>{submission ? formatDateTime(submission.submitted_at) : '-'}</td>
+              <td>
+                {submission && (
+                  <button type="button" onClick={() => onView(student)}>
+                    View
+                  </button>
+                )}
+              </td>
             </tr>
           )
         })}
       </tbody>
     </table>
+  )
+}
+
+// Shows one student's submission: when they turned it in, their text, and the grade if
+// there is one. onClose() hides it.
+function SubmissionPanel({ assignment, student, submission, onClose }) {
+  return (
+    <section className="grading-page-submission" aria-label={`Submission from ${student.username}`}>
+      <header className="grading-page-submission-header">
+        <h2>{student.display_name ? `${student.display_name} (${student.username})` : student.username}</h2>
+        <button type="button" onClick={onClose}>
+          Close
+        </button>
+      </header>
+      <p className="grading-page-submission-time">Submitted {formatDateTime(submission.submitted_at)}</p>
+      <p className="grading-page-submission-text">{submission.text}</p>
+      {submission.graded_at ? (
+        <>
+          <p>Score: {submission.score} / {assignment.points_possible}</p>
+          {submission.feedback && <p>Feedback: {submission.feedback}</p>}
+        </>
+      ) : (
+        <p>Not graded yet</p>
+      )}
+    </section>
   )
 }
 
@@ -69,6 +105,8 @@ function AssignmentGradingPage() {
   const [students, setStudents] = useState([])
   // Each student's submission, keyed by student id.
   const [submissionsByStudent, setSubmissionsByStudent] = useState(new Map())
+  // The student whose submission is open, or null when none is.
+  const [viewedStudent, setViewedStudent] = useState(null)
   // 'loading' | 'ready' | 'error'
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
@@ -120,7 +158,21 @@ function AssignmentGradingPage() {
                 <span>{formatDueDate(assignment.due_date)}</span>
               </p>
             </header>
-            <StudentsTable assignment={assignment} students={students} submissionsByStudent={submissionsByStudent} />
+            <StudentsTable
+              assignment={assignment}
+              students={students}
+              submissionsByStudent={submissionsByStudent}
+              onView={setViewedStudent}
+            />
+            {viewedStudent && (
+              <SubmissionPanel
+                key={viewedStudent.id}
+                assignment={assignment}
+                student={viewedStudent}
+                submission={submissionsByStudent.get(viewedStudent.id)}
+                onClose={() => setViewedStudent(null)}
+              />
+            )}
           </>
         )}
       </main>
