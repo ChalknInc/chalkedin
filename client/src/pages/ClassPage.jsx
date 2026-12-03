@@ -105,8 +105,6 @@ function ClassPage() {
           {activeTab === 'students' && <StudentsTab classId={classId} />}
           {activeTab === 'assignments' && <AssignmentsTab classId={classId} isTeacher={isTeacher} />}
           {activeTab === 'announcements' && <AnnouncementsTab classId={classId} isTeacher={isTeacher} />}
-          {activeTab === 'feedback' && <p className="class-page-placeholder">The feedback board is coming soon.</p>}
-          {activeTab === 'announcements' && <p className="class-page-placeholder">Announcements are coming soon.</p>}
           {activeTab === 'feedback' && <FeedbackTab classId={classId} isTeacher={isTeacher} />}
         </section>
       </main>
