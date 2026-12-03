@@ -46,7 +46,10 @@ scripts/  Project setup script
 
    Each developer has their own local database. `db/schema.sql` is the source of truth for the tables.
 
-   If your database was made before teacher codes were added, run the `create table teacher_codes` statement from `db/schema.sql` once to add it.
+   If your database was made before teacher codes were added, run the `create table teacher_codes` statement from `db/schema.sql` once to add it, then add the `teacher_active` column and keep your existing teachers active:
+   ```bash
+   mysql -u root chalkedin -e "alter table users add column teacher_active boolean not null default false after role; update users set teacher_active = true where role = 'teacher'"
+   ```
 
    To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123`.
 

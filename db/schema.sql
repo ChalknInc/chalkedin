@@ -3,6 +3,8 @@ create table users (
   username      varchar(30) not null unique,
   password_hash varchar(255) not null,
   role          enum('student', 'teacher') not null default 'student',
+  -- Teachers start inactive and can't use teacher routes until they use a teacher code.
+  teacher_active boolean not null default false,
   display_name  varchar(100),
   bio           text,
   pronouns      varchar(30),
