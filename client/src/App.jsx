@@ -7,6 +7,7 @@ import StudentDashboard from './pages/StudentDashboard.jsx'
 import StudentGradesPage from './pages/StudentGradesPage.jsx'
 import TeacherDashboard from './pages/TeacherDashboard.jsx'
 import ClassPage from './pages/ClassPage.jsx'
+import AssignmentGradingPage from './pages/AssignmentGradingPage.jsx'
 import AppLayout from './components/AppLayout.jsx'
 
 const endpoints = [
@@ -221,6 +222,7 @@ function App() {
         <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
         <Route path="/classes/:classId/grades" element={<StudentGradesPage />} />
         <Route path="/classes/:classId" element={<ClassPage />} />
+        <Route path="/classes/:classId/assignments/:assignmentId" element={<AssignmentGradingPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/:userId" element={<ProfilePage />} />
       </Route>

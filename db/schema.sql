@@ -2,6 +2,10 @@ create table users (
   id            bigint auto_increment primary key,
   username      varchar(30) not null unique,
   password_hash varchar(255) not null,
+  -- Answer to "Who is your childhood favorite superhero?", used to reset a forgotten password.
+  -- Trimmed and lowercased before hashing, so capitals don't matter. Sign up requires it;
+  -- the column allows null only so older code that doesn't send an answer still works.
+  security_answer_hash varchar(255),
   role          enum('student', 'teacher') not null default 'student',
   -- Teachers start inactive and can't use teacher routes until they use a teacher code.
   teacher_active boolean not null default false,
@@ -61,6 +65,8 @@ create table submissions (
   foreign key (student_id) references users(id)
 );
 
+-- [GenAI Use] Prompt: "For the SQL table scheme, the future prospect of the tables should have the capability to store data for posting assignments to the class/students, student commenting on posts like assignments or sending private comments, a feedback chatbox to give feedback to the professor (being able to send anonymously or not and other upvoting it and being able to comment), study groups for the students, and profile building for students and teachers. Using the requirements document, create tables for each feature for data storage."
+-- [GenAI Use] LLM Response Start
 -- Posts from the teacher to the whole class. The title is optional.
 -- updated_at is set when the post is edited, so it stays null until then.
 create table announcements (
@@ -138,6 +144,8 @@ create table study_group_members (
   foreign key (group_id) references study_groups(id),
   foreign key (student_id) references users(id)
 );
+-- [GenAI Use] LLM Response End
+-- [GenAI Use] Reflection: I checked each table against the rules I set for these features: one vote per student per post, one membership per student per group, and foreign keys so rows can't point at missing classes or users. The profile columns on users (display_name to school) are also mine. Boris wrote the tables above this one.
 
 -- One-time codes that turn an account into a teacher. used_by is null until a code is used.
 create table teacher_codes (

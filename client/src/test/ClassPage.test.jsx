@@ -99,12 +99,77 @@ test('clicking a tab switches the panel', async () => {
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
     'GET /api/classes/7/assignments': () => json(200, { assignments: [] }),
     'GET /api/classes/7/my-submissions': () => json(200, { submissions: [] }),
+    'GET /api/classes/7/announcements': () => json(200, { announcements: [] }),
   })
   const user = userEvent.setup()
   renderClassPage()
 
   await user.click(await screen.findByRole('tab', { name: 'Announcements' }))
-  expect(screen.getByText('Announcements are coming soon.')).toBeTruthy()
+  expect(await screen.findByText('This class has no announcements yet.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'New announcement' })).toBeNull()
+})
+
+test('a teacher posts an announcement and it shows in the list', async () => {
+  let announcements = []
+  const fetchMock = mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/announcements': () => json(200, { announcements }),
+    'POST /api/classes/7/announcements': () => {
+      announcements = [
+        { id: 1, title: 'Quiz Friday', body: 'Bring a pencil.', created_at: '2026-12-01T10:00:00.000Z', author_username: 'ms_rivera' },
+      ]
+      return json(201, { id: 1 })
+    },
+  })
+  const user = userEvent.setup()
+  renderClassPage('?tab=announcements')
+
+  await user.click(await screen.findByRole('button', { name: 'New announcement' }))
+  await user.type(screen.getByLabelText('Title (optional)'), 'Quiz Friday')
+  await user.type(screen.getByLabelText('Message'), 'Bring a pencil.')
+  await user.click(screen.getByRole('button', { name: 'Post' }))
+
+  expect(await screen.findByRole('heading', { name: 'Quiz Friday' })).toBeTruthy()
+  expect(screen.getByText('Bring a pencil.')).toBeTruthy()
+  const postCall = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST')
+  expect(JSON.parse(postCall[1].body)).toEqual({ title: 'Quiz Friday', body: 'Bring a pencil.' })
+})
+
+test('if the list fails to reload after posting, the teacher is told the announcement was still posted', async () => {
+  let posted = false
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/announcements': () =>
+      posted ? json(500, { error: 'Could not get announcements' }) : json(200, { announcements: [] }),
+    'POST /api/classes/7/announcements': () => {
+      posted = true
+      return json(201, { id: 1 })
+    },
+  })
+  const user = userEvent.setup()
+  renderClassPage('?tab=announcements')
+
+  await user.click(await screen.findByRole('button', { name: 'New announcement' }))
+  await user.type(screen.getByLabelText('Message'), 'Bring a pencil.')
+  await user.click(screen.getByRole('button', { name: 'Post' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Your announcement was posted, but the list could not be reloaded. Refresh the page to see it.',
+  )
+  // The form is closed, so the teacher isn't invited to post the same announcement again.
+  expect(screen.queryByLabelText('Message')).toBeNull()
+})
+
+test('a teacher reads feedback but cannot post it', async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/feedback': () =>
+      json(200, { posts: [{ id: 1, body: 'Great class!', created_at: '2026-12-01T10:00:00.000Z', author_username: null }] }),
+  })
+  renderClassPage('?tab=feedback')
+
+  expect(await screen.findByText('Great class!')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'New feedback' })).toBeNull()
 })
 
 test('shows the server error when the user is not in the class', async () => {
@@ -120,6 +185,39 @@ test('asks the user to log in when they are logged out', async () => {
   renderClassPage()
   expect(await screen.findByText('Not logged in')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login')
+})
+
+test("clicking the teacher's name in \"Taught by\" opens their profile", async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
+    'GET /api/classes/7/assignments': () => json(200, { assignments: [] }),
+    'GET /api/classes/7/my-submissions': () => json(200, { submissions: [] }),
+  })
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/classes/7']}>
+      <Routes>
+        <Route path="/classes/:classId" element={<ClassPage />} />
+        <Route path="/profile/:userId" element={<p>Profile page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+  const teacherLink = await screen.findByRole('link', { name: 'Ms. Rivera' })
+  expect(teacherLink.getAttribute('href')).toBe('/profile/1')
+  await user.click(teacherLink)
+  expect(await screen.findByText('Profile page')).toBeTruthy()
+})
+
+test('the "Taught by" link shows the username when the teacher has no display name', async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: { ...course, teacher_display_name: null }, my_role: 'teacher' }),
+    'GET /api/classes/7/students': () => json(200, { students: [] }),
+  })
+  renderClassPage()
+
+  const teacherLink = await screen.findByRole('link', { name: 'ms_rivera' })
+  expect(teacherLink.getAttribute('href')).toBe('/profile/1')
 })
 
 test('a teacher adds a student by username and the roster reloads', async () => {
@@ -173,6 +271,28 @@ test('typing in the search box searches the roster', async () => {
   // The search waits for typing to stop, so only one search request is sent.
   const searches = fetchMock.mock.calls.filter(([url]) => url.includes('/students/search'))
   expect(searches).toHaveLength(1)
+})
+
+test("clicking a student's username in the roster opens their profile", async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/students': () =>
+      json(200, { students: [{ id: 2, username: 'alex_kim', display_name: 'Alex Kim', enrolled_at: '2026-11-20T10:00:00.000Z' }] }),
+  })
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/classes/7']}>
+      <Routes>
+        <Route path="/classes/:classId" element={<ClassPage />} />
+        <Route path="/profile/:userId" element={<p>Profile page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+  const studentLink = await screen.findByRole('link', { name: 'alex_kim' })
+  expect(studentLink.getAttribute('href')).toBe('/profile/2')
+  await user.click(studentLink)
+  expect(await screen.findByText('Profile page')).toBeTruthy()
 })
 
 test('a teacher creates an assignment', async () => {

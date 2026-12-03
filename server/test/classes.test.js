@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Setup script was made, change README to remove supabase link, lets make some database query tests to test functionality for each type of request."
+// [GenAI Use] LLM Response Start
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUsername, startServer, cookieFrom, makeTeacher, pool } = require('./helpers');
@@ -105,3 +107,5 @@ test('a teacher with no classes sees an empty list', async () => {
   const data = await res.json();
   assert.deepEqual(data.classes, []);
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I read through each test to make sure it checks a real rule for this feature, including the failing cases (401, 403, 404, 409), and ran them against my local database before committing.
