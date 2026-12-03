@@ -39,9 +39,9 @@ function cookieFrom(res) {
 
 // [GenAI Use] Prompt: "Write a helper function that sets the user's role to teacher, then logs in again so cookies use that new role."
 // [GenAI Use] LLM Response Start
-// Turns a test user into a teacher and logs them in again so their cookie has the new role.
+// Activates a test teacher and logs them in again so their cookie shows they are active.
 async function makeTeacher(baseUrl, username) {
-  await pool.execute("update users set role = 'teacher' where username = ?", [username]);
+  await pool.execute('update users set teacher_active = true where username = ?', [username]);
   const res = await fetch(`${baseUrl}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -50,7 +50,7 @@ async function makeTeacher(baseUrl, username) {
   return cookieFrom(res);
 }
 // [GenAI Use] LLM Response End
-// [GenAI Use] Reflection: Since sign-up can no longer make a teacher, the tests needed another way to get teacher accounts. Setting the role in the db and logging in again keeps every existing teacher test working without going through a code each time.
+// [GenAI Use] Reflection: Since teachers now sign up inactive, the tests needed another way to get active teacher accounts. Setting the role in the db and logging in again keeps every existing teacher test working without going through a code each time.
 
 // Deletes the given test users and everything in the classes they teach.
 // Nothing cascades, so rows that reference others are deleted first.
@@ -115,12 +115,13 @@ function useTestApp() {
   }
 
   // Signs up a new test user with the given role and returns their username, id and login cookie.
-  async function registerAndLogin(role) {
+  // Teachers are activated unless activate is false.
+  async function registerAndLogin(role, { activate = true } = {}) {
     const username = randomUsername();
     usernames.push(username);
     const res = await send('POST', '/api/auth/register', null, { username, password: 'testpass123', role });
     const data = await res.json();
-    const cookie = role === 'teacher' ? await makeTeacher(baseUrl, username) : cookieFrom(res);
+    const cookie = role === 'teacher' && activate ? await makeTeacher(baseUrl, username) : cookieFrom(res);
     return { username, id: data.user.id, cookie };
   }
 

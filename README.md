@@ -74,13 +74,13 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | Method | Route         | Description                                    |
 | ------ | ------------- | ---------------------------------------------- |
 | GET    | `/api/health` | Returns server status and database connection status |
-| POST   | `/api/auth/register` | Creates an account and logs in. Everyone starts as a student and becomes a teacher with a teacher code. Body: `{ "username", "password" }`. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters |
+| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"? }`. Teachers start inactive (`teacher_active: false`) and can't use teacher routes until they use a teacher code. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters |
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
-| GET    | `/api/auth/me`       | Returns the logged-in user, or 401 if not logged in |
+| GET    | `/api/auth/me`       | Returns the logged-in user with `role` and `teacher_active`, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
-| POST   | `/api/teachers/activate` | Makes the logged-in user a teacher with a one-time code. Body: `{ "key" }`. Codes expire 48 hours after they are made. 404 if the code is invalid, used or expired, 409 if already a teacher |
-| POST   | `/api/teachers/codes` | Teacher only. Creates a one-time teacher code and returns `{ code }`. 403 if not a teacher |
-| POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }` |
+| POST   | `/api/teachers/activate` | Activates the logged-in teacher with a one-time code. Body: `{ "key" }`. Codes expire 48 hours after they are made. 403 for students, 404 if the code is invalid, used or expired, 409 if already active |
+| POST   | `/api/teachers/codes` | Active teachers only. Creates a one-time teacher code and returns `{ code }`. 403 if not an active teacher |
+| POST   | `/api/classes`       | Active teachers only. Creates a class and returns it with a join code. Body: `{ "name" }` |
 | GET    | `/api/classes`       | Gets the classes the user teaches |
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
 | POST   | `/api/classes/join`  | Students only. Joins a class with its join code. Body: `{ "join_code" }`. 404 if no class has that code, 409 if already in it |

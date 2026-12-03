@@ -8,7 +8,7 @@ import TeacherDashboard from './pages/TeacherDashboard.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
-  { name: 'Sign up', method: 'POST', path: '/api/auth/register', body: ['username', 'password'] },
+  { name: 'Sign up', method: 'POST', path: '/api/auth/register', body: ['username', 'password', 'role'] },
   { name: 'Log in', method: 'POST', path: '/api/auth/login', body: ['username', 'password'] },
   { name: 'Current user', method: 'GET', path: '/api/auth/me' },
   { name: 'Log out', method: 'POST', path: '/api/auth/logout' },

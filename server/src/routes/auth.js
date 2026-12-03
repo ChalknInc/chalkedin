@@ -8,20 +8,22 @@ const router = express.Router();
 
 const SALT_ROUNDS = 10;
 const DUPLICATE_ENTRY = 'ER_DUP_ENTRY';
+const ROLES = ['student', 'teacher'];
 // Letters, numbers, underscores, dots and hyphens only, like "alex_kim" or "alex.kim". No spaces or other symbols.
 const USERNAME_PATTERN = /^[A-Za-z0-9_.-]+$/;
 
 // Pulls the credential fields out of a request body and trims the username.
 function readCredentials(body) {
-  const { username, password } = body ?? {};
+  const { username, password, role } = body ?? {};
   return {
     username: typeof username === 'string' ? username.trim() : username,
     password,
+    role,
   };
 }
 
 // Returns an error message if the signup fields are invalid, otherwise null.
-function validateCredentials(username, password) {
+function validateCredentials(username, password, role) {
   if (typeof username !== 'string' || typeof password !== 'string') {
     return 'Username and password are required';
   }
@@ -34,14 +36,17 @@ function validateCredentials(username, password) {
   if (password.length < 8) {
     return 'Password must be at least 8 characters';
   }
+  if (role !== undefined && !ROLES.includes(role)) {
+    return 'Role must be "student" or "teacher"';
+  }
   return null;
 }
 
-// Creates a student account and logs the user in. Users become teachers with a teacher code.
+// Creates an account and logs the user in. Teachers start inactive until they use a teacher code.
 router.post('/register', async (req, res) => {
-  const { username, password } = readCredentials(req.body);
+  const { username, password, role } = readCredentials(req.body);
 
-  const validationError = validateCredentials(username, password);
+  const validationError = validateCredentials(username, password, role);
   if (validationError) {
     return res.status(400).json({ error: validationError });
   }
@@ -49,14 +54,14 @@ router.post('/register', async (req, res) => {
   try {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const [result] = await pool.execute(
-      "insert into users (username, password_hash, role) values (?, ?, 'student')",
-      [username, passwordHash]
+      'insert into users (username, password_hash, role) values (?, ?, ?)',
+      [username, passwordHash, role ?? 'student']
     );
     const [rows] = await pool.execute(
-      'select id, username, role, created_at from users where id = ?',
+      'select id, username, role, teacher_active, created_at from users where id = ?',
       [result.insertId]
     );
-    const user = rows[0];
+    const user = { ...rows[0], teacher_active: Boolean(rows[0].teacher_active) };
     setTokenCookie(res, user);
     res.status(201).json({ user });
   } catch (error) {
@@ -78,7 +83,7 @@ router.post('/login', async (req, res) => {
 
   try {
     const [rows] = await pool.execute(
-      'select id, username, password_hash, role from users where username = ?',
+      'select id, username, password_hash, role, teacher_active from users where username = ?',
       [username]
     );
     const user = rows[0];
@@ -88,7 +93,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid username or password' });
     }
     setTokenCookie(res, user);
-    res.json({ user: { id: user.id, username: user.username, role: user.role } });
+    res.json({ user: { id: user.id, username: user.username, role: user.role, teacher_active: Boolean(user.teacher_active) } });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Could not log in' });
