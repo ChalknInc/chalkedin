@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate} from 'react-router'
-import { getCurrentUser } from '../api/auth.js'
+import { Link, useNavigate } from 'react-router'
+import { getCurrentUser, logout } from '../api/auth.js'
 import { getEnrolledClasses } from '../api/classes.js'
 import ClassesTable from '../components/ClassesTable.jsx'
 import './StudentDashboard.css'
@@ -45,19 +45,14 @@ function StudentDashboard() {
   }, [])
 
   const navigate = useNavigate()
+  const [logoutError, setLogoutError] = useState('')
 
   async function handleLogout() {
     try {
-      const res = await fetch('/api/auth/logout', { method: 'POST' })
-      if (!res.ok) {
-        setError('Could not log out. Please try again.')
-        setStatus('error')
-        return
-      }
-      navigate('/login')
-    } catch {
-      setError('Could not reach the server')
-      setStatus('error')
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (err) {
+      setLogoutError(err instanceof TypeError ? 'Could not reach the server' : err.message)
     }
   }
 
@@ -68,7 +63,8 @@ function StudentDashboard() {
         {user && <span>Logged in as {user.username}</span>}
         <nav className="student-dashboard-links">
           <Link className="student-dashboard-link" to="/profile">My profile</Link>
-          <Link className="student-dashboard-link" to="/login" onClick={handleLogout}>Logout</Link>
+          <button type="button" className="student-dashboard-link" onClick={handleLogout}>Logout</button>
+          {logoutError && <span className="student-dashboard-error">{logoutError}</span>}
           <a className="student-dashboard-link" href="#">API tester</a>
         </nav>
       </header>

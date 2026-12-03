@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { getCurrentUser } from '../api/auth.js'
+import { getCurrentUser, logout } from '../api/auth.js'
 import { getTaughtClasses } from '../api/classes.js'
 import ActivateTeacherForm from '../components/ActivateTeacherForm.jsx'
 import CreateClassModal from '../components/CreateClassModal.jsx'
@@ -44,19 +44,14 @@ function TeacherDashboard() {
   }, [])
 
   const navigate = useNavigate()
+  const [logoutError, setLogoutError] = useState('')
 
   async function handleLogout() {
     try {
-      const res = await fetch('/api/auth/logout', { method: 'POST' })
-      if (!res.ok) {
-        setError('Could not log out. Please try again.')
-        setStatus('error')
-        return
-      }
-      navigate('/login')
-    } catch {
-      setError('Could not reach the server')
-      setStatus('error')
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (err) {
+      setLogoutError(err instanceof TypeError ? 'Could not reach the server' : err.message)
     }
   }
 
@@ -115,7 +110,8 @@ function TeacherDashboard() {
             {isActive ? 'Teacher' : 'Inactive teacher'}
           </span>
           <Link className="teacher-dashboard-link" to="/profile">My profile</Link>
-          <Link className="teacher-dashboard-link" to="/login" onClick={handleLogout}>Logout</Link>
+          <button type="button" className="teacher-dashboard-link" onClick={handleLogout}>Logout</button>
+          {logoutError && <span className="teacher-dashboard-error">{logoutError}</span>}
         </div>
       </header>
 
