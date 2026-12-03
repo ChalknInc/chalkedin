@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { getCurrentUser } from '../api/auth.js'
 import { getTodo } from '../api/classes.js'
 import './TodoListPage.css'
@@ -15,6 +16,11 @@ function formatDue(value) {
     hour: 'numeric',
     minute: '2-digit',
   })
+}
+
+// Where an assignment lives: its card on the class page's Assignments tab.
+function assignmentPath(assignment) {
+  return `/classes/${assignment.class_id}?tab=assignments#assignment-${assignment.id}`
 }
 
 // Sorts assignments earliest due date first. Ones with no due date go last.
@@ -107,7 +113,9 @@ function TodoListPage({ refreshMs = REFRESH_MS }) {
           <tbody>
             {assignments.map((assignment) => (
               <tr key={assignment.id}>
-                <td>{assignment.title}</td>
+                <td>
+                  <Link to={assignmentPath(assignment)}>{assignment.title}</Link>
+                </td>
                 <td>{assignment.class_name}</td>
                 <td>{assignment.due_date ? formatDue(assignment.due_date) : 'No due date'}</td>
               </tr>
