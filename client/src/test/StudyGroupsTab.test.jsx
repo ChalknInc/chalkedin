@@ -564,3 +564,89 @@ test('a failed delete shows the server error', async () => {
 
 //genAI response ends
 // Reflection: The tests for deleting a study group are well-structured and cover various scenarios.
+
+
+//genAI prompt: "Write tests for the StudyGroupsTab component that cover the case where a study group is 
+// deleted by someone else, and the user tries to join it, as well as the case where a group that was 
+// closed comes back after a reload."
+// genAI response:
+test('if a group was deleted by someone else, a failed join reloads the list', async () => {
+  let gone = false
+  mockStudyGroups({
+    groups: () => (gone ? [] : [group({})]),
+    routes: {
+      'POST /api/classes/7/study-groups/3/join': () => {
+        gone = true
+        return json(404, { error: 'Study group not found' })
+      },
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Join' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Study group not found')
+  expect(await screen.findByText('No study groups yet.')).toBeTruthy()
+})
+
+test('removing the last student from a student-made group closes it, since the group is deleted', async () => {
+  let removed = false
+  mockStudyGroups({
+    me: rivera,
+    groups: () => (removed ? [] : [group({})]),
+    routes: {
+      'GET /api/classes/7/study-groups/3': () =>
+        removed ? json(404, { error: 'Study group not found' }) : groupDetails([sam])(),
+      'DELETE /api/classes/7/study-groups/3/members/5': () => {
+        removed = true
+        return json(200, { removed: true, group_deleted: true })
+      },
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+  await user.click(await screen.findByRole('button', { name: 'Remove sam_lee' }))
+
+  expect(await screen.findByText('No study groups yet.')).toBeTruthy()
+  expect(screen.queryByRole('region', { name: 'Members' })).toBeNull()
+  expect(screen.queryByText('Study group not found')).toBeNull()
+})
+
+test('a group that comes back after being closed by a reload starts closed', async () => {
+  let loads = 0
+  mockStudyGroups({
+    me: rivera,
+    groups: () => {
+      loads += 1
+      return loads === 2 ? [] : [group({})]
+    },
+    routes: {
+      'GET /api/classes/7/study-groups/3': groupDetails([sam]),
+      'POST /api/classes/7/study-groups': () => json(201, { id: 9 }),
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+  await screen.findByRole('region', { name: 'Members' })
+
+  await user.click(screen.getByRole('button', { name: 'New study group' }))
+  await user.type(screen.getByLabelText('Name'), 'Lab buddies')
+  await user.click(screen.getByRole('button', { name: 'Create' }))
+  await screen.findByText('No study groups yet.')
+
+  await user.click(screen.getByRole('button', { name: 'New study group' }))
+  await user.type(screen.getByLabelText('Name'), 'Night owls')
+  await user.click(screen.getByRole('button', { name: 'Create' }))
+
+  const midterm = await screen.findByRole('article', { name: 'Midterm prep' })
+  expect(within(midterm).getByRole('button', { name: 'Show members' })).toBeTruthy()
+  expect(screen.queryByRole('region', { name: 'Members' })).toBeNull()
+})
+
+//genAI response ends
+// Reflection: The tests are well-structured and cover various scenarios.

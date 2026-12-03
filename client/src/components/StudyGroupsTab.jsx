@@ -59,6 +59,11 @@ function StudyGroupsTab({ classId, isTeacher }) {
         if (ignore) return
         setGroups(list)
         setStatus('ready')
+        // A group that's gone (deleted, or emptied and so deleted) can't stay open or waiting
+        // for "Yes, delete": if it ever shows again, it starts closed.
+        const stillThere = (id) => list.some((group) => group.id === id)
+        setOpenGroupId((id) => (stillThere(id) ? id : null))
+        setConfirmDeleteId((id) => (stillThere(id) ? id : null))
       })
       .catch((err) => {
         if (ignore) return
@@ -86,7 +91,8 @@ function StudyGroupsTab({ classId, isTeacher }) {
   }
 
   // Runs one change to a group, then reloads the list. On success it shows messageFor(result);
-  // on failure, the server's reason (for example, the group filled up).
+  // on failure, the server's reason (for example, the group filled up). It reloads after a
+  // failure too, since the group probably changed: it filled up, or someone deleted it.
   async function runAction(action, messageFor) {
     setMessage('')
     setActionError('')
@@ -96,6 +102,7 @@ function StudyGroupsTab({ classId, isTeacher }) {
       reload()
     } catch (err) {
       setActionError(err instanceof TypeError ? 'Could not reach the server' : err.message)
+      reload()
     }
   }
 
