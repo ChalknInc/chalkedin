@@ -279,6 +279,31 @@ test('a student submits text for an assignment', async () => {
   expect(JSON.parse(submitCall[1].body)).toEqual({ text: 'echo hello' })
 })
 
+test('a link to one assignment scrolls to its card and highlights it', async () => {
+  // jsdom has no scrollIntoView, so fake it for this test and take it away after.
+  const scrollIntoView = vi.fn()
+  Element.prototype.scrollIntoView = scrollIntoView
+  try {
+    const otherAssignment = { ...assignment, id: 4, title: 'Lab 2' }
+    mockApi({
+      'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
+      'GET /api/classes/7/assignments': () => json(200, { assignments: [assignment, otherAssignment] }),
+      'GET /api/classes/7/my-submissions': () => json(200, { submissions: [] }),
+    })
+    renderClassPage('?tab=assignments#assignment-4')
+
+    const card = (await screen.findByRole('heading', { name: 'Lab 2' })).closest('article')
+    expect(card.id).toBe('assignment-4')
+    expect(card.classList.contains('assignment-card-highlight')).toBe(true)
+    expect(scrollIntoView.mock.contexts).toEqual([card])
+
+    const otherCard = screen.getByRole('heading', { name: 'Lab 1' }).closest('article')
+    expect(otherCard.classList.contains('assignment-card-highlight')).toBe(false)
+  } finally {
+    delete Element.prototype.scrollIntoView
+  }
+})
+
 test('a graded submission shows the score and cannot be resubmitted', async () => {
   mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),

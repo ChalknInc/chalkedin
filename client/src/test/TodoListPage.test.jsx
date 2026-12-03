@@ -104,6 +104,17 @@ test('each assignment shows its title, class name and due date', async () => {
   expect(within(screen.getByRole('row', { name: /Final project/ })).getByText('No due date')).toBeTruthy()
 })
 
+test("each assignment's title links to that assignment on its class page", async () => {
+  mockApi()
+  renderTodoPage()
+
+  const link = await screen.findByRole('link', { name: 'Essay draft' })
+  expect(link.getAttribute('href')).toBe('/classes/2?tab=assignments#assignment-20')
+  expect(screen.getByRole('link', { name: 'Lab report' }).getAttribute('href')).toBe(
+    '/classes/1?tab=assignments#assignment-11',
+  )
+})
+
 test('says so when there is nothing to do', async () => {
   mockApi({ todo: () => json(200, { assignments: [] }) })
   renderTodoPage()
