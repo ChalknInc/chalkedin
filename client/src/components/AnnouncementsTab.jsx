@@ -16,6 +16,8 @@ function AnnouncementsTab({ classId, isTeacher }) {
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
   const [creating, setCreating] = useState(false)
+  // Shown when a post succeeds but the list then fails to reload.
+  const [reloadError, setReloadError] = useState('')
 
   useEffect(() => {
     let ignore = false // stops state updates if the tab closes mid-request
@@ -39,10 +41,17 @@ function AnnouncementsTab({ classId, isTeacher }) {
   }, [classId])
 
   // Posts the announcement, closes the form, then reloads the list so it shows at the top.
+  // If posting fails, the error goes to the form, which stays open. If only the reload
+  // fails, the form has already closed, so the tab shows that error itself.
   async function handleCreate(title, body) {
     await createAnnouncement(classId, title, body)
     setCreating(false)
-    setAnnouncements(await getAnnouncements(classId))
+    setReloadError('')
+    try {
+      setAnnouncements(await getAnnouncements(classId))
+    } catch {
+      setReloadError('Your announcement was posted, but the list could not be reloaded. Refresh the page to see it.')
+    }
   }
 
   if (status === 'loading') return <p>Loading announcements...</p>
@@ -58,6 +67,12 @@ function AnnouncementsTab({ classId, isTeacher }) {
             New announcement
           </button>
         ))}
+
+      {reloadError && (
+        <p className="announcements-tab-error" role="alert">
+          {reloadError}
+        </p>
+      )}
 
       {announcements.length === 0 && <p>This class has no announcements yet.</p>}
       {announcements.map((announcement) => (

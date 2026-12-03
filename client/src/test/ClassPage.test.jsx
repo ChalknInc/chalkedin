@@ -134,6 +134,31 @@ test('a teacher posts an announcement and it shows in the list', async () => {
   expect(JSON.parse(postCall[1].body)).toEqual({ title: 'Quiz Friday', body: 'Bring a pencil.' })
 })
 
+test('if the list fails to reload after posting, the teacher is told the announcement was still posted', async () => {
+  let posted = false
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
+    'GET /api/classes/7/announcements': () =>
+      posted ? json(500, { error: 'Could not get announcements' }) : json(200, { announcements: [] }),
+    'POST /api/classes/7/announcements': () => {
+      posted = true
+      return json(201, { id: 1 })
+    },
+  })
+  const user = userEvent.setup()
+  renderClassPage('?tab=announcements')
+
+  await user.click(await screen.findByRole('button', { name: 'New announcement' }))
+  await user.type(screen.getByLabelText('Message'), 'Bring a pencil.')
+  await user.click(screen.getByRole('button', { name: 'Post' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Your announcement was posted, but the list could not be reloaded. Refresh the page to see it.',
+  )
+  // The form is closed, so the teacher isn't invited to post the same announcement again.
+  expect(screen.queryByLabelText('Message')).toBeNull()
+})
+
 test('shows the server error when the user is not in the class', async () => {
   mockApi({ 'GET /api/classes/7': () => json(403, { error: 'You are not enrolled in this class' }) })
   renderClassPage()
