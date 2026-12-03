@@ -303,3 +303,50 @@ test('teachers don’t get Join or Leave buttons', async () => {
 // Reflection: The tests for joining and leaving study groups are well-structured and cover 
 // various scenarios; they provide comprehensive coverage of the join and leave
 // functionality in the StudyGroupsTab component.
+
+//GenAI prompt: "Write tests for the StudyGroupsTab component that cover showing 
+// and hiding a study group’s members."
+// genAI response:
+test('Show members lists a group’s members, and Hide members closes the list', async () => {
+  mockStudyGroups({
+    groups: [group({ member_count: 2 })],
+    routes: {
+      'GET /api/classes/7/study-groups/3': () =>
+        json(200, {
+          group: {
+            ...group({ member_count: 2 }),
+            members: [
+              { id: 5, username: 'sam_lee', display_name: 'Sam Lee', joined_at: '2026-12-01T10:00:00.000Z' },
+              { id: 2, username: 'alex_kim', display_name: null, joined_at: '2026-12-02T10:00:00.000Z' },
+            ],
+          },
+        }),
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+
+  const members = await screen.findByRole('region', { name: 'Members' })
+  expect(within(members).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Sam Lee (sam_lee)', 'alex_kim'])
+
+  await user.click(screen.getByRole('button', { name: 'Hide members' }))
+  expect(screen.queryByRole('region', { name: 'Members' })).toBeNull()
+})
+
+test('shows the server error when the members cannot load', async () => {
+  mockStudyGroups({
+    groups: [group({})],
+    routes: { 'GET /api/classes/7/study-groups/3': () => json(500, { error: 'Could not get study group' }) },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+
+  expect(await screen.findByText('Could not get study group')).toBeTruthy()
+})
+
+//genAI response ends
+// Reflection: The tests for showing and hiding a study group's members are well-implemented.

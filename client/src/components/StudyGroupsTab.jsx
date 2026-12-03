@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createStudyGroup, getStudyGroups, joinStudyGroup, leaveStudyGroup } from '../api/studyGroups.js'
 import StudyGroupForm from './StudyGroupForm.jsx'
+import StudyGroupMembers from './StudyGroupMembers.jsx'
 import './StudyGroupsTab.css'
 
 // "1 member", "3 members", or "3 of 5 members" when the group has a size limit.
@@ -23,6 +24,8 @@ function StudyGroupsTab({ classId, isTeacher }) {
   // What the last join or leave did, or why it failed. Shown above the list.
   const [message, setMessage] = useState('')
   const [actionError, setActionError] = useState('')
+  // The group whose members are showing, or null. One at a time.
+  const [openGroupId, setOpenGroupId] = useState(null)
 
   useEffect(() => {
     let ignore = false // stops state updates if the tab closes mid-request
@@ -127,6 +130,13 @@ function StudyGroupsTab({ classId, isTeacher }) {
           </p>
 
           <div className="study-group-card-buttons">
+            <button
+              type="button"
+              aria-expanded={openGroupId === group.id}
+              onClick={() => setOpenGroupId(openGroupId === group.id ? null : group.id)}
+            >
+              {openGroupId === group.id ? 'Hide members' : 'Show members'}
+            </button>
             {!isTeacher &&
               (group.teacher_made ? (
                 <span className="study-group-note">Your teacher adds students to this group.</span>
@@ -140,6 +150,8 @@ function StudyGroupsTab({ classId, isTeacher }) {
                 </button>
               ))}
           </div>
+
+          {openGroupId === group.id && <StudyGroupMembers classId={classId} groupId={group.id} reloadKey={reloadCount} />}
         </article>
       ))}
     </div>
