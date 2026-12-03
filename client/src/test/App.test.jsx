@@ -21,6 +21,8 @@ const responses = {
   '/api/classes/7/assignments/3': {
     assignment: { id: 3, class_id: 7, title: 'Lab 1', due_date: null, points_possible: 10 },
   },
+  '/api/classes/7/students': { students: [] },
+  '/api/classes/7/assignments/3/submissions': { submissions: [] },
 }
 
 beforeEach(() => {
