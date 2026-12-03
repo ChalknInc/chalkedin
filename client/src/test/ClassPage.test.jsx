@@ -66,16 +66,17 @@ function tabNames() {
   return screen.getAllByRole('tab').map((tab) => tab.textContent)
 }
 
-test('a teacher sees all four tabs and starts on Students', async () => {
+test('a teacher sees all five tabs and starts on Students', async () => {
   mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
     'GET /api/classes/7/students': () => json(200, { students: [] }),
+    'GET /api/classes/7/study-groups': () => json(200, { groups: [] }),
   })
   renderClassPage()
 
   expect(await screen.findByRole('heading', { name: 'CS 35L' })).toBeTruthy()
-  expect(screen.getByText(/^Taught by/).textContent).toBe('Taught by Ms. Rivera')
-  expect(tabNames()).toEqual(['Students', 'Assignments', 'Announcements', 'Feedback'])
+  expect(screen.getByText('Taught by Ms. Rivera')).toBeTruthy()
+  expect(tabNames()).toEqual(['Students', 'Assignments', 'Announcements', 'Feedback', 'Study groups'])
   expect(screen.getByRole('tab', { name: 'Students' }).getAttribute('aria-selected')).toBe('true')
   expect(await screen.findByText('No students in this class yet.')).toBeTruthy()
 })
@@ -89,7 +90,7 @@ test('a student has no Students tab, even when the address asks for it', async (
   renderClassPage('?tab=students')
 
   await screen.findByRole('heading', { name: 'CS 35L' })
-  expect(tabNames()).toEqual(['Assignments', 'Announcements', 'Feedback'])
+  expect(tabNames()).toEqual(['Assignments', 'Announcements', 'Feedback', 'Study groups'])
   expect(await screen.findByText('No assignments yet.')).toBeTruthy()
 })
 
@@ -471,7 +472,7 @@ test('clicking a class on the teacher dashboard opens its class page', async () 
   await user.click(await screen.findByRole('link', { name: 'CS 35L' }))
 
   expect(await screen.findByRole('heading', { level: 1, name: 'CS 35L' })).toBeTruthy()
-  expect(tabNames()).toEqual(['Students', 'Assignments', 'Announcements', 'Feedback'])
+  expect(tabNames()).toEqual(['Students', 'Assignments', 'Announcements', 'Feedback', 'Study groups'])
 })
 
 test('a due date is sent as 11:59 PM that day in local time', async () => {
