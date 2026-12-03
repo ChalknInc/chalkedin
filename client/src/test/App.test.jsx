@@ -18,6 +18,9 @@ const responses = {
   '/api/auth/me': { user: { id: 2, username: 'alex_kim', role: 'student' } },
   '/api/auth/profile': { profile: alexProfile },
   '/api/auth/profile/7': { profile: riveraProfile },
+  '/api/classes/7/assignments/3': {
+    assignment: { id: 3, class_id: 7, title: 'Lab 1', due_date: null, points_possible: 10 },
+  },
 }
 
 beforeEach(() => {
@@ -53,6 +56,12 @@ test('/profile/:userId shows that user\'s profile', async () => {
   openAppAt('/profile/7')
 
   expect(await screen.findByRole('heading', { name: 'Ms. Rivera' })).toBeTruthy()
+})
+
+test('/classes/:classId/assignments/:assignmentId shows the grading page for that assignment', async () => {
+  openAppAt('/classes/7/assignments/3')
+
+  expect(await screen.findByRole('heading', { name: 'Lab 1', level: 1 })).toBeTruthy()
 })
 
 test('/profile?setup=1, where signup sends new users, shows profile setup', async () => {
