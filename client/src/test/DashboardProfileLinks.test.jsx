@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App.jsx'
-import StudentDashboard from '../pages/StudentDashboard.jsx'
-import TeacherDashboard from '../pages/TeacherDashboard.jsx'
 
 afterEach(() => {
   cleanup()
@@ -31,23 +29,6 @@ function logInAs(user, profile = {}) {
 }
 
 const alex = { id: 2, username: 'alex_kim', role: 'student' }
-const rivera = { id: 7, username: 'ms_rivera', role: 'teacher', teacher_active: true }
-
-test('the teacher dashboard header links to your profile', async () => {
-  logInAs(rivera)
-  render(<MemoryRouter><TeacherDashboard /></MemoryRouter>)
-
-  const link = await screen.findByRole('link', { name: 'My profile' })
-  expect(link.getAttribute('href')).toBe('/profile')
-})
-
-test('the student dashboard header links to your profile', async () => {
-  logInAs(alex)
-  render(<MemoryRouter><StudentDashboard /></MemoryRouter>)
-
-  const link = await screen.findByRole('link', { name: 'My profile' })
-  expect(link.getAttribute('href')).toBe('/profile')
-})
 
 test('clicking "My profile" on the dashboard opens your profile', async () => {
   const user = userEvent.setup()
@@ -58,7 +39,8 @@ test('clicking "My profile" on the dashboard opens your profile', async () => {
     </MemoryRouter>,
   )
 
-  await user.click(await screen.findByRole('link', { name: 'My profile' }))
+  const nav = await screen.findByRole('navigation', { name: 'Main' })
+  await user.click(await within(nav).findByRole('link', { name: 'My profile' }))
 
   expect(await screen.findByRole('heading', { name: 'Alex Kim' })).toBeTruthy()
 })

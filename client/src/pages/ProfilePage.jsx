@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { getCurrentUser, getMyProfile, getUserProfile } from '../api/auth.js'
 import EditProfileForm from '../components/EditProfileForm.jsx'
 import './ProfilePage.css'
@@ -103,17 +103,10 @@ function ProfilePage() {
   }
 
   const visibleFields = PROFILE_FIELDS.filter(({ key }) => isOwnProfile || profile[key])
-  // The role of whoever is looking at the page, so "Back to dashboard" goes to their own
-  // dashboard (a student viewing a teacher's profile goes back to the student dashboard).
-  // Unknown if we couldn't tell who is logged in, and then the link is hidden.
-  const viewerRole = userId === undefined ? profile.role : currentUser?.role
 
   return (
     <div className="profile-page">
       <main className="profile-page-main">
-        {viewerRole && !isSetup && (
-          <Link className="profile-page-back" to={dashboardPath(viewerRole)}>Back to dashboard</Link>
-        )}
         <h1>{profile.display_name || profile.username}</h1>
         <p className="profile-page-subtitle">
           <span>@{profile.username}</span>
