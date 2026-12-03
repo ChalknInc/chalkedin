@@ -216,14 +216,16 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/api-tester" element={<ApiTester />} />
-      <Route element={<AppLayout />} />
-      <Route path="/home" element={<HomePlaceholder />} />
-      <Route path="/dashboard" element={<StudentDashboard />} />
-      <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
-      <Route path="/classes/:classId/grades" element={<StudentGradesPage />} />
-      <Route path="/classes/:classId" element={<ClassPage />} />
-      <Route path="/profile" element={<ProfilePage />} />
-      <Route path="/profile/:userId" element={<ProfilePage />} />
+      <Route element={<AppLayout />}>
+        <Route path="/home" element={<HomePlaceholder />} />
+        <Route path="/dashboard" element={<StudentDashboard />} />
+        <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
+        <Route path="/classes/:classId/grades" element={<StudentGradesPage />} />
+        <Route path="/classes/:classId/announcements" element={<AnnouncementsPage />} />
+        <Route path="/classes/:classId" element={<ClassPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+      </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )
