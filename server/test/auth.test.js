@@ -49,17 +49,10 @@ test('register creates an account with a default role of student', async () => {
   assert.ok(cookieFrom(res), 'expected a session cookie to be set');
 });
 
-test('register accepts an explicit teacher role', async () => {
-  const username = registeredUsername(randomUsername());
-  const res = await register(username, 'testpass123', 'teacher');
+test('register ignores a role, so every new account is a student', async () => {
+  const res = await register(registeredUsername(randomUsername()), 'testpass123', 'teacher');
   assert.equal(res.status, 201);
-  const data = await res.json();
-  assert.equal(data.user.role, 'teacher');
-});
-
-test('register rejects an invalid role', async () => {
-  const res = await register(randomUsername(), 'testpass123', 'admin');
-  assert.equal(res.status, 400);
+  assert.equal((await res.json()).user.role, 'student');
 });
 
 test('register rejects a duplicate username', async () => {

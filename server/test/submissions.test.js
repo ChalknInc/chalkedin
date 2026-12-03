@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { randomUsername, startServer, cookieFrom, pool } = require('./helpers');
+const { randomUsername, startServer, cookieFrom, makeTeacher, pool } = require('./helpers');
 
 const server = startServer();
 let baseUrl;
@@ -45,9 +45,9 @@ async function registerAndLogin(role) {
   const res = await fetch(`${baseUrl}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password: 'testpass123', role }),
+    body: JSON.stringify({ username, password: 'testpass123' }),
   });
-  return { username, cookie: cookieFrom(res) };
+  return { username, cookie: role === 'teacher' ? await makeTeacher(baseUrl, username) : cookieFrom(res) };
 }
 
 // A teacher with one class, one enrolled student and one 100-point assignment

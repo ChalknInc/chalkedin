@@ -8,22 +8,20 @@ const router = express.Router();
 
 const SALT_ROUNDS = 10;
 const DUPLICATE_ENTRY = 'ER_DUP_ENTRY';
-const ROLES = ['student', 'teacher'];
 // Letters, numbers, underscores, dots and hyphens only, like "alex_kim" or "alex.kim". No spaces or other symbols.
 const USERNAME_PATTERN = /^[A-Za-z0-9_.-]+$/;
 
 // Pulls the credential fields out of a request body and trims the username.
 function readCredentials(body) {
-  const { username, password, role } = body ?? {};
+  const { username, password } = body ?? {};
   return {
     username: typeof username === 'string' ? username.trim() : username,
     password,
-    role,
   };
 }
 
 // Returns an error message if the signup fields are invalid, otherwise null.
-function validateCredentials(username, password, role) {
+function validateCredentials(username, password) {
   if (typeof username !== 'string' || typeof password !== 'string') {
     return 'Username and password are required';
   }
@@ -36,17 +34,14 @@ function validateCredentials(username, password, role) {
   if (password.length < 8) {
     return 'Password must be at least 8 characters';
   }
-  if (role !== undefined && !ROLES.includes(role)) {
-    return 'Role must be "student" or "teacher"';
-  }
   return null;
 }
 
-// Creates an account and logs the user in.
+// Creates a student account and logs the user in. Users become teachers with a teacher code.
 router.post('/register', async (req, res) => {
-  const { username, password, role } = readCredentials(req.body);
+  const { username, password } = readCredentials(req.body);
 
-  const validationError = validateCredentials(username, password, role);
+  const validationError = validateCredentials(username, password);
   if (validationError) {
     return res.status(400).json({ error: validationError });
   }
@@ -54,8 +49,8 @@ router.post('/register', async (req, res) => {
   try {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const [result] = await pool.execute(
-      'insert into users (username, password_hash, role) values (?, ?, ?)',
-      [username, passwordHash, role ?? 'student']
+      "insert into users (username, password_hash, role) values (?, ?, 'student')",
+      [username, passwordHash]
     );
     const [rows] = await pool.execute(
       'select id, username, role, created_at from users where id = ?',
