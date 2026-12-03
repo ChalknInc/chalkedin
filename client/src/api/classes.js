@@ -1,3 +1,5 @@
+import { request } from './request.js'
+
 // Gets the classes the logged-in student is enrolled in.
 // Each class has id, name, teacher_username, teacher_display_name and enrolled_at.
 export async function getEnrolledClasses() {
@@ -23,11 +25,14 @@ export async function getTaughtClasses() {
 // Gets one class the logged-in user teaches or is enrolled in.
 // Returns { class, my_role }: class has id, name, teacher_id, created_at, teacher_username
 // and teacher_display_name; my_role is 'teacher' or 'student'.
+// The error it throws has the response's status, so 401 (not logged in) can be told apart.
 export async function getClass(classId) {
   const res = await fetch(`/api/classes/${encodeURIComponent(classId)}`)
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    throw new Error(data.error ?? `Could not get class (${res.status})`)
+    const err = new Error(data.error ?? `Could not get class (${res.status})`)
+    err.status = res.status
+    throw err
   }
   return data
 }
@@ -68,4 +73,27 @@ export async function getAssignments(classId) {
 export async function getMySubmissions(classId) {
   const data = await getJson(`/api/classes/${encodeURIComponent(classId)}/my-submissions`, 'Could not get your grades')
   return data.submissions
+}
+
+// Joins the class with this join code. Students only. Returns the class ({ id, name }).
+export async function joinClass(joinCode) {
+  const data = await request('/api/classes/join', { method: 'POST', body: { join_code: joinCode } })
+  return data.class
+}
+
+// Gets the class's students, sorted by username. Teacher of the class only.
+export async function getStudents(classId) {
+  const data = await request(`/api/classes/${classId}/students`)
+  return data.students
+}
+
+// Gets the class's students whose username or display name contains the query. Teacher of the class only.
+export async function searchStudents(classId, query) {
+  const data = await request(`/api/classes/${classId}/students/search?q=${encodeURIComponent(query)}`)
+  return data.students
+}
+
+// Adds a student to the class by username. Teacher of the class only.
+export function addStudent(classId, username) {
+  return request(`/api/classes/${classId}/students`, { method: 'POST', body: { username } })
 }

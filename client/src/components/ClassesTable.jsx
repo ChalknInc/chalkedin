@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import './ClassesTable.css'
 
 // Formats a date from the server, e.g. "Nov 7, 2026".
@@ -6,6 +7,7 @@ function formatDate(value) {
 }
 
 // Shows a student's classes as a table, like Canvas's "All Courses" page.
+// Each class name links to its class page, so this must be rendered inside a router.
 function ClassesTable({ classes }) {
   if (classes.length === 0) {
     return <p className="classes-table-empty">You are not enrolled in any classes yet.</p>
@@ -24,7 +26,9 @@ function ClassesTable({ classes }) {
       <tbody>
         {classes.map((course) => (
           <tr key={course.id}>
-            <td>{course.name}</td>
+            <td>
+              <Link to={`/classes/${course.id}`}>{course.name}</Link>
+            </td>
             <td>{course.teacher_display_name || course.teacher_username}</td>
             <td>Student</td>
             <td>{formatDate(course.enrolled_at)}</td>

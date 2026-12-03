@@ -1,0 +1,72 @@
+/* Wireframe layout: gray boxes and borders only. */
+.class-page {
+  font-family: system-ui, sans-serif;
+  color: #222;
+}
+
+.class-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  border-bottom: 1px solid #999;
+  background: #f0f0f0;
+}
+
+.class-page-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.class-page-main h1 {
+  margin: 0;
+}
+
+.class-page-teacher {
+  margin: 4px 0 16px;
+  color: #555;
+}
+
+.class-page-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #999;
+}
+
+.class-page-tab {
+  padding: 8px 16px;
+  border: 1px solid #999;
+  border-bottom: none;
+  background: #eee;
+  font: inherit;
+  cursor: pointer;
+}
+
+.class-page-tab-active {
+  background: #fff;
+  font-weight: 600;
+  margin-bottom: -1px;
+  padding-bottom: 9px;
+}
+
+.class-page-panel {
+  padding-top: 16px;
+}
+
+.class-page-message {
+  padding: 24px;
+  font-family: system-ui, sans-serif;
+}
+
+.class-page-error {
+  border: 1px solid #999;
+  padding: 12px;
+  background: #fafafa;
+}
+
+.class-page-placeholder {
+  border: 1px dashed #999;
+  padding: 16px;
+  color: #555;
+}

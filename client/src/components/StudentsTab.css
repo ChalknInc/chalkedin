@@ -1,0 +1,62 @@
+/* Wireframe styling: plain borders, no colors yet. */
+.students-tab label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.students-tab-add {
+  border: 1px solid #999;
+  padding: 12px;
+  margin-bottom: 16px;
+  background: #fafafa;
+}
+
+.students-tab-row {
+  display: flex;
+  gap: 8px;
+}
+
+.students-tab-row input,
+.students-tab-search {
+  flex: 1;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.students-tab-search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+}
+
+.students-tab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.students-tab-table th,
+.students-tab-table td {
+  border: 1px solid #999;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.students-tab-table th {
+  background: #eee;
+}
+
+.students-tab-empty {
+  border: 1px dashed #999;
+  padding: 16px;
+  color: #555;
+}
+
+.students-tab-error {
+  color: #a00;
+}
+
+.students-tab-success {
+  color: #060;
+}
