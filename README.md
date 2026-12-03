@@ -78,7 +78,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
 | GET    | `/api/auth/me`       | Returns the logged-in user with `role` and `teacher_active`, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
-| POST   | `/api/teachers/activate` | Activates the logged-in teacher with a one-time code. Body: `{ "key" }`. Codes expire 48 hours after they are made. 403 for students, 404 if the code is invalid, used or expired, 409 if already active |
+| POST   | `/api/teachers/activate` | Activates the logged-in teacher with a one-time code. Body: `{ "key" }`. Codes expire 24 hours after they are made. 403 for students, 404 if the code is invalid, used or expired, 409 if already active |
 | POST   | `/api/teachers/codes` | Active teachers only. Creates a one-time teacher code and returns `{ code }`. 403 if not an active teacher |
 | POST   | `/api/classes`       | Active teachers only. Creates a class and returns it with a join code. Body: `{ "name" }` |
 | GET    | `/api/classes`       | Gets the classes the user teaches |

@@ -23,7 +23,7 @@ async function activateTeacher(req, res) {
   try {
     await conn.beginTransaction();
     const [result] = await conn.execute(
-      'update teacher_codes set used_by = ?, used_at = current_timestamp where code = ? and used_by is null and created_at > now() - interval 48 hour',
+      'update teacher_codes set used_by = ?, used_at = current_timestamp where code = ? and used_by is null and created_at > now() - interval 24 hour',
       [req.user.id, key.trim().toUpperCase()]
     );
     if (result.affectedRows === 0) {
