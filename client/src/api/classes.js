@@ -68,6 +68,18 @@ export async function getAssignments(classId) {
   return data.assignments
 }
 
+// Gets a class's announcements, newest first. Each has id, title (null if it has none),
+// body, created_at, updated_at (null unless edited), author_username and author_display_name.
+export async function getAnnouncements(classId) {
+  const data = await getJson(`/api/classes/${encodeURIComponent(classId)}/announcements`, 'Could not get announcements')
+  return data.announcements
+}
+
+// Posts an announcement to the class. Teacher of the class only. The title is optional.
+export function createAnnouncement(classId, title, body) {
+  return request(`/api/classes/${classId}/announcements`, { method: 'POST', body: { title, body } })
+}
+
 // Gets the logged-in student's submissions in a class.
 // Each has assignment_id, score (null until graded) and feedback.
 export async function getMySubmissions(classId) {
