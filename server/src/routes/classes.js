@@ -160,13 +160,20 @@ async function getClass(req, res) {
 }
 router.get('/:classId', members, getClass);
 
-// DELETE route that lets students leave a class
+// DELETE route that lets students leave a class and its study groups
 async function leaveClass(req, res) {
+  const connection = await pool.getConnection();
   try {
-    await pool.execute('delete from enrollments where class_id = ? and student_id = ?', [req.params.classId, req.user.id]);
+    await connection.beginTransaction();
+    await connection.execute('delete from enrollments where class_id = ? and student_id = ?', [req.params.classId, req.user.id]);
+    await removeFromClassGroups(connection, req.params.classId, req.user.id);
+    await connection.commit();
     res.json({ left: true });
   } catch {
+    await connection.rollback();
     res.status(500).json({ error: 'Could not leave class' });
+  } finally {
+    connection.release();
   }
 }
 router.delete('/:classId/enrollment', students, leaveClass);
