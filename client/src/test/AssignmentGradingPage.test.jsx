@@ -59,11 +59,11 @@ const submissions = [
 
 // The fake API for the grading page of assignment 3. Pass fields to change the assignment,
 // or `routes` to add or replace responses.
-function gradingApi({ assignmentFields = {}, students = roster, routes = {} } = {}) {
+function gradingApi({ assignmentFields = {}, students = roster, studentSubmissions = submissions, routes = {} } = {}) {
   return mockApi({
     'GET /api/classes/7/assignments/3': () => json(200, { assignment: { ...assignment, ...assignmentFields } }),
     'GET /api/classes/7/students': () => json(200, { students }),
-    'GET /api/classes/7/assignments/3/submissions': () => json(200, { submissions }),
+    'GET /api/classes/7/assignments/3/submissions': () => json(200, { submissions: studentSubmissions }),
     ...routes,
   })
 }
@@ -196,6 +196,66 @@ test('says so when no students are in the class', async () => {
 
   expect(await screen.findByText('No students in this class yet.')).toBeTruthy()
   expect(screen.queryByRole('table')).toBeNull()
+})
+
+test('only students who turned something in have a View button', async () => {
+  gradingApi()
+  renderPages('/classes/7/assignments/3')
+
+  expect(within(await findStudentRow('bea_lopez')).getByRole('button', { name: 'View' })).toBeTruthy()
+  expect(within(await findStudentRow('cy_park')).queryByRole('button', { name: 'View' })).toBeNull()
+})
+
+test("clicking View shows the student's submission", async () => {
+  gradingApi()
+  const user = userEvent.setup()
+  renderPages('/classes/7/assignments/3')
+
+  await user.click(within(await findStudentRow('bea_lopez')).getByRole('button', { name: 'View' }))
+
+  const panel = screen.getByRole('region', { name: 'Submission from bea_lopez' })
+  expect(within(panel).getByText('Bea answer')).toBeTruthy()
+  const submittedAt = new Date('2026-12-02T08:00:00.000Z').toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  expect(within(panel).getByText(`Submitted ${submittedAt}`)).toBeTruthy()
+  expect(within(panel).getByText('Not graded yet')).toBeTruthy()
+})
+
+test('a graded submission shows its score and feedback', async () => {
+  gradingApi({ studentSubmissions: [{ ...submissions[0], feedback: 'Nice work' }, submissions[1]] })
+  const user = userEvent.setup()
+  renderPages('/classes/7/assignments/3')
+
+  await user.click(within(await findStudentRow('alex_kim')).getByRole('button', { name: 'View' }))
+
+  const panel = screen.getByRole('region', { name: 'Submission from alex_kim' })
+  expect(within(panel).getByText('My answer')).toBeTruthy()
+  expect(within(panel).getByText('Score: 9 / 10')).toBeTruthy()
+  expect(within(panel).getByText('Feedback: Nice work')).toBeTruthy()
+})
+
+test('clicking View on another student switches to their submission', async () => {
+  gradingApi()
+  const user = userEvent.setup()
+  renderPages('/classes/7/assignments/3')
+
+  await user.click(within(await findStudentRow('alex_kim')).getByRole('button', { name: 'View' }))
+  await user.click(within(await findStudentRow('bea_lopez')).getByRole('button', { name: 'View' }))
+
+  expect(screen.getByRole('region', { name: 'Submission from bea_lopez' })).toBeTruthy()
+  expect(screen.queryByRole('region', { name: 'Submission from alex_kim' })).toBeNull()
+  expect(screen.queryByText('My answer')).toBeNull()
+})
+
+test('Close hides the submission', async () => {
+  gradingApi()
+  const user = userEvent.setup()
+  renderPages('/classes/7/assignments/3')
+
+  await user.click(within(await findStudentRow('bea_lopez')).getByRole('button', { name: 'View' }))
+  await user.click(screen.getByRole('button', { name: 'Close' }))
+
+  expect(screen.queryByRole('region', { name: 'Submission from bea_lopez' })).toBeNull()
+  expect(screen.queryByText('Bea answer')).toBeNull()
 })
 
 test('shows the server error when the submissions cannot be loaded', async () => {
