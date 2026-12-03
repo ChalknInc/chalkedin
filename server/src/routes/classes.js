@@ -15,6 +15,7 @@ const ISO_DATE = /^\d{4}[-]\d{2}[-]\d{2}$/;
 const ISO_DATETIME = /^\d{4}[-]\d{2}[-]\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
 const MAX_SEARCH_LENGTH = 100;
+const MAX_CLASS_NAME_LENGTH = 100;
 
 // Turns the ?q= search text into a LIKE pattern, or returns null if it's missing or too long.
 // % and _ are escaped so they're searched for as plain characters instead of matching anything.
@@ -33,6 +34,9 @@ async function createClass(req, res) {
   const name = req.body?.name;
   if (typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ error: 'Class name is required' });
+  }
+  if (name.trim().length > MAX_CLASS_NAME_LENGTH) {
+    return res.status(400).json({ error: `Class name must be at most ${MAX_CLASS_NAME_LENGTH} characters` });
   }
   const trimmedName = name.trim();
   try{
@@ -183,6 +187,9 @@ async function renameClass(req, res) {
   const name = req.body?.name;
   if (typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ error: 'Class name is required' });
+  }
+  if (name.trim().length > MAX_CLASS_NAME_LENGTH) {
+    return res.status(400).json({ error: `Class name must be at most ${MAX_CLASS_NAME_LENGTH} characters` });
   }
   try {
     await pool.execute('update classes set name = ? where id = ?', [name.trim(), req.params.classId]);

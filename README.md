@@ -73,13 +73,13 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
 | GET    | `/api/auth/me`       | Returns the logged-in user, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
-| POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }` |
+| POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }`, up to 100 characters |
 | GET    | `/api/classes`       | Gets the classes the user teaches |
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
 | GET    | `/api/classes/todo`  | Students only. Gets every assignment in the student's classes, soonest due first (no due date last), each with a `status`: `graded`, `submitted`, `missing` (past due, not turned in) or `to_do` |
 | POST   | `/api/classes/join`  | Students only. Joins a class with its join code. Body: `{ "join_code" }`. 404 if no class has that code, 409 if already in it |
 | GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
-| PUT    | `/api/classes/:classId` | Role restricted to class teacher. Renames the class. Body: `{ "name" }`. 409 if you already have a class with that name |
+| PUT    | `/api/classes/:classId` | Role restricted to class teacher. Renames the class. Body: `{ "name" }`, up to 100 characters. 409 if you already have a class with that name |
 | DELETE | `/api/classes/:classId` | Role restricted to class teacher. Deletes the class. 409 if it still has students or content |
 | DELETE | `/api/classes/:classId/enrollment` | Role restricted to class students. Leaves the class |
 | POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. 404 if no student has that username, 409 if they're already in the class |
