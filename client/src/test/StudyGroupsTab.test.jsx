@@ -9,6 +9,7 @@
 // GenAI response
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import ClassPage from '../pages/ClassPage.jsx'
 
@@ -133,3 +134,81 @@ test('shows the server error when the groups cannot load', async () => {
 //and displaying server errors. The use of mock API responses and the testing-library utilities 
 //ensures that the component's behavior is accurately tested in isolation. Overall, the tests 
 //are well-structured and provide good coverage for the component's functionality.
+
+//GenAI prompt: "Write tests for the StudyGroupsTab component that cover creating a new study group,
+//checking the form validation, handling server errors, and displaying teacher-specific messages."
+
+// GenAI response:
+test('a student makes a study group and it shows in the list', async () => {
+  let groups = []
+  const fetchMock = mockStudyGroups({
+    groups: () => groups,
+    routes: {
+      'POST /api/classes/7/study-groups': () => {
+        groups = [group({ id: 9, name: 'Lab buddies', owner_username: 'alex_kim', owner_display_name: null, is_member: true, max_members: 4 })]
+        return json(201, { id: 9 })
+      },
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(await screen.findByRole('button', { name: 'New study group' }))
+  await user.type(screen.getByLabelText('Name'), '  Lab buddies ')
+  await user.type(screen.getByLabelText('Max members (optional)'), '4')
+  await user.click(screen.getByRole('button', { name: 'Create' }))
+
+  expect(within(await screen.findByRole('article', { name: 'Lab buddies' })).getByText('You’re in this group')).toBeTruthy()
+  expect(screen.queryByLabelText('Name')).toBeNull()
+  const postCall = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST')
+  expect(JSON.parse(postCall[1].body)).toEqual({ name: 'Lab buddies', description: '', max_members: 4 })
+})
+
+test('the form checks the name and size limit before sending', async () => {
+  const fetchMock = mockStudyGroups({})
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(await screen.findByRole('button', { name: 'New study group' }))
+  await user.click(screen.getByRole('button', { name: 'Create' }))
+  expect(screen.getByRole('alert').textContent).toBe('Name is required.')
+
+  await user.type(screen.getByLabelText('Name'), 'Lab buddies')
+  await user.type(screen.getByLabelText('Max members (optional)'), '1')
+  await user.click(screen.getByRole('button', { name: 'Create' }))
+  expect(screen.getByRole('alert').textContent).toBe('Max members must be a whole number from 2 to 50, or blank for no limit.')
+  expect(fetchMock.mock.calls.some(([, options]) => options?.method === 'POST')).toBe(false)
+})
+
+test('a refused group shows the server error and keeps the form open', async () => {
+  mockStudyGroups({
+    routes: {
+      'POST /api/classes/7/study-groups': () => json(409, { error: 'This class already has a study group with that name' }),
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(await screen.findByRole('button', { name: 'New study group' }))
+  await user.type(screen.getByLabelText('Name'), 'Midterm prep')
+  await user.click(screen.getByRole('button', { name: 'Create' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe('This class already has a study group with that name')
+  expect(screen.getByLabelText('Name').value).toBe('Midterm prep')
+})
+
+test('a teacher is told students can’t join or leave the groups they make', async () => {
+  mockStudyGroups({ me: rivera })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(await screen.findByRole('button', { name: 'New study group' }))
+  expect(screen.getByText('Students can’t join or leave a group you make. You add them yourself.')).toBeTruthy()
+})
+//genAI response ends
+// Reflection: The additional tests for the StudyGroupsTab component effectively cover the 
+// creation of new study groups, form validation, handling server errors, and displaying 
+// teacher-specific messages. The tests simulate user interactions and verify that the component
+// behaves as expected in various scenarios. Overall, these tests provide comprehensive coverage 
+// of the component's functionality and ensure that it handles both successful and error cases 
+// appropriately.

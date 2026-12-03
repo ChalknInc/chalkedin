@@ -43,3 +43,43 @@
 .study-groups-tab-error {
   color: #a00;
 }
+
+.study-groups-tab-new {
+  margin-bottom: 16px;
+}
+
+.study-group-form {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: #fafafa;
+}
+
+.study-group-form h3 {
+  margin-top: 0;
+}
+
+.study-group-form label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+
+.study-group-form input,
+.study-group-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.study-group-form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.study-group-note {
+  font-size: 14px;
+  color: #555;
+}
