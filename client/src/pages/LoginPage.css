@@ -1,5 +1,5 @@
 /* [GenAI Use] Prompt: "Add some CSS to match the style of the student dashboard"
-[GenAI Use] LLM Response Start*/
+[GenAI Use] LLM Response Start */
 /* Wireframe layout to match the student dashboard: gray boxes and borders only. */
 .login-page {
   font-family: system-ui, sans-serif;
@@ -42,4 +42,4 @@
   margin-right: 8px;
 }
 /* [GenAI Use] LLM Response End
-// [GenAI Use] Reflection: Just some styling to make the login page nicer looking
+// [GenAI Use] Reflection: Just some styling to make the login page nicer looking */

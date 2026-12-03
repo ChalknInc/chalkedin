@@ -1,4 +1,4 @@
-/* [GenAI Use] Prompt: "Role: algorithms expert proficient in NodeJS. Context: My app helps users navigate within a graph of locations. Task: Implement Dijstra's shortest path algorithm. Criteria: Smallest possible NodeJS implementation."
+/* [GenAI Use] Prompt: "Add some CSS to match the style of the student dashboard"
 // [GenAI Use] LLM Response Start*/
 /* Wireframe layout to match the student dashboard: gray boxes and borders only. */
 .signup-page {
@@ -46,4 +46,4 @@
   font: inherit;
 }
 /* [GenAI Use] LLM Response End
-// [GenAI Use] Reflection: Just some styling to make the login page nicer looking
+// [GenAI Use] Reflection: Just some styling to make the login page nicer looking */
