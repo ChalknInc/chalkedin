@@ -77,11 +77,6 @@ function ClassPage() {
 
   return (
     <div className="class-page">
-      <header className="class-page-header">
-        <Link to={isTeacher ? '/teacher-dashboard' : '/dashboard'}>&larr; Dashboard</Link>
-        <span>{isTeacher ? 'Teacher' : 'Student'}</span>
-      </header>
-
       <main className="class-page-main">
         <h1>{course.name}</h1>
         <p className="class-page-teacher">Taught by {course.teacher_display_name || course.teacher_username}</p>

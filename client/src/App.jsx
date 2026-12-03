@@ -7,6 +7,7 @@ import StudentDashboard from './pages/StudentDashboard.jsx'
 import StudentGradesPage from './pages/StudentGradesPage.jsx'
 import TeacherDashboard from './pages/TeacherDashboard.jsx'
 import ClassPage from './pages/ClassPage.jsx'
+import AppLayout from './components/AppLayout.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
@@ -208,14 +209,16 @@ function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
-      <Route path="/home" element={<HomePlaceholder />} />
       <Route path="/api-tester" element={<ApiTester />} />
-      <Route path="/dashboard" element={<StudentDashboard />} />
-      <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
-      <Route path="/classes/:classId/grades" element={<StudentGradesPage />} />
-      <Route path="/classes/:classId" element={<ClassPage />} />
-      <Route path="/profile" element={<ProfilePage />} />
-      <Route path="/profile/:userId" element={<ProfilePage />} />
+      <Route element={<AppLayout />}>
+        <Route path="/home" element={<HomePlaceholder />} />
+        <Route path="/dashboard" element={<StudentDashboard />} />
+        <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
+        <Route path="/classes/:classId/grades" element={<StudentGradesPage />} />
+        <Route path="/classes/:classId" element={<ClassPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+      </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import App from '../App.jsx'
 
@@ -59,4 +59,17 @@ test('/profile?setup=1, where signup sends new users, shows profile setup', asyn
   openAppAt('/profile?setup=1')
 
   expect(await screen.findByText('Welcome! Tell us a bit about yourself.')).toBeTruthy()
+})
+
+test('logged-in pages show the nav bar', async () => {
+  openAppAt('/profile')
+
+  const nav = await screen.findByRole('navigation', { name: 'Main' })
+  expect(await within(nav).findByText('alex_kim')).toBeTruthy()
+})
+
+test('the login page has no nav bar', () => {
+  openAppAt('/login')
+
+  expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
 })

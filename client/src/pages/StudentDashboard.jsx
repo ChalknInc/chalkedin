@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { getCurrentUser } from '../api/auth.js'
 import { getEnrolledClasses } from '../api/classes.js'
 import ClassesTable from '../components/ClassesTable.jsx'
 import JoinClassForm from '../components/JoinClassForm.jsx'
 import './StudentDashboard.css'
 
-// The student's home page: a header and a table of their classes.
+// The student's home page: the join box and a table of their classes.
 function StudentDashboard() {
   const [user, setUser] = useState(null)
   const [classes, setClasses] = useState([])
@@ -60,15 +59,6 @@ function StudentDashboard() {
 
   return (
     <div className="student-dashboard">
-      <header className="student-dashboard-header">
-        <strong>ChalkedIn</strong>
-        {user && <span>Logged in as {user.username}</span>}
-        <nav className="student-dashboard-links">
-          <Link className="student-dashboard-link" to="/profile">My profile</Link>
-          <a className="student-dashboard-link" href="#">API tester</a>
-        </nav>
-      </header>
-
       <main className="student-dashboard-main">
         <h1>Dashboard</h1>
 
