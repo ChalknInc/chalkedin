@@ -74,7 +74,7 @@ test('a teacher sees all four tabs and starts on Students', async () => {
   renderClassPage()
 
   expect(await screen.findByRole('heading', { name: 'CS 35L' })).toBeTruthy()
-  expect(screen.getByText('Taught by Ms. Rivera')).toBeTruthy()
+  expect(screen.getByText(/^Taught by/).textContent).toBe('Taught by Ms. Rivera')
   expect(tabNames()).toEqual(['Students', 'Assignments', 'Announcements', 'Feedback'])
   expect(screen.getByRole('tab', { name: 'Students' }).getAttribute('aria-selected')).toBe('true')
   expect(await screen.findByText('No students in this class yet.')).toBeTruthy()
@@ -119,6 +119,39 @@ test('asks the user to log in when they are logged out', async () => {
   renderClassPage()
   expect(await screen.findByText('Not logged in')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login')
+})
+
+test("clicking the teacher's name in \"Taught by\" opens their profile", async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
+    'GET /api/classes/7/assignments': () => json(200, { assignments: [] }),
+    'GET /api/classes/7/my-submissions': () => json(200, { submissions: [] }),
+  })
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/classes/7']}>
+      <Routes>
+        <Route path="/classes/:classId" element={<ClassPage />} />
+        <Route path="/profile/:userId" element={<p>Profile page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+  const teacherLink = await screen.findByRole('link', { name: 'Ms. Rivera' })
+  expect(teacherLink.getAttribute('href')).toBe('/profile/1')
+  await user.click(teacherLink)
+  expect(await screen.findByText('Profile page')).toBeTruthy()
+})
+
+test('the "Taught by" link shows the username when the teacher has no display name', async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: { ...course, teacher_display_name: null }, my_role: 'teacher' }),
+    'GET /api/classes/7/students': () => json(200, { students: [] }),
+  })
+  renderClassPage()
+
+  const teacherLink = await screen.findByRole('link', { name: 'ms_rivera' })
+  expect(teacherLink.getAttribute('href')).toBe('/profile/1')
 })
 
 test('a teacher adds a student by username and the roster reloads', async () => {
