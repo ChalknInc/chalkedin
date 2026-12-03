@@ -1,4 +1,6 @@
-import { NavLink } from 'react-router'
+import { useState } from 'react'
+import { NavLink, useNavigate } from 'react-router'
+import { logout } from '../api/auth.js'
 import './NavBar.css'
 
 // The dashboard for a role: teachers have their own, everyone else uses the student one.
@@ -10,6 +12,20 @@ function dashboardPath(role) {
 // `user` is the logged-in user ({ username, role }), null if no one is logged in,
 // or undefined while that is still loading (then only the name shows).
 function NavBar({ user }) {
+  const navigate = useNavigate()
+  const [logoutError, setLogoutError] = useState('')
+
+  // Logs out, then goes to the login page. If that fails, stays and shows why next to the button.
+  async function handleLogout() {
+    setLogoutError('')
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (err) {
+      setLogoutError(err instanceof TypeError ? 'Could not reach the server' : err.message)
+    }
+  }
+
   if (user === undefined) {
     return (
       <nav className="navbar" aria-label="Main">
@@ -36,8 +52,8 @@ function NavBar({ user }) {
         <NavLink className="navbar-link" to="/profile" end>My profile</NavLink>
       </div>
       <span className="navbar-user">{user.username}</span>
-      {/* Does nothing yet as the logout request is being added on another branch. */}
-      <button type="button" className="navbar-button">Log out</button>
+      <button type="button" className="navbar-button" onClick={handleLogout}>Log out</button>
+      {logoutError && <span className="navbar-error" role="alert">{logoutError}</span>}
     </nav>
   )
 }
