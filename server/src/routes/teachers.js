@@ -1,6 +1,8 @@
 const express = require('express');
+const crypto = require('crypto');
 const pool = require('../db');
 const requireAuth = require('../middleware/requireAuth');
+const requireRole = require('../middleware/requireRole');
 const { setTokenCookie } = require('../token');
 
 const router = express.Router();
@@ -38,5 +40,17 @@ async function activateTeacher(req, res) {
   }
 }
 router.post('/activate', requireAuth, activateTeacher);
+
+// POST route that lets a teacher create a one-time code for another teacher
+async function createCode(req, res) {
+  const code = crypto.randomBytes(4).toString('hex').toUpperCase();
+  try {
+    await pool.execute('insert into teacher_codes (code) values (?)', [code]);
+    res.status(201).json({ code });
+  } catch {
+    res.status(500).json({ error: 'Could not create code' });
+  }
+}
+router.post('/codes', requireAuth, requireRole('teacher'), createCode);
 
 module.exports = router;
