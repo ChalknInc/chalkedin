@@ -258,6 +258,119 @@ test('Close hides the submission', async () => {
   expect(screen.queryByText('Bea answer')).toBeNull()
 })
 
+// Opens the grading page and the given student's submission. Returns the userEvent user.
+async function openSubmission(username) {
+  const user = userEvent.setup()
+  renderPages('/classes/7/assignments/3')
+  await user.click(within(await findStudentRow(username)).getByRole('button', { name: 'View' }))
+  return user
+}
+
+// Returns the grade requests the page sent, with their bodies parsed.
+function gradeRequests(fetchMock) {
+  return fetchMock.mock.calls
+    .filter(([url, options]) => url.endsWith('/grade') && options?.method === 'PUT')
+    .map(([url, options]) => ({ url, body: JSON.parse(options.body) }))
+}
+
+test('an ungraded submission has an empty grade form', async () => {
+  gradingApi()
+  await openSubmission('bea_lopez')
+
+  const panel = screen.getByRole('region', { name: 'Submission from bea_lopez' })
+  expect(within(panel).getByLabelText('Score (out of 10)').value).toBe('')
+  expect(within(panel).getByLabelText('Feedback').value).toBe('')
+  expect(within(panel).getByRole('button', { name: 'Save grade' })).toBeTruthy()
+})
+
+test('a graded submission opens with its score and feedback filled in', async () => {
+  gradingApi({ studentSubmissions: [{ ...submissions[0], feedback: 'Nice work' }, submissions[1]] })
+  await openSubmission('alex_kim')
+
+  expect(screen.getByLabelText('Score (out of 10)').value).toBe('9')
+  expect(screen.getByLabelText('Feedback').value).toBe('Nice work')
+})
+
+test('saving a grade sends it and updates the student\'s status', async () => {
+  let current = submissions
+  const fetchMock = gradingApi({
+    routes: {
+      'GET /api/classes/7/assignments/3/submissions': () => json(200, { submissions: current }),
+      'PUT /api/classes/7/assignments/3/submissions/12/grade': () => {
+        current = [
+          submissions[0],
+          { ...submissions[1], score: 8.5, feedback: 'Good start', graded_at: '2026-12-03T10:00:00.000Z' },
+        ]
+        return json(200, { graded: true })
+      },
+    },
+  })
+  const user = await openSubmission('bea_lopez')
+
+  await user.type(screen.getByLabelText('Score (out of 10)'), '8.5')
+  await user.type(screen.getByLabelText('Feedback'), 'Good start')
+  await user.click(screen.getByRole('button', { name: 'Save grade' }))
+
+  expect(await screen.findByText('Grade saved')).toBeTruthy()
+  expect(gradeRequests(fetchMock)).toEqual([
+    { url: '/api/classes/7/assignments/3/submissions/12/grade', body: { score: 8.5, feedback: 'Good start' } },
+  ])
+  expect(within(await findStudentRow('bea_lopez')).getByText('Graded (8.5 / 10)')).toBeTruthy()
+  expect(screen.getByText('Score: 8.5 / 10')).toBeTruthy()
+})
+
+test('an empty feedback box sends no feedback', async () => {
+  const fetchMock = gradingApi({
+    routes: { 'PUT /api/classes/7/assignments/3/submissions/12/grade': () => json(200, { graded: true }) },
+  })
+  const user = await openSubmission('bea_lopez')
+
+  await user.type(screen.getByLabelText('Score (out of 10)'), '10')
+  await user.click(screen.getByRole('button', { name: 'Save grade' }))
+
+  await screen.findByText('Grade saved')
+  expect(gradeRequests(fetchMock)[0].body).toEqual({ score: 10, feedback: null })
+})
+
+test('a score outside 0 to the assignment points is not sent', async () => {
+  const fetchMock = gradingApi()
+  const user = await openSubmission('bea_lopez')
+
+  await user.type(screen.getByLabelText('Score (out of 10)'), '11')
+  await user.click(screen.getByRole('button', { name: 'Save grade' }))
+
+  expect(screen.getByRole('alert').textContent).toBe('Enter a score from 0 to 10')
+  expect(gradeRequests(fetchMock)).toEqual([])
+})
+
+test('an empty score is not sent', async () => {
+  const fetchMock = gradingApi()
+  const user = await openSubmission('bea_lopez')
+
+  await user.click(screen.getByRole('button', { name: 'Save grade' }))
+
+  expect(screen.getByRole('alert').textContent).toBe('Enter a score from 0 to 10')
+  expect(gradeRequests(fetchMock)).toEqual([])
+})
+
+test('shows the server error when saving a grade fails, and keeps what was typed', async () => {
+  gradingApi({
+    routes: {
+      'PUT /api/classes/7/assignments/3/submissions/12/grade': () => json(400, { error: 'score must be a number from 0 to 10' }),
+    },
+  })
+  const user = await openSubmission('bea_lopez')
+
+  await user.type(screen.getByLabelText('Score (out of 10)'), '7')
+  await user.type(screen.getByLabelText('Feedback'), 'Almost')
+  await user.click(screen.getByRole('button', { name: 'Save grade' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe('score must be a number from 0 to 10')
+  expect(screen.getByLabelText('Score (out of 10)').value).toBe('7')
+  expect(screen.getByLabelText('Feedback').value).toBe('Almost')
+  expect(screen.queryByText('Grade saved')).toBeNull()
+})
+
 test('shows the server error when the submissions cannot be loaded', async () => {
   gradingApi({
     routes: { 'GET /api/classes/7/assignments/3/submissions': () => json(500, { error: 'Could not get submissions' }) },
