@@ -9,6 +9,8 @@ const router = express.Router();
 const SALT_ROUNDS = 10;
 const DUPLICATE_ENTRY = 'ER_DUP_ENTRY';
 const ROLES = ['student', 'teacher'];
+// [GenAI Use] Prompt: "Run checks with signup/login then feature."
+// [GenAI Use] LLM Response Start
 // Letters, numbers, underscores, dots and hyphens only, like "alex_kim" or "alex.kim". No spaces or other symbols.
 const USERNAME_PATTERN = /^[A-Za-z0-9_.-]+$/;
 
@@ -110,7 +112,11 @@ router.post('/logout', (req, res) => {
   clearTokenCookie(res);
   res.json({ message: 'Logged out' });
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I checked that passwords are only stored as bcrypt hashes and that the login cookie is httpOnly so page scripts can't read it. Wrong usernames and wrong passwords give the same error so nobody can tell which accounts exist. The automated tests cover signing up, logging in, logging out and the 401s.
 
+// [GenAI Use] Prompt: "Check profiles do not return password data, and the listed fields for the profile can be edited only. Test profile edit permission edge cases."
+// [GenAI Use] LLM Response Start
 // The columns a profile shows. Never includes password_hash.
 const PROFILE_COLUMNS = 'id, username, role, display_name, bio, pronouns, grade, school, created_at';
 
@@ -186,5 +192,7 @@ async function getUserProfile(req, res) {
   }
 }
 router.get('/profile/:userId', requireAuth, getUserProfile);
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I checked that a profile never returns the password hash, that only the listed fields can be edited (sending role is ignored), and that a user can only view someone's profile if they share a class with them. Otherwise it returns 404, the same as an account that doesn't exist. The tests in profile.test.js cover each case.
 
 module.exports = router;
