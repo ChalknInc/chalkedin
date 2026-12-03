@@ -332,6 +332,20 @@ test('an empty feedback box sends no feedback', async () => {
   expect(gradeRequests(fetchMock)[0].body).toEqual({ score: 10, feedback: null })
 })
 
+test('a score is rounded to 2 decimal places, like the database keeps it', async () => {
+  const fetchMock = gradingApi({
+    routes: { 'PUT /api/classes/7/assignments/3/submissions/12/grade': () => json(200, { graded: true }) },
+  })
+  const user = await openSubmission('bea_lopez')
+
+  await user.type(screen.getByLabelText('Score (out of 10)'), '8.555')
+  await user.click(screen.getByRole('button', { name: 'Save grade' }))
+
+  await screen.findByText('Grade saved')
+  expect(gradeRequests(fetchMock)[0].body.score).toBe(8.56)
+  expect(within(await findStudentRow('bea_lopez')).getByText('Graded (8.56 / 10)')).toBeTruthy()
+})
+
 test('a score outside 0 to the assignment points is not sent', async () => {
   const fetchMock = gradingApi()
   const user = await openSubmission('bea_lopez')

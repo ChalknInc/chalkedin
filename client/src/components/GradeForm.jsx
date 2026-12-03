@@ -17,7 +17,8 @@ function GradeForm({ assignment, submission, onSave }) {
     setSaved(false)
 
     // Check the score here so a typo doesn't need a round trip. The server checks it too.
-    const number = Number(score)
+    // Rounded to 2 decimal places, since that's all the database keeps.
+    const number = Math.round(Number(score) * 100) / 100
     if (score.trim() === '' || !Number.isFinite(number) || number < 0 || number > max) {
       setError(`Enter a score from 0 to ${max}`)
       return
@@ -48,7 +49,7 @@ function GradeForm({ assignment, submission, onSave }) {
         type="number"
         min="0"
         max={max}
-        step="any"
+        step="0.01"
         value={score}
         onChange={(event) => setScore(event.target.value)}
       />
