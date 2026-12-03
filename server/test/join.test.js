@@ -4,6 +4,8 @@ const { useTestApp } = require('./helpers');
 
 const { send, registerAndLogin } = useTestApp();
 
+// [GenAI Use] Prompt: "Write tests based on my previous testing guidelines, covering boundary cases on both sides and edge cases like a missing or null code. Here is the function name: joinClass."
+// [GenAI Use] LLM Response Start
 test('a student can join a class with its code', async () => {
   const teacher = await registerAndLogin('teacher');
   const student = await registerAndLogin('student');
@@ -27,3 +29,5 @@ test('joining fails with no code, an unknown code, twice, or as a teacher', asyn
   assert.equal((await join(teacher, { join_code: created.join_code })).status, 403);
   assert.equal((await join(null, { join_code: created.join_code })).status, 401);
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: It took a few prompts to get full coverage without overdoing it. The first version tested many near-identical bad codes, which added nothing, so I kept one per failure type: no code, unknown, already joined, and a teacher.
