@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import LoginPage from './pages/LoginPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 import StudentDashboard from './pages/StudentDashboard.jsx'
+import StudentGradesPage from './pages/StudentGradesPage.jsx'
 import TeacherDashboard from './pages/TeacherDashboard.jsx'
+import ClassPage from './pages/ClassPage.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
@@ -22,6 +25,8 @@ const endpoints = [
   { name: 'Create class', method: 'POST', path: '/api/classes', body: ['name'] },
   { name: 'Get taught classes', method: 'GET', path: '/api/classes' },
   { name: 'Get enrolled classes', method: 'GET', path: '/api/classes/enrolled' },
+  { name: 'Get to-do list', method: 'GET', path: '/api/classes/todo' },
+  { name: 'Join class', method: 'POST', path: '/api/classes/join', body: ['join_code'] },
   { name: 'Get class', method: 'GET', path: '/api/classes/:classId' },
   { name: 'Rename class', method: 'PUT', path: '/api/classes/:classId', body: ['name'] },
   { name: 'Delete class', method: 'DELETE', path: '/api/classes/:classId' },
@@ -29,6 +34,8 @@ const endpoints = [
   { name: 'Add student', method: 'POST', path: '/api/classes/:classId/students', body: ['username'] },
   { name: 'Get students', method: 'GET', path: '/api/classes/:classId/students' },
   { name: 'Search students', method: 'GET', path: '/api/classes/:classId/students/search', query: ['q'] },
+  { name: 'Remove student', method: 'DELETE', path: '/api/classes/:classId/students/:studentId' },
+  { name: 'Search class', method: 'GET', path: '/api/classes/:classId/search', query: ['q'] },
   {
     name: 'Create assignment',
     method: 'POST',
@@ -62,6 +69,7 @@ const endpoints = [
     path: '/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade',
     body: ['score', 'feedback'],
   },
+  { name: 'Get gradebook', method: 'GET', path: '/api/classes/:classId/gradebook' },
   { name: 'Post feedback', method: 'POST', path: '/api/classes/:classId/feedback', body: ['body', 'anonymous'] },
   { name: 'Get feedback', method: 'GET', path: '/api/classes/:classId/feedback', query: ['sort'] },
   { name: 'Delete feedback', method: 'DELETE', path: '/api/classes/:classId/feedback/:postId' },
@@ -207,6 +215,10 @@ function App() {
       <Route path="/api-tester" element={<ApiTester />} />
       <Route path="/dashboard" element={<StudentDashboard />} />
       <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
+      <Route path="/classes/:classId/grades" element={<StudentGradesPage />} />
+      <Route path="/classes/:classId" element={<ClassPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/profile/:userId" element={<ProfilePage />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )

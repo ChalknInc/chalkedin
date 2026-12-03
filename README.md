@@ -76,13 +76,17 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }` |
 | GET    | `/api/classes`       | Gets the classes the user teaches |
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
+| GET    | `/api/classes/todo`  | Students only. Gets every assignment in the student's classes, soonest due first (no due date last), each with a `status`: `graded`, `submitted`, `missing` (past due, not turned in) or `to_do` |
+| POST   | `/api/classes/join`  | Students only. Joins a class with its join code. Body: `{ "join_code" }`. 404 if no class has that code, 409 if already in it |
 | GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
 | PUT    | `/api/classes/:classId` | Role restricted to class teacher. Renames the class. Body: `{ "name" }`. 409 if you already have a class with that name |
 | DELETE | `/api/classes/:classId` | Role restricted to class teacher. Deletes the class. 409 if it still has students or content |
 | DELETE | `/api/classes/:classId/enrollment` | Role restricted to class students. Leaves the class |
-| POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. Returns `{ "added" }`: 0 if there's no such student. 409 if they're already in the class |
+| POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. 404 if no student has that username, 409 if they're already in the class |
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
-| GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name |
+| GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name. `q` is required, up to 100 characters |
+| DELETE | `/api/classes/:classId/students/:studentId` | Role restricted to class teacher. Removes a student from the class and its study groups (ownership passes on; empty student-made groups are deleted). Their submissions and grades are kept |
+| GET    | `/api/classes/:classId/search?q=` | Members only. Searches the class's assignments, announcements and feedback posts. `q` is required, up to 100 characters. Anonymous posts never show who wrote them |
 | POST   | `/api/classes/:classId/assignments` | Role restricted to class teacher. Creates an assignment. Body: `{ "title", "description"?, "due_date"?, "points_possible"? }`. Title up to 200 characters, description up to 5000, points a whole number from 1 to 10000 (default 100) |
 | GET    | `/api/classes/:classId/assignments` | Members only. Gets the class's assignments, soonest due first; ones with no due date come last |
 | GET    | `/api/classes/:classId/assignments/:assignmentId` | Members only. Gets one assignment |
@@ -96,6 +100,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | GET    | `/api/classes/:classId/my-submissions` | Members only. Gets the user's own submissions and grades |
 | GET    | `/api/classes/:classId/assignments/:assignmentId/submissions` | Role restricted to class teacher. Gets every submission for an assignment |
 | PUT    | `/api/classes/:classId/assignments/:assignmentId/submissions/:submissionId/grade` | Role restricted to class teacher. Saves a grade. Body: `{ "score", "feedback"? }`, with score from 0 to the points possible. Returns 404 if there's no such submission |
+| GET    | `/api/classes/:classId/gradebook` | Role restricted to class teacher. Gets each student's `submitted`, `graded` and `missing` counts and `average_percent` (their average grade as a percentage, or null if nothing is graded) |
 | GET    | `/api/auth/profile`  | Gets the logged-in user's profile |
 | PUT    | `/api/auth/profile`  | Saves the logged-in user's profile. Only the fields sent change; `""` or `null` clears one. Body: `{ "display_name"?, "bio"?, "pronouns"?, "grade"?, "school"? }` |
 | GET    | `/api/auth/profile/:userId` | Gets another user's profile. Only for yourself or someone you share a class with; otherwise 404 |
