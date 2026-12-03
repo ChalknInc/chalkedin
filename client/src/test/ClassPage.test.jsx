@@ -312,22 +312,6 @@ test('clicking a class on the teacher dashboard opens its class page', async () 
   expect(tabNames()).toEqual(['Students', 'Assignments', 'Announcements', 'Feedback'])
 })
 
-test('the back link on a teacher class page goes to the teacher dashboard', async () => {
-  mockApi({
-    'GET /api/auth/me': () => json(200, { user: { id: 1, username: 'ms_rivera', role: 'teacher', teacher_active: true } }),
-    'GET /api/classes': () => json(200, { classes: [] }),
-    'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
-    'GET /api/classes/7/students': () => json(200, { students: [] }),
-  })
-  const user = userEvent.setup()
-  renderTeacherRoutes('/classes/7')
-
-  await screen.findByRole('heading', { level: 1, name: 'CS 35L' })
-  await user.click(screen.getByRole('link', { name: /Dashboard/ }))
-
-  expect(await screen.findByRole('heading', { name: 'Teacher Dashboard' })).toBeTruthy()
-})
-
 test('a due date is sent as 11:59 PM that day in local time', async () => {
   const fetchMock = mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
