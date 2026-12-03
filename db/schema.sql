@@ -2,6 +2,10 @@ create table users (
   id            bigint auto_increment primary key,
   username      varchar(30) not null unique,
   password_hash varchar(255) not null,
+  -- Answer to "Who is your childhood favorite superhero?", used to reset a forgotten password.
+  -- Trimmed and lowercased before hashing, so capitals don't matter. Sign up requires it;
+  -- the column allows null only so older code that doesn't send an answer still works.
+  security_answer_hash varchar(255),
   role          enum('student', 'teacher') not null default 'student',
   -- Teachers start inactive and can't use teacher routes until they use a teacher code.
   teacher_active boolean not null default false,
