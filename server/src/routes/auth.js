@@ -13,6 +13,8 @@ const ROLES = ['student', 'teacher'];
 // [GenAI Use] LLM Response Start
 // Letters, numbers, underscores, dots and hyphens only, like "alex_kim" or "alex.kim". No spaces or other symbols.
 const USERNAME_PATTERN = /^[A-Za-z0-9_.-]+$/;
+// At least 8 characters with at least one capital letter, one number and one special character. No spaces.
+const PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,}$/;
 
 // Pulls the credential fields out of a request body and trims the username.
 function readCredentials(body) {
@@ -35,8 +37,8 @@ function validateCredentials(username, password, role) {
   if (!USERNAME_PATTERN.test(username)) {
     return 'Username can only use letters, numbers, underscores, dots and hyphens';
   }
-  if (password.length < 8) {
-    return 'Password must be at least 8 characters';
+  if (!PASSWORD_PATTERN.test(password)) {
+    return 'Password must be at least 8 characters with a capital letter, a number and a special character, and no spaces';
   }
   if (role !== undefined && !ROLES.includes(role)) {
     return 'Role must be "student" or "teacher"';
