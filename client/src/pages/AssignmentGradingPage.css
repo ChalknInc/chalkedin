@@ -26,6 +26,26 @@
   color: #555;
 }
 
+.grading-page-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.grading-page-table th,
+.grading-page-table td {
+  padding: 8px;
+  border: 1px solid #ccc;
+  text-align: left;
+}
+
+.grading-page-table th {
+  background: #f2f2f2;
+}
+
+.grading-page-empty {
+  color: #555;
+}
+
 .grading-page-error {
   color: #b00020;
 }
