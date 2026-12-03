@@ -489,3 +489,78 @@ test('students don’t get Remove buttons', async () => {
 //genAI response ends
 // Reflection: The tests for removing a member from a study group are well-structured and cover 
 // various scenarios.
+
+
+//genAI prompt: "Write tests for the StudyGroupsTab component that cover deleting a study group,
+// including confirming the deletion, canceling it, and handling server errors."
+// genAI response:
+test('a group’s owner deletes it after confirming', async () => {
+  let deleted = false
+  const fetchMock = mockStudyGroups({
+    groups: () => (deleted ? [] : [group({ owner_username: 'alex_kim', is_member: true })]),
+    routes: {
+      'DELETE /api/classes/7/study-groups/3': () => {
+        deleted = true
+        return json(200, { deleted: true })
+      },
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  const midterm = await screen.findByRole('article', { name: 'Midterm prep' })
+  await user.click(await within(midterm).findByRole('button', { name: 'Delete group' }))
+  expect(within(midterm).getByText('Delete this group?')).toBeTruthy()
+  expect(fetchMock.mock.calls.some(([, options]) => options?.method === 'DELETE')).toBe(false)
+
+  await user.click(within(midterm).getByRole('button', { name: 'Yes, delete' }))
+
+  expect((await screen.findByRole('status')).textContent).toBe('Deleted Midterm prep.')
+  expect(await screen.findByText('No study groups yet.')).toBeTruthy()
+})
+
+test('No cancels deleting a group', async () => {
+  mockStudyGroups({ groups: [group({ owner_username: 'alex_kim' })] })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  const midterm = await screen.findByRole('article', { name: 'Midterm prep' })
+  await user.click(await within(midterm).findByRole('button', { name: 'Delete group' }))
+  await user.click(within(midterm).getByRole('button', { name: 'No' }))
+
+  expect(within(midterm).queryByText('Delete this group?')).toBeNull()
+  expect(within(midterm).getByRole('button', { name: 'Delete group' })).toBeTruthy()
+})
+
+test('only the owner and the teacher can delete a group', async () => {
+  mockStudyGroups({ groups: [group({ owner_username: 'sam_lee' })] })
+  openStudyGroups()
+
+  const midterm = await screen.findByRole('article', { name: 'Midterm prep' })
+  expect(within(midterm).queryByRole('button', { name: 'Delete group' })).toBeNull()
+  cleanup()
+
+  mockStudyGroups({ me: rivera, groups: [group({ owner_username: 'sam_lee' })] })
+  openStudyGroups()
+
+  expect(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Delete group' })).toBeTruthy()
+})
+
+test('a failed delete shows the server error', async () => {
+  mockStudyGroups({
+    me: rivera,
+    groups: [group({})],
+    routes: { 'DELETE /api/classes/7/study-groups/3': () => json(500, { error: 'Could not delete study group' }) },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  const midterm = await screen.findByRole('article', { name: 'Midterm prep' })
+  await user.click(within(midterm).getByRole('button', { name: 'Delete group' }))
+  await user.click(within(midterm).getByRole('button', { name: 'Yes, delete' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Could not delete study group')
+})
+
+//genAI response ends
+// Reflection: The tests for deleting a study group are well-structured and cover various scenarios.

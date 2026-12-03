@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
-import { createStudyGroup, getStudyGroups, joinStudyGroup, leaveStudyGroup } from '../api/studyGroups.js'
+import { getCurrentUser } from '../api/auth.js'
+import {
+  createStudyGroup,
+  deleteStudyGroup,
+  getStudyGroups,
+  joinStudyGroup,
+  leaveStudyGroup,
+} from '../api/studyGroups.js'
 import StudyGroupForm from './StudyGroupForm.jsx'
 import StudyGroupMembers from './StudyGroupMembers.jsx'
 import './StudyGroupsTab.css'
@@ -12,7 +19,7 @@ function memberCountText(group) {
 
 // The Study groups tab: the class's study groups, newest first, for students and the teacher.
 // Anyone in the class can make a group. Students join and leave groups, except the teacher's
-// groups, which only the teacher adds students to.
+// groups, which only the teacher adds students to. A group's owner and the teacher can delete it.
 function StudyGroupsTab({ classId, isTeacher }) {
   const [groups, setGroups] = useState([])
   // 'loading' | 'ready' | 'error'
@@ -26,6 +33,23 @@ function StudyGroupsTab({ classId, isTeacher }) {
   const [actionError, setActionError] = useState('')
   // The group whose members are showing, or null. One at a time.
   const [openGroupId, setOpenGroupId] = useState(null)
+  // The group waiting for a second click on "Yes, delete".
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  // The logged-in user's username, to tell which groups they own. The group list says who owns
+  // each group by username, not id. Null until it loads, and then only the teacher sees Delete.
+  const [myUsername, setMyUsername] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getCurrentUser()
+      .then((me) => {
+        if (!ignore) setMyUsername(me?.username ?? null)
+      })
+      .catch(() => {})
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   useEffect(() => {
     let ignore = false // stops state updates if the tab closes mid-request
@@ -90,6 +114,11 @@ function StudyGroupsTab({ classId, isTeacher }) {
     )
   }
 
+  function handleDelete(group) {
+    setConfirmDeleteId(null)
+    return runAction(() => deleteStudyGroup(classId, group.id), () => `Deleted ${group.name}.`)
+  }
+
   if (status === 'loading') return <p>Loading study groups...</p>
   if (status === 'error') return <p className="study-groups-tab-error">{error}</p>
 
@@ -147,6 +176,22 @@ function StudyGroupsTab({ classId, isTeacher }) {
               ) : (
                 <button type="button" onClick={() => handleJoin(group)} disabled={group.is_full}>
                   {group.is_full ? 'Full' : 'Join'}
+                </button>
+              ))}
+            {(isTeacher || group.owner_username === myUsername) &&
+              (confirmDeleteId === group.id ? (
+                <>
+                  <span>Delete this group?</span>
+                  <button type="button" onClick={() => handleDelete(group)}>
+                    Yes, delete
+                  </button>
+                  <button type="button" onClick={() => setConfirmDeleteId(null)}>
+                    No
+                  </button>
+                </>
+              ) : (
+                <button type="button" onClick={() => setConfirmDeleteId(group.id)}>
+                  Delete group
                 </button>
               ))}
           </div>
