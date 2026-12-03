@@ -101,6 +101,18 @@ test('shows every assignment in the class with its grade, and none from other cl
   expect(screen.queryByText('Essay draft')).toBeNull()
 })
 
+test("shows the teacher's feedback next to the grade when there is some", async () => {
+  openGradesPage(1)
+  await screen.findByText('Cell diagram')
+
+  expect(screen.getByRole('columnheader', { name: 'Feedback' })).toBeTruthy()
+  expect(within(rowFor('Lab report')).getByText('Good work')).toBeTruthy()
+  expect(within(rowFor('Cell diagram')).getByText('No feedback')).toBeTruthy()
+  // Ungraded or missing work has no feedback to show yet.
+  expect(within(rowFor('Reading quiz')).queryByText('No feedback')).toBeNull()
+  expect(within(rowFor('Final project')).queryByText('No feedback')).toBeNull()
+})
+
 test('shows the average of the graded assignments at the end', async () => {
   openGradesPage(1)
   // 90% and 80% are graded; ungraded and missing work is left out.

@@ -402,6 +402,48 @@ test('a graded submission shows the score and cannot be resubmitted', async () =
   expect(screen.queryByRole('button', { name: /submit/i })).toBeNull()
 })
 
+test("a graded submission shows the teacher's feedback", async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
+    'GET /api/classes/7/assignments': () => json(200, { assignments: [assignment] }),
+    'GET /api/classes/7/my-submissions': () =>
+      json(200, {
+        submissions: [
+          {
+            id: 9,
+            assignment_id: 3,
+            text: 'echo hi',
+            score: '8.00',
+            feedback: 'Nice work, but quote your variables.',
+            graded_at: '2026-11-20T10:00:00.000Z',
+          },
+        ],
+      }),
+  })
+  renderClassPage()
+
+  await screen.findByText('Graded: 8 / 10')
+  expect(screen.getByText('Teacher feedback')).toBeTruthy()
+  expect(screen.getByText('Nice work, but quote your variables.')).toBeTruthy()
+})
+
+test('a graded submission without feedback shows no feedback section', async () => {
+  mockApi({
+    'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
+    'GET /api/classes/7/assignments': () => json(200, { assignments: [assignment] }),
+    'GET /api/classes/7/my-submissions': () =>
+      json(200, {
+        submissions: [
+          { id: 9, assignment_id: 3, text: 'echo hi', score: '8.00', feedback: null, graded_at: '2026-11-20T10:00:00.000Z' },
+        ],
+      }),
+  })
+  renderClassPage()
+
+  await screen.findByText('Graded: 8 / 10')
+  expect(screen.queryByText('Teacher feedback')).toBeNull()
+})
+
 test('a student cannot submit after the due date', async () => {
   mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
