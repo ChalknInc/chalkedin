@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { getAssignment, getSubmissions } from '../api/assignments.js'
+import { getAssignment, getSubmissions, gradeSubmission } from '../api/assignments.js'
 import { getStudents } from '../api/classes.js'
+import GradeForm from '../components/GradeForm.jsx'
 import './AssignmentGradingPage.css'
 
 // Formats a date and time from the server, e.g. "Dec 15, 2026, 11:59 PM".
@@ -70,9 +71,9 @@ function StudentsTable({ assignment, students, submissionsByStudent, onView }) {
   )
 }
 
-// Shows one student's submission: when they turned it in, their text, and the grade if
-// there is one. onClose() hides it.
-function SubmissionPanel({ assignment, student, submission, onClose }) {
+// Shows one student's submission: when they turned it in, their text, the grade if there is
+// one, and a form to grade it. onGrade({ score, feedback }) saves a grade; onClose() hides it.
+function SubmissionPanel({ assignment, student, submission, onGrade, onClose }) {
   return (
     <section className="grading-page-submission" aria-label={`Submission from ${student.username}`}>
       <header className="grading-page-submission-header">
@@ -91,6 +92,7 @@ function SubmissionPanel({ assignment, student, submission, onClose }) {
       ) : (
         <p>Not graded yet</p>
       )}
+      <GradeForm assignment={assignment} submission={submission} onSave={onGrade} />
     </section>
   )
 }
@@ -140,6 +142,16 @@ function AssignmentGradingPage() {
     }
   }, [classId, assignmentId])
 
+  // Saves a grade for a student's submission, then shows it in their row and the open panel.
+  // Errors are left for the grade form to show.
+  async function handleGrade(studentId, grade) {
+    const submission = submissionsByStudent.get(studentId)
+    await gradeSubmission(classId, assignmentId, submission.id, grade)
+    setSubmissionsByStudent((current) =>
+      new Map(current).set(studentId, { ...submission, ...grade, graded_at: new Date().toISOString() }),
+    )
+  }
+
   return (
     <div className="grading-page">
       <main className="grading-page-main">
@@ -170,6 +182,7 @@ function AssignmentGradingPage() {
                 assignment={assignment}
                 student={viewedStudent}
                 submission={submissionsByStudent.get(viewedStudent.id)}
+                onGrade={(grade) => handleGrade(viewedStudent.id, grade)}
                 onClose={() => setViewedStudent(null)}
               />
             )}

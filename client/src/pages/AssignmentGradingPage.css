@@ -82,6 +82,40 @@
   background: #fff;
 }
 
+.grade-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 480px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #ddd;
+}
+
+.grade-form input {
+  max-width: 120px;
+}
+
+.grade-form textarea {
+  min-height: 80px;
+}
+
+.grade-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.grade-form-saved {
+  color: #555;
+}
+
+.grade-form-error {
+  margin: 0;
+  color: #b00020;
+}
+
 .grading-page-empty {
   color: #555;
 }
