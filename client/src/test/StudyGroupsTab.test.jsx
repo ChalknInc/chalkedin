@@ -8,7 +8,7 @@
 
 // GenAI response
 import { afterEach, expect, test, vi } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import ClassPage from '../pages/ClassPage.jsx'
@@ -425,3 +425,67 @@ test('students can’t add members to a group', async () => {
 // Reflection: The tests for adding a member to a study group by username are well-structured and cover 
 // various scenarios. The tests provide comprehensive coverage of the member addition functionality 
 // in the StudyGroupsTab component.
+
+
+//genAI prompt: "Write tests for the StudyGroupsTab component that cover removing a member from 
+// a study group, including the case where removing the last member deletes the group, and ensuring 
+// that students cannot remove members from a group."
+// genAI response:
+test('a teacher removes a student from a group and the members reload', async () => {
+  let members = [sam, alexMember]
+  const fetchMock = mockStudyGroups({
+    me: rivera,
+    groups: () => [group({ member_count: members.length })],
+    routes: {
+      'GET /api/classes/7/study-groups/3': groupDetails(() => members),
+      'DELETE /api/classes/7/study-groups/3/members/2': () => {
+        members = [sam]
+        return json(200, { removed: true, group_deleted: false })
+      },
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+  await user.click(await screen.findByRole('button', { name: 'Remove alex_kim' }))
+
+  const list = screen.getByRole('region', { name: 'Members' })
+  await waitFor(() => expect(within(list).queryByText('alex_kim')).toBeNull())
+  expect(within(list).getByText('Sam Lee (sam_lee)')).toBeTruthy()
+  expect(fetchMock.mock.calls.some(([url, options]) => options?.method === 'DELETE' && url.endsWith('/members/2'))).toBe(true)
+})
+
+test('a failed remove shows the server error', async () => {
+  mockStudyGroups({
+    me: rivera,
+    groups: [group({})],
+    routes: {
+      'GET /api/classes/7/study-groups/3': groupDetails([sam]),
+      'DELETE /api/classes/7/study-groups/3/members/5': () =>
+        json(500, { error: 'Could not remove student from study group' }),
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+  await user.click(await screen.findByRole('button', { name: 'Remove sam_lee' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Could not remove student from study group')
+})
+
+test('students don’t get Remove buttons', async () => {
+  mockStudyGroups({ groups: [group({})], routes: { 'GET /api/classes/7/study-groups/3': groupDetails([sam]) } })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+
+  await screen.findByText('Sam Lee (sam_lee)')
+  expect(screen.queryByRole('button', { name: 'Remove sam_lee' })).toBeNull()
+})
+
+//genAI response ends
+// Reflection: The tests for removing a member from a study group are well-structured and cover 
+// various scenarios.

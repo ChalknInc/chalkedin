@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { addStudyGroupMember, getStudyGroup } from '../api/studyGroups.js'
+import { addStudyGroupMember, getStudyGroup, removeStudyGroupMember } from '../api/studyGroups.js'
 
 // The members of one study group, in the order they joined. Loads when it's shown.
-// Teachers also add students to the group by username; onChanged() is called after each change.
+// Teachers also add students to the group by username and remove them; onChanged() is called
+// after each change.
 function StudyGroupMembers({ classId, groupId, isTeacher, reloadKey, onChanged }) {
   const [members, setMembers] = useState([])
   // 'loading' | 'ready' | 'error'
@@ -12,6 +13,7 @@ function StudyGroupMembers({ classId, groupId, isTeacher, reloadKey, onChanged }
   const [username, setUsername] = useState('')
   const [adding, setAdding] = useState(false)
   const [addError, setAddError] = useState('')
+  const [removeError, setRemoveError] = useState('')
 
   useEffect(() => {
     let ignore = false // stops state updates if the list closes mid-request
@@ -56,6 +58,18 @@ function StudyGroupMembers({ classId, groupId, isTeacher, reloadKey, onChanged }
     }
   }
 
+  // Takes the student out of the group. The server deletes a student-made group once it's empty;
+  // a group the teacher made stays, so they can add other students to it.
+  async function handleRemove(member) {
+    setRemoveError('')
+    try {
+      await removeStudyGroupMember(classId, groupId, member.id)
+      onChanged()
+    } catch (err) {
+      setRemoveError(err.message)
+    }
+  }
+
   if (status === 'loading') return <p>Loading members...</p>
   if (status === 'error') return <p className="study-groups-tab-error">{error}</p>
 
@@ -68,9 +82,24 @@ function StudyGroupMembers({ classId, groupId, isTeacher, reloadKey, onChanged }
           {members.map((member) => (
             <li key={member.id}>
               {member.display_name ? `${member.display_name} (${member.username})` : member.username}
+              {isTeacher && (
+                <button
+                  type="button"
+                  className="study-group-remove"
+                  aria-label={`Remove ${member.username}`}
+                  onClick={() => handleRemove(member)}
+                >
+                  Remove
+                </button>
+              )}
             </li>
           ))}
         </ul>
+      )}
+      {removeError && (
+        <p className="study-groups-tab-error" role="alert">
+          {removeError}
+        </p>
       )}
 
       {isTeacher && (
