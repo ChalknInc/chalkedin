@@ -6,6 +6,7 @@ const authRouter = require('./routes/auth');
 const classesRouter = require('./routes/classes');
 const feedbackRouter = require('./routes/feedback');
 const studyGroupsRouter = require('./routes/studyGroups');
+const teachersRouter = require('./routes/teachers');
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/classes', classesRouter);
 app.use('/api/classes/:classId/feedback', feedbackRouter);
 app.use('/api/classes/:classId/study-groups', studyGroupsRouter);
+app.use('/api/teachers', teachersRouter);
 
 app.get('/api/health', async (req, res) => {
   try {

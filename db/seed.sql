@@ -18,3 +18,6 @@ insert ignore into users (username, password_hash, role, display_name, bio, pron
   ('chloe_davis', '$2b$10$VVSKJVgfa00Y5MmC5VNbsOIyXVtEs2JcS.sLEogbTxqJishX2nkze', 'student', 'Chloe Davis', null, null, '10th grade', null),
   ('ben_cohen', '$2b$10$VVSKJVgfa00Y5MmC5VNbsOIyXVtEs2JcS.sLEogbTxqJishX2nkze', 'student', null, null, null, null, null),
   ('tara_singh', '$2b$10$VVSKJVgfa00Y5MmC5VNbsOIyXVtEs2JcS.sLEogbTxqJishX2nkze', 'student', 'Tara Singh', 'Enjoys chemistry labs.', 'she/her', '12th grade', 'Westwood High School');
+
+-- The dummy teachers are already active, so they can create classes without a teacher code.
+update users set teacher_active = true where username in ('ms_rivera', 'mr_okafor', 'dr_chen');
