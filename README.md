@@ -9,6 +9,7 @@ client/   React app (Vite)
 server/   Express API
 db/       SQL schema
 scripts/  Project setup script
+e2e/      End-to-end tests (Playwright)
 ```
 
 ## Prerequisites
@@ -25,7 +26,7 @@ scripts/  Project setup script
    cd chalkedin
    ```
 
-2. Run the setup script. It installs the server and client dependencies and creates `server/.env`:
+2. Run the setup script. It installs the server and client dependencies, downloads the browser for the end-to-end tests and creates `server/.env`:
 
    ```bash
    npm run setup
@@ -144,3 +145,16 @@ npm test
 ```
 
 These use Vitest and React Testing Library. They fake the server's responses, so they don't need the database or `npm run dev`. `npm test` reruns them whenever you save a file; use `npm test -- --run` to run them once.
+
+End-to-end tests run from the repo root:
+
+```bash
+npm run test:e2e
+```
+
+These use Playwright to drive the real app in a browser (Chromium), going through the React pages, the server and the database together. Playwright starts the server and client itself, or reuses them if `npm run dev` is already running. Like the server tests, they need MySQL running and `server/.env` set up, and they delete the test data they create. `npm run setup` downloads the browser; if you set up before that, run `npx playwright install chromium` once.
+
+- `npm run test:e2e -- --headed` shows the browser while the tests run.
+- `npm run test:e2e -- --ui` lets you step through each action.
+
+Tests live in `e2e/`. `e2e/teacher-onboarding.spec.js` signs up a new teacher, checks that a wrong teacher code is refused, activates the account with a real code, creates a class and checks its join code.

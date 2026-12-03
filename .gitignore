@@ -3,3 +3,5 @@ dist/
 .env
 .jwt-secret
 .DS_Store
+test-results/
+playwright-report/
