@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
-import { getStudyGroup } from '../api/studyGroups.js'
+import { addStudyGroupMember, getStudyGroup } from '../api/studyGroups.js'
 
 // The members of one study group, in the order they joined. Loads when it's shown.
-function StudyGroupMembers({ classId, groupId, reloadKey }) {
+// Teachers also add students to the group by username; onChanged() is called after each change.
+function StudyGroupMembers({ classId, groupId, isTeacher, reloadKey, onChanged }) {
   const [members, setMembers] = useState([])
   // 'loading' | 'ready' | 'error'
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
+
+  const [username, setUsername] = useState('')
+  const [adding, setAdding] = useState(false)
+  const [addError, setAddError] = useState('')
 
   useEffect(() => {
     let ignore = false // stops state updates if the list closes mid-request
@@ -28,6 +33,29 @@ function StudyGroupMembers({ classId, groupId, reloadKey }) {
     }
   }, [classId, groupId, reloadKey])
 
+  async function handleAdd(event) {
+    event.preventDefault()
+    const trimmed = username.trim()
+    setAddError('')
+    if (!trimmed) {
+      setAddError('Enter a username.')
+      return
+    }
+
+    setAdding(true)
+    try {
+      // The server answers 404 when no student in the class has that username, and 409 when
+      // they're already in the group or it's full. Those land in the catch below.
+      await addStudyGroupMember(classId, groupId, trimmed)
+      setUsername('')
+      onChanged()
+    } catch (err) {
+      setAddError(err.message)
+    } finally {
+      setAdding(false)
+    }
+  }
+
   if (status === 'loading') return <p>Loading members...</p>
   if (status === 'error') return <p className="study-groups-tab-error">{error}</p>
 
@@ -43,6 +71,29 @@ function StudyGroupMembers({ classId, groupId, reloadKey }) {
             </li>
           ))}
         </ul>
+      )}
+
+      {isTeacher && (
+        <form className="study-group-add" onSubmit={handleAdd}>
+          <label htmlFor={`add-member-${groupId}`}>Add a student by username</label>
+          <div className="study-group-add-row">
+            <input
+              id={`add-member-${groupId}`}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="off"
+              disabled={adding}
+            />
+            <button type="submit" disabled={adding}>
+              {adding ? 'Adding...' : 'Add to group'}
+            </button>
+          </div>
+          {addError && (
+            <p className="study-groups-tab-error" role="alert">
+              {addError}
+            </p>
+          )}
+        </form>
       )}
     </section>
   )

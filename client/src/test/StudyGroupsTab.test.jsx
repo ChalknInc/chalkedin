@@ -77,6 +77,14 @@ function openStudyGroups() {
   )
 }
 
+// GET /api/classes/7/study-groups/3 answering with the group and `members` (a list, or a function that returns it).
+function groupDetails(members) {
+  return () => json(200, { group: { ...group({}), members: typeof members === 'function' ? members() : members } })
+}
+
+const sam = { id: 5, username: 'sam_lee', display_name: 'Sam Lee', joined_at: '2026-12-01T10:00:00.000Z' }
+const alexMember = { id: 2, username: 'alex_kim', display_name: null, joined_at: '2026-12-02T10:00:00.000Z' }
+
 // The card for one group, found by its name.
 function card(name) {
   return screen.getByRole('article', { name })
@@ -350,3 +358,70 @@ test('shows the server error when the members cannot load', async () => {
 
 //genAI response ends
 // Reflection: The tests for showing and hiding a study group's members are well-implemented.
+
+
+//genAI prompt: "Write tests for the StudyGroupsTab component that cover adding a member to a study group by username,
+// including the case where the username is not in the class, and ensuring that students cannot add members to a group."
+// genAI response:
+test('a teacher adds a student to a group by username and the members reload', async () => {
+  let members = [sam]
+  const fetchMock = mockStudyGroups({
+    me: rivera,
+    groups: () => [group({ member_count: members.length })],
+    routes: {
+      'GET /api/classes/7/study-groups/3': groupDetails(() => members),
+      'POST /api/classes/7/study-groups/3/members': () => {
+        members = [sam, alexMember]
+        return json(201, { added: true })
+      },
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+  await user.type(await screen.findByLabelText('Add a student by username'), ' alex_kim ')
+  await user.click(screen.getByRole('button', { name: 'Add to group' }))
+
+  const list = screen.getByRole('region', { name: 'Members' })
+  expect(await within(list).findByText('alex_kim')).toBeTruthy()
+  expect(screen.getByLabelText('Add a student by username').value).toBe('')
+  const addCall = fetchMock.mock.calls.find(([url, options]) => options?.method === 'POST' && url.endsWith('/members'))
+  expect(JSON.parse(addCall[1].body)).toEqual({ username: 'alex_kim' })
+})
+
+test('adding a username that isn’t in the class shows the server error', async () => {
+  mockStudyGroups({
+    me: rivera,
+    groups: [group({})],
+    routes: {
+      'GET /api/classes/7/study-groups/3': groupDetails([sam]),
+      'POST /api/classes/7/study-groups/3/members': () =>
+        json(404, { error: 'No student with that username is in this class' }),
+    },
+  })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+  await user.type(await screen.findByLabelText('Add a student by username'), 'nobody')
+  await user.click(screen.getByRole('button', { name: 'Add to group' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe('No student with that username is in this class')
+})
+
+test('students can’t add members to a group', async () => {
+  mockStudyGroups({ groups: [group({})], routes: { 'GET /api/classes/7/study-groups/3': groupDetails([sam]) } })
+  const user = userEvent.setup()
+  openStudyGroups()
+
+  await user.click(within(await screen.findByRole('article', { name: 'Midterm prep' })).getByRole('button', { name: 'Show members' }))
+
+  await screen.findByText('Sam Lee (sam_lee)')
+  expect(screen.queryByLabelText('Add a student by username')).toBeNull()
+})
+
+//genAI response ends
+// Reflection: The tests for adding a member to a study group by username are well-structured and cover 
+// various scenarios. The tests provide comprehensive coverage of the member addition functionality 
+// in the StudyGroupsTab component.

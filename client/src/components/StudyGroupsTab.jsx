@@ -151,7 +151,15 @@ function StudyGroupsTab({ classId, isTeacher }) {
               ))}
           </div>
 
-          {openGroupId === group.id && <StudyGroupMembers classId={classId} groupId={group.id} reloadKey={reloadCount} />}
+          {openGroupId === group.id && (
+            <StudyGroupMembers
+              classId={classId}
+              groupId={group.id}
+              isTeacher={isTeacher}
+              reloadKey={reloadCount}
+              onChanged={reload}
+            />
+          )}
         </article>
       ))}
     </div>

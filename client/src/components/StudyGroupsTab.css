@@ -109,3 +109,24 @@
 .study-group-members li {
   padding: 4px 0;
 }
+
+.study-group-add {
+  margin-top: 8px;
+}
+
+.study-group-add label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.study-group-add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.study-group-add-row input {
+  flex: 1;
+  padding: 6px 8px;
+  font: inherit;
+}
