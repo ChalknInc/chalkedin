@@ -111,3 +111,14 @@ test('a teacher can delete an announcement', async () => {
 });
 // [GenAI Use] LLM Response End
 // [GenAI Use] Reflection: I read through each test to make sure it checks a real rule for this feature, including the failing cases (401, 403, 404, 409), and ran them against my local database before committing.
+
+test('editing or deleting an announcement id that is not a number is not found', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const classId = await createClassWith(teacher);
+
+  for (const id of ['abc', 'undefined', '1.5', '-1']) {
+    const path = `/api/classes/${classId}/announcements/${id}`;
+    assert.equal((await send('PUT', path, teacher.cookie, { body: 'New text' })).status, 404, `PUT ${id}`);
+    assert.equal((await send('DELETE', path, teacher.cookie)).status, 404, `DELETE ${id}`);
+  }
+});
