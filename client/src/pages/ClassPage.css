@@ -61,3 +61,97 @@
   padding: 16px;
   color: #555;
 }
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: chalk-written title, text tabs with a chalk stroke under the active one. */
+.class-page {
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+
+.class-page-main h1 {
+  margin-top: 8px;
+}
+
+.class-page-teacher {
+  color: var(--muted);
+}
+
+.class-page-tabs {
+  gap: 30px;
+  border-bottom: none;
+  padding-bottom: 6px;
+  background: var(--chalk-rule) left bottom / 1200px 6px repeat-x;
+}
+
+.class-page-tab,
+.class-page-tab:hover:not(:disabled) {
+  position: relative;
+  padding: 10px 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.class-page-tab:hover {
+  color: var(--ink);
+}
+
+.class-page-tab-active,
+.class-page-tab-active:hover:not(:disabled) {
+  margin-bottom: 0;
+  padding-bottom: 10px;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.class-page-tab-active::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: -4px;
+  height: 8px;
+  background: var(--chalk-stroke) center / 100% 100% no-repeat;
+}
+
+.class-page-panel {
+  padding-top: 20px;
+}
+
+.class-page-message {
+  font-family: var(--font-ui);
+}
+
+.class-page-error {
+  border: 1px solid rgba(242, 123, 107, 0.5);
+  background: rgba(242, 123, 107, 0.07);
+}
+
+.class-page-placeholder {
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .class-page-main {
+    padding: 16px;
+  }
+
+  .class-page-tabs {
+    gap: 20px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .class-page-tab {
+    flex: none;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */

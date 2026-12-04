@@ -1,0 +1,120 @@
+/* [GenAI Use] Prompt: "Develop a signature loading animation where chalk dust wipes the ChalkedIn name. Show a chalk stick writing the word, make the erase a big puff of chalk, and load everything from the chalk cloud. Keep the chalky stuff still visible and improve text visibility. Make sure it's the polished final version with chalk dust."
+[GenAI Use] LLM Response Start */
+/* The board around the app: the page, the chalk tray at its foot, and the loader's canvases. */
+.chalk-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.chalk-dest {
+  position: relative;
+  flex: 1 0 auto;
+  padding-bottom: 32px;
+}
+
+/* While the loader plays the page is hidden and held to one screen, so the tray sits at the foot of the window. */
+.chalk-board-loading .chalk-dest {
+  flex: none;
+  height: calc(100vh - 48px);
+  padding-bottom: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+/* The faint ghost of the name the eraser leaves, behind the page. */
+.chalk-residue {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* Chalk tray: a dark ledge with chalk dust, matte sticks (two worn short, one coral) and a felt eraser. */
+.chalk-tray {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: 48px;
+  background: linear-gradient(180deg, transparent 0 18px, #000 18px 19px, #2b2d2f 19px 29px, rgba(255, 255, 255, 0.2) 29px 30px, #46484b 30px, #323436 36px, #1d1e1f 48px);
+}
+
+.chalk-tray-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 19px;
+  width: 100%;
+  height: 10px;
+}
+
+.chalk-tray-settle {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 12px;
+  display: block;
+  width: 100%;
+  height: 22px;
+  pointer-events: none;
+}
+
+.chalk-tray-things {
+  position: absolute;
+  right: 28px;
+  bottom: 20px;
+  display: block;
+}
+
+.chalk-tray-eraser {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: -40px;
+  display: block;
+  width: 100%;
+  height: 88px;
+  pointer-events: none;
+}
+
+.chalk-stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.chalk-stage canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.chalk-board:not(.chalk-board-loading) .chalk-stage {
+  display: none;
+}
+
+.chalk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 640px) {
+  .chalk-tray-things {
+    right: 12px;
+  }
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I went through several rounds of feedback. I asked for the chalk stick writing the name, a bigger puff on the erase, and the page forming out of the cloud, plus clearer text over the leftover chalk. I checked that it plays once on first load and doesn't delay the page's data. */
