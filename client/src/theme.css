@@ -15,6 +15,8 @@
   --chalk: #eceae3;
   --line: rgba(236, 235, 230, 0.2);
   --line-strong: rgba(236, 235, 230, 0.36);
+  /* Input edges: a little stronger than --line-strong so a field's outline clears 3:1 on the board. */
+  --line-field: rgba(236, 235, 230, 0.44);
   --tint: rgba(255, 255, 255, 0.035);
   --font-ui: 'Schibsted Grotesk', system-ui, sans-serif;
   --font-mono: 'Martian Mono', ui-monospace, monospace;
@@ -109,7 +111,7 @@ textarea,
 select {
   color: var(--ink);
   background: var(--board-deep);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-field);
   border-radius: 2px;
   font: inherit;
 }
@@ -169,7 +171,9 @@ button:disabled {
 }
 
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
