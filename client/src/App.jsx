@@ -1,21 +1,24 @@
 import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import LoginPage from './pages/LoginPage.jsx'
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 import StudentDashboard from './pages/StudentDashboard.jsx'
-import StudentGradesPage from './pages/StudentGradesPage.jsx'
 import TeacherDashboard from './pages/TeacherDashboard.jsx'
 import TodoListPage from './pages/TodoListPage.jsx'
 import ClassPage from './pages/ClassPage.jsx'
+import AssignmentGradingPage from './pages/AssignmentGradingPage.jsx'
 import AppLayout from './components/AppLayout.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
-  { name: 'Sign up', method: 'POST', path: '/api/auth/register', body: ['username', 'password', 'role'] },
+  { name: 'Sign up', method: 'POST', path: '/api/auth/register', body: ['username', 'password', 'role', 'security_answer'] },
   { name: 'Log in', method: 'POST', path: '/api/auth/login', body: ['username', 'password'] },
   { name: 'Current user', method: 'GET', path: '/api/auth/me' },
   { name: 'Log out', method: 'POST', path: '/api/auth/logout' },
+  { name: 'Get security question', method: 'GET', path: '/api/auth/security-question' },
+  { name: 'Reset password', method: 'POST', path: '/api/auth/reset-password', body: ['username', 'security_answer', 'new_password'] },
   { name: 'Activate teacher', method: 'POST', path: '/api/teachers/activate', body: ['key'] },
   { name: 'Create teacher code', method: 'POST', path: '/api/teachers/codes' },
   { name: 'Get profile', method: 'GET', path: '/api/auth/profile' },
@@ -215,14 +218,15 @@ function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/api-tester" element={<ApiTester />} />
       <Route element={<AppLayout />}>
         <Route path="/home" element={<HomePlaceholder />} />
         <Route path="/dashboard" element={<StudentDashboard />} />
         <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
         <Route path="/todo" element={<TodoListPage />} />
-        <Route path="/classes/:classId/grades" element={<StudentGradesPage />} />
         <Route path="/classes/:classId" element={<ClassPage />} />
+        <Route path="/classes/:classId/assignments/:assignmentId" element={<AssignmentGradingPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/:userId" element={<ProfilePage />} />
       </Route>

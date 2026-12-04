@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Link, useNavigate} from 'react-router'
+import {Link, useLocation, useNavigate} from 'react-router'
 import './LoginPage.css'
 
 // Login page for students and teachers.
@@ -9,6 +9,9 @@ function LoginPage() {
 
   // Error message variable
   const [error, setError] = useState("");
+  // A message from the page that sent the user here, e.g. after resetting their password.
+  const location = useLocation();
+  const [notice, setNotice] = useState(location.state?.message ?? "");
   // True while waiting for the server, so Submit can't be clicked twice.
   const [submitting, setSubmitting] = useState(false);
 
@@ -17,6 +20,7 @@ function LoginPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setNotice("");
 
     // Don't contact the server if a field is empty.
     if (!username || !password) {
@@ -58,6 +62,7 @@ function LoginPage() {
     <main className="login-page">
       <h1>ChalkedIn</h1>
 
+      {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
 
       <form className="login-form" onSubmit={handleSubmit}>
@@ -90,9 +95,10 @@ function LoginPage() {
         </p>
 
         <button type="submit" disabled={submitting}>Login</button>
-        <button type="button" className="forgot-password">
-          Forgot password
-        </button>
+
+        <p className="forgot-password">
+          <Link to="/forgot-password">Forgot password?</Link>
+        </p>
       </form>
    </main>
   )

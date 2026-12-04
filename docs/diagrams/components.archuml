@@ -1,0 +1,16 @@
+@startuml
+layout ports facing
+title ChalkedIn run-time components
+component "React web client" as client <<browser>> @pos(40, 80) {
+  require "ChalkedIn API" as c_api
+}
+component "Express API server :3000" as api <<Node.js>> @pos(440, 80) {
+  provide "ChalkedIn API" as s_api
+  require "ChalkedIn data" as s_data
+}
+component "MySQL database :3306" as db <<database>> @pos(840, 80) {
+  provide "ChalkedIn data" as d_data
+}
+s_api --> c_api : <<HTTP>> /api/*, JSON + JWT cookie
+d_data --> s_data : <<SQL>>
+@enduml

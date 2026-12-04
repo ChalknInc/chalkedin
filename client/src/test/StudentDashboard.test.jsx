@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import StudentDashboard from '../pages/StudentDashboard.jsx'
@@ -26,7 +26,9 @@ const joinedClass = {
 
 // Fakes the API. `join` answers POST /api/classes/join. Joining adds the class to the enrolled list.
 // With failReload, getting the class list after a join answers 500.
-function mockApi({ me = student, join, failReload = false }) {
+// `todo` is the assignments GET /api/classes/todo returns before a join, and `todoAfterJoin` after one.
+// With failTodo, GET /api/classes/todo answers 500.
+function mockApi({ me = student, join, failReload = false, todo = [], todoAfterJoin = todo, failTodo = false }) {
   let enrolled = []
   let joined = false
   const fetchMock = vi.fn(async (url, options = {}) => {
@@ -34,6 +36,10 @@ function mockApi({ me = student, join, failReload = false }) {
     if (url === '/api/classes/enrolled') {
       if (failReload && joined) return json(500, { error: 'Server error' })
       return json(200, { classes: enrolled })
+    }
+    if (url === '/api/classes/todo') {
+      if (failTodo) return json(500, { error: 'Could not get to-do list' })
+      return json(200, { assignments: joined ? todoAfterJoin : todo })
     }
     if (url === '/api/classes/join' && options.method === 'POST') {
       const res = join(JSON.parse(options.body))
@@ -142,4 +148,72 @@ test('a pasted code with spaces around it is sent whole', async () => {
   await screen.findByText('You joined CS 35L.')
   const joinCall = fetchMock.mock.calls.find(([url]) => url === '/api/classes/join')
   expect(JSON.parse(joinCall[1].body)).toEqual({ join_code: 'A1B2C3D4' })
+})
+
+// A to-do assignment due on the 15th of the current month at 11:59 PM local time,
+// so it lands in the month the calendar opens on.
+function dueThisMonth(fields) {
+  const now = new Date()
+  return {
+    id: 1,
+    class_id: 7,
+    class_name: 'CS 35L',
+    title: 'Homework 1',
+    due_date: new Date(now.getFullYear(), now.getMonth(), 15, 23, 59, 59).toISOString(),
+    points_possible: 100,
+    status: 'to_do',
+    ...fields,
+  }
+}
+
+test('students see a calendar of assignments from all their classes', async () => {
+  mockApi({
+    join: () => json(201, {}),
+    todo: [
+      dueThisMonth({ id: 1, title: 'Lab 3', class_id: 7, class_name: 'CS 35L' }),
+      dueThisMonth({ id: 2, title: 'Problem set 5', class_id: 9, class_name: 'Math 33A' }),
+    ],
+  })
+  renderDashboard()
+
+  const calendar = await screen.findByRole('region', { name: 'Assignment calendar' })
+  expect(await within(calendar).findByText('Lab 3')).toBeTruthy()
+  expect(within(calendar).getByText('Problem set 5')).toBeTruthy()
+  expect(within(calendar).getByText('Math 33A')).toBeTruthy()
+})
+
+test('teachers do not see the calendar', async () => {
+  const fetchMock = mockApi({ me: { id: 1, username: 'ms_rivera', role: 'teacher' }, join: () => json(201, {}) })
+  renderDashboard()
+
+  await screen.findByText('My classes')
+  expect(screen.queryByRole('region', { name: 'Assignment calendar' })).toBeNull()
+  expect(fetchMock.mock.calls.some(([url]) => url === '/api/classes/todo')).toBe(false)
+})
+
+test('if the calendar cannot load, the classes still show with an error', async () => {
+  mockApi({ join: () => json(201, {}), failTodo: true })
+  renderDashboard()
+
+  expect(await screen.findByText('Could not load your calendar: Could not get to-do list')).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'My classes' })).toBeTruthy()
+  expect(screen.getByLabelText('Join code')).toBeTruthy()
+})
+
+test('joining a class adds its assignments to the calendar', async () => {
+  mockApi({
+    join: () => json(201, { class: { id: 7, name: 'CS 35L' } }),
+    todo: [],
+    todoAfterJoin: [dueThisMonth({ title: 'Lab 1' })],
+  })
+  const user = userEvent.setup()
+  renderDashboard()
+
+  const calendar = await screen.findByRole('region', { name: 'Assignment calendar' })
+  expect(within(calendar).queryByText('Lab 1')).toBeNull()
+
+  await user.type(screen.getByLabelText('Join code'), 'a1b2c3d4')
+  await user.click(screen.getByRole('button', { name: 'Join' }))
+
+  expect(await within(calendar).findByText('Lab 1')).toBeTruthy()
 })

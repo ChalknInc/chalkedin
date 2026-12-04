@@ -68,11 +68,16 @@ export async function getAssignments(classId) {
   return data.assignments
 }
 
-// Gets every assignment in the logged-in student's classes, soonest due first.
-// Each has id, class_id, class_name, title, due_date (null if none) and points_possible.
-export async function getTodo() {
-  const data = await getJson('/api/classes/todo', 'Could not get your to-do list')
-  return data.assignments
+// Gets a class's announcements, newest first. Each has id, title (null if it has none),
+// body, created_at, updated_at (null unless edited), author_username and author_display_name.
+export async function getAnnouncements(classId) {
+  const data = await getJson(`/api/classes/${encodeURIComponent(classId)}/announcements`, 'Could not get announcements')
+  return data.announcements
+}
+
+// Posts an announcement to the class. Teacher of the class only. The title is optional.
+export function createAnnouncement(classId, title, body) {
+  return request(`/api/classes/${classId}/announcements`, { method: 'POST', body: { title, body } })
 }
 
 // Gets the logged-in student's submissions in a class.
@@ -115,4 +120,12 @@ export async function searchStudents(classId, query) {
 // Adds a student to the class by username. Teacher of the class only.
 export function addStudent(classId, username) {
   return request(`/api/classes/${classId}/students`, { method: 'POST', body: { username } })
+}
+
+// Gets every assignment in the logged-in student's classes, soonest due first (no due date last).
+// Each has id, class_id, class_name, title, due_date, points_possible and status
+// ('to_do', 'missing', 'submitted' or 'graded'). Students only.
+export async function getTodo() {
+  const data = await getJson('/api/classes/todo', 'Could not get your assignments')
+  return data.assignments
 }

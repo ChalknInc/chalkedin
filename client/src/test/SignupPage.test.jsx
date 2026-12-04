@@ -4,6 +4,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import SignupPage from '../pages/SignupPage.jsx'
+import { SECURITY_QUESTION } from '../securityQuestion.js'
 
 afterEach(() => {
   // Remove the rendered page and the fake fetch so tests don't affect each other.
@@ -33,18 +34,24 @@ function renderSignupPage() {
 }
 
 // Fills in whichever fields have a value, picks the role if given, then clicks Sign Up.
-async function submitForm(user, { username, password, confirmPassword, role }) {
+async function submitForm(user, { username, password, confirmPassword, securityAnswer, role }) {
   if (role) await user.click(screen.getByLabelText(role))
   if (username) await user.type(screen.getByLabelText('Username'), username)
   if (password) await user.type(screen.getByLabelText('Password'), password)
   if (confirmPassword) await user.type(screen.getByLabelText('Confirm Password'), confirmPassword)
+  if (securityAnswer) await user.type(screen.getByLabelText(SECURITY_QUESTION), securityAnswer)
   await user.click(screen.getByRole('button', { name: 'Sign Up' }))
 }
 
 // A complete, valid form. Tests override the fields they care about.
-const validForm = { username: 'new_teacher', password: 'password123', confirmPassword: 'password123' }
+const validForm = {
+  username: 'new_teacher',
+  password: 'password123',
+  confirmPassword: 'password123',
+  securityAnswer: 'Spider-Man',
+}
 
-test('clicking Sign Up sends the username, password and role to POST /api/auth/register', async () => {
+test('clicking Sign Up sends the username, password, role and security answer to POST /api/auth/register', async () => {
   const fetchMock = mockFetchResponse(201, { user: { id: 99, username: 'new_teacher', role: 'teacher' } })
   const user = userEvent.setup()
   renderSignupPage()
@@ -57,13 +64,20 @@ test('clicking Sign Up sends the username, password and role to POST /api/auth/r
   expect(options.method).toBe('POST')
   expect(new Headers(options.headers).get('Content-Type')).toBe('application/json')
   // Confirm Password is only checked on the page; the server doesn't take it.
-  expect(JSON.parse(options.body)).toEqual({ username: 'new_teacher', password: 'password123', role: 'teacher' })
+  expect(JSON.parse(options.body)).toEqual({
+    username: 'new_teacher',
+    password: 'password123',
+    role: 'teacher',
+    security_answer: 'Spider-Man',
+  })
 })
 
 test.each([
   ['the username is empty', { ...validForm, username: '' }],
   ['the password is empty', { ...validForm, password: '' }],
   ['Confirm Password is empty', { ...validForm, confirmPassword: '' }],
+  ['the security answer is empty', { ...validForm, securityAnswer: '' }],
+  ['the security answer is only spaces', { ...validForm, securityAnswer: '   ' }],
   ['every field is empty', {}],
 ])('when %s, shows "Please fill out all fields" without contacting the server', async (_, form) => {
   const fetchMock = mockFetchResponse(201, {})
@@ -186,6 +200,22 @@ test('Sign Up is disabled while waiting for the server and enabled again once it
   await respond(409, { error: 'Username is already taken' })
   expect(submitButton.disabled).toBe(false)
 })
+
+
+//genAI prompt: "Write tests for the SignupPage component that cover the case where the security 
+// question is on the page with a hint about what it is for, and the case where the 'Login' 
+// link goes to the login page."
+// genAI response:
+test('the security question is on the page with a hint about what it is for', () => {
+  renderSignupPage()
+
+  const answerBox = screen.getByLabelText(SECURITY_QUESTION)
+  expect(answerBox.getAttribute('aria-describedby')).toBe('security-answer-hint')
+  expect(screen.getByText(/reset your password if you forget it/i)).toBeTruthy()
+})
+
+//genAI response ends
+// Reflection: The tests for the security question and hint are clear and ensure that the user is informed about its purpose.
 
 test('the "Login" link goes to the login page', async () => {
   const user = userEvent.setup()

@@ -94,6 +94,16 @@
   white-space: pre-wrap;
 }
 
+.submission-form-feedback {
+  border-left: 3px solid #999;
+  padding-left: 8px;
+}
+
+.submission-form-feedback-label {
+  font-weight: 600;
+  margin: 0;
+}
+
 .submission-form-closed,
 .assignments-tab-empty {
   border: 1px dashed #999;
@@ -104,3 +114,54 @@
 .assignments-tab-error {
   color: #a00;
 }
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: cards and forms drawn with chalk hairlines on the board. */
+.assignment-card,
+.assignment-form {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.assignment-form {
+  background: var(--tint);
+}
+
+.assignment-card-header h3 {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.assignment-card-due {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.submission-form {
+  border-top: 1px dashed var(--line-strong);
+}
+
+.submission-form-feedback {
+  border-left: 2px solid var(--line-strong);
+}
+
+.submission-form-closed,
+.assignments-tab-empty {
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+}
+
+.assignments-tab-error {
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .assignment-form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */

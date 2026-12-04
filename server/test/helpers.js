@@ -45,7 +45,7 @@ async function makeTeacher(baseUrl, username) {
   const res = await fetch(`${baseUrl}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password: 'testpass123' }),
+    body: JSON.stringify({ username, password: 'Testpass123!' }),
   });
   return cookieFrom(res);
 }
@@ -119,7 +119,7 @@ function useTestApp() {
   async function registerAndLogin(role, { activate = true } = {}) {
     const username = randomUsername();
     usernames.push(username);
-    const res = await send('POST', '/api/auth/register', null, { username, password: 'testpass123', role });
+    const res = await send('POST', '/api/auth/register', null, { username, password: 'Testpass123!', role, security_answer: 'spider-man' });
     const data = await res.json();
     const cookie = role === 'teacher' && activate ? await makeTeacher(baseUrl, username) : cookieFrom(res);
     return { username, id: data.user.id, cookie };

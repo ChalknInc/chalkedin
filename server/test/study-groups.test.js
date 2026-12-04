@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "For study groups, let the creator choose the study group limit. When the last group member leaves, delete the group automatically. A student can be part of multiple groups, and the teacher can make groups to assign students to them if they want." and "For the bug: A student who creates a group should not be able to delete it after leaving. And the ownership of the study group should transfer to whoever joined after the owner."
+// [GenAI Use] LLM Response Start
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { useTestApp, pool } = require('./helpers');
@@ -234,3 +236,5 @@ test('deleting a group while students join it never fails', async () => {
     assert.equal(await getGroup(creator, classId, groupId), null);
   }
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I read through each test to make sure it checks a real rule for this feature, including the failing cases (401, 403, 404, 409), and ran them against my local database before committing.
