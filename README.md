@@ -17,12 +17,6 @@ scripts/  Project setup script
 
 Component diagram (run-time view). The React web client calls the Express API server over HTTP with JSON and the login cookie (a JWT), and the server reads and writes the MySQL database. Made with the [SE Book UML Editor](https://tobiasduerschmid.github.io/SEBook/tools/uml-editor.html); the source is `docs/diagrams/components.archuml`.
 
-## Database
-
-![ER diagram of the ChalkedIn database](docs/diagrams/database-er.svg)
-
-ER diagram of the MySQL database (`db/schema.sql`), in Chen notation. Diamonds named after a table (`enrollments`, `submissions`, `feedback_votes`, `study_group_members`) are join tables. Timestamps (`*_at`), the profile columns on `users` (`display_name`, `bio`, `pronouns`, `grade`, `school`) and the surrogate `id` of `submissions` are left out for space. Made with the [SE Book UML Editor](https://tobiasduerschmid.github.io/SEBook/tools/uml-editor.html); the source is `docs/diagrams/database-er.archuml`.
-
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (includes npm; check with `node -v`)
