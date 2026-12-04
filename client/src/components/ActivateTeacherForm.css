@@ -1,0 +1,45 @@
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: the activation box as a faint panel with a chalk hairline. */
+.activate-form {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  background: var(--tint);
+}
+
+.activate-form h2 {
+  margin: 0 0 8px;
+}
+
+.activate-form-help {
+  color: var(--muted);
+}
+
+.activate-form-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.activate-form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.activate-form-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 280px;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.activate-form-error {
+  color: var(--accent);
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */

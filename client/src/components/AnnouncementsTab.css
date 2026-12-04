@@ -47,3 +47,18 @@
 }
 /*GenAI response ends
 Reflection: implements the requested styling to keep line breaks in the message body. used a css property which I wasn't aware of. */
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: the announcement form as a faint panel with a chalk hairline. */
+.announcement-form {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--tint);
+}
+
+.announcements-tab-error {
+  color: var(--accent);
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */
