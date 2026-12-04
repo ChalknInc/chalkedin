@@ -1,0 +1,137 @@
+/* Wireframe styling to match the other class page tabs: plain borders, no colors yet. */
+.study-group-card {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.study-group-card-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.study-group-card-header h3 {
+  margin: 0;
+}
+
+.study-group-badge {
+  padding: 1px 8px;
+  border: 1px solid #999;
+  background: #fff;
+  font-size: 12px;
+}
+
+.study-group-description {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+
+.study-group-meta {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.study-groups-tab-empty {
+  border: 1px dashed #999;
+  padding: 16px;
+  color: #555;
+}
+
+.study-groups-tab-error {
+  color: #a00;
+}
+
+.study-groups-tab-new {
+  margin-bottom: 16px;
+}
+
+.study-group-form {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: #fafafa;
+}
+
+.study-group-form h3 {
+  margin-top: 0;
+}
+
+.study-group-form label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+
+.study-group-form input,
+.study-group-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.study-group-form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.study-group-note {
+  font-size: 14px;
+  color: #555;
+}
+
+.study-group-card-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.study-groups-tab-success {
+  color: #060;
+}
+
+.study-group-members {
+  border-top: 1px solid #ccc;
+  margin-top: 12px;
+  padding-top: 8px;
+}
+
+.study-group-members ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.study-group-members li {
+  padding: 4px 0;
+}
+
+.study-group-add {
+  margin-top: 8px;
+}
+
+.study-group-add label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.study-group-add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.study-group-add-row input {
+  flex: 1;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.study-group-remove {
+  margin-left: 8px;
+  font-size: 13px;
+}
