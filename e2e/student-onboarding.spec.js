@@ -7,7 +7,9 @@ const { test, expect } = require('@playwright/test')
 process.loadEnvFile(path.join(__dirname, '..', 'server', '.env'))
 const pool = require('../server/src/db')
 
-const STUDENT = { username: 'TestStudent', password: 'Password123!' }
+const STUDENT = { username: 'TestStudent', password: 'Password123!', securityAnswer: 'Spider-Man' }
+// The sign up page asks this, and the answer is used to reset a forgotten password.
+const SECURITY_QUESTION = 'Who is your childhood favorite superhero?'
 // Profile fields by their label on the form.
 const PROFILE = {
   'Display name': 'Test Student',
@@ -88,6 +90,7 @@ test('a new student signs up, sets up their profile, joins a class, submits an a
     await page.getByLabel('Username', { exact: true }).fill(STUDENT.username)
     await page.getByLabel('Password', { exact: true }).fill(STUDENT.password)
     await page.getByLabel('Confirm Password', { exact: true }).fill(STUDENT.password)
+    await page.getByLabel(SECURITY_QUESTION, { exact: true }).fill(STUDENT.securityAnswer)
     await page.getByRole('button', { name: 'Sign Up' }).click()
 
     await expect(page).toHaveURL(/\/profile\?setup=1$/)
@@ -117,7 +120,8 @@ test('a new student signs up, sets up their profile, joins a class, submits an a
     await page.getByLabel('Join code', { exact: true }).fill(course.join_code)
     await page.getByRole('button', { name: 'Join' }).click()
 
-    await expect(page.getByRole('status')).toHaveText(`You joined ${course.name}.`)
+    // The loading animation also leaves a "ChalkedIn loaded" status on the page, so pick the join message.
+    await expect(page.getByRole('status').filter({ hasText: 'You joined' })).toHaveText(`You joined ${course.name}.`)
     await expect(page.getByRole('table').getByRole('link', { name: course.name })).toBeVisible()
     await expectNoErrors(page, pageErrors)
   })
