@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import LoginPage from './pages/LoginPage.jsx'
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 import StudentDashboard from './pages/StudentDashboard.jsx'
@@ -217,6 +218,7 @@ function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/api-tester" element={<ApiTester />} />
       <Route element={<AppLayout />}>
         <Route path="/home" element={<HomePlaceholder />} />

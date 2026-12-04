@@ -1,0 +1,98 @@
+import {useState} from 'react'
+import {Link} from 'react-router'
+import { SECURITY_QUESTION } from '../securityQuestion.js'
+import './ForgotPasswordPage.css'
+
+// Forgot password page: the user answers the security question they answered at sign up,
+// then picks a new password.
+function ForgotPasswordPage() {
+  const [username, setUsername] = useState("");
+  const [securityAnswer, setSecurityAnswer] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Error message variable
+  const [error, setError] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+
+    // Don't contact the server if a field is empty or the passwords differ.
+    if (!username || !securityAnswer.trim() || !newPassword || !confirmPassword) {
+      setError("Please fill out all fields");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+  }
+
+  return (
+    <main className="forgot-password-page">
+      <h1>ChalkedIn</h1>
+      <h2>Reset your password</h2>
+
+      {error && <p role="alert">{error}</p>}
+
+      <form className="forgot-password-form" onSubmit={handleSubmit}>
+        <div className="form-field">
+          <label htmlFor="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autoComplete="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="security-answer">{SECURITY_QUESTION}</label>
+          <input
+            id="security-answer"
+            name="security-answer"
+            type="text"
+            autoComplete="off"
+            value={securityAnswer}
+            onChange={(e) => setSecurityAnswer(e.target.value)}
+          />
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="new-password">New Password</label>
+          <input
+            id="new-password"
+            name="new-password"
+            type="password"
+            autoComplete="new-password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+          />
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="confirm-password">Confirm New Password</label>
+          <input
+            id="confirm-password"
+            name="confirm-password"
+            type="password"
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+        </div>
+
+        <p>
+          <Link to="/login">Back to login</Link>
+        </p>
+
+        <button type="submit">Reset Password</button>
+      </form>
+    </main>
+  )
+}
+
+export default ForgotPasswordPage
