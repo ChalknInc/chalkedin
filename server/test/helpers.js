@@ -119,7 +119,7 @@ function useTestApp() {
   async function registerAndLogin(role, { activate = true } = {}) {
     const username = randomUsername();
     usernames.push(username);
-    const res = await send('POST', '/api/auth/register', null, { username, password: 'testpass123', role });
+    const res = await send('POST', '/api/auth/register', null, { username, password: 'testpass123', role, security_answer: 'spider-man' });
     const data = await res.json();
     const cookie = role === 'teacher' && activate ? await makeTeacher(baseUrl, username) : cookieFrom(res);
     return { username, id: data.user.id, cookie };

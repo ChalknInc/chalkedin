@@ -25,11 +25,23 @@ function registeredUsername(username) {
   return username;
 }
 
-async function register(username, password, role) {
+// Signs up with the given fields. Pass securityAnswer null to leave the answer out.
+async function register(username, password, role, securityAnswer = 'Spider-Man') {
+  const body = { username, password };
+  if (role !== undefined) body.role = role;
+  if (securityAnswer !== null) body.security_answer = securityAnswer;
   return fetch(`${baseUrl}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(role === undefined ? { username, password } : { username, password, role }),
+    body: JSON.stringify(body),
+  });
+}
+
+async function resetPassword(body) {
+  return fetch(`${baseUrl}/api/auth/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
   });
 }
 
@@ -144,3 +156,57 @@ test('logout clears the session cookie', async () => {
 });
 // [GenAI Use] LLM Response End
 // [GenAI Use] Reflection: I read through each test to make sure it checks a real rule for this feature, including the failing cases (401, 403, 404, 409), and ran them against my local database before committing.
+
+// [GenAI Use] Prompt: "I need to implement the reset password part on the backend. It will be done by doing a security question: "Who is your childhood favorite superhero?" That will be the question and if answered correctly then the person can reset the password. We need to be able to input that in the very beginning of account creation ... Also no capital case matching and it should be 1 per user, and we need to add the input to the SQL table to hold for storage."
+// [GenAI Use] LLM Response Start
+test('register requires an answer to the security question', async () => {
+  for (const answer of [null, '', '   ', 42, 'x'.repeat(101)]) {
+    const res = await register(randomUsername(), 'testpass123', undefined, answer);
+    assert.equal(res.status, 400, `answer ${JSON.stringify(answer)} should be rejected`);
+  }
+});
+
+test('the security question is available to show on the sign up page', async () => {
+  const res = await fetch(`${baseUrl}/api/auth/security-question`);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { question: 'Who is your childhood favorite superhero?' });
+});
+
+test('the right security answer resets the password, ignoring capitals and spaces around it', async () => {
+  const username = registeredUsername(randomUsername());
+  await register(username, 'testpass123', undefined, 'Spider-Man');
+
+  const res = await resetPassword({ username, security_answer: '  sPIDER-mAN ', new_password: 'newpass456' });
+  assert.equal(res.status, 200);
+  assert.equal((await login(username, 'testpass123')).status, 401);
+  assert.equal((await login(username, 'newpass456')).status, 200);
+});
+
+test('a wrong answer or unknown username gets the same error and leaves the password alone', async () => {
+  const username = registeredUsername(randomUsername());
+  await register(username, 'testpass123', undefined, 'Batman');
+
+  const wrong = await resetPassword({ username, security_answer: 'Superman', new_password: 'newpass456' });
+  const unknown = await resetPassword({ username: randomUsername(), security_answer: 'Batman', new_password: 'newpass456' });
+  assert.equal(wrong.status, 401);
+  assert.equal(unknown.status, 401);
+  assert.deepEqual(await wrong.json(), await unknown.json());
+  assert.equal((await login(username, 'testpass123')).status, 200);
+});
+
+test('reset needs every field and a new password that follows the password rules', async () => {
+  const username = registeredUsername(randomUsername());
+  await register(username, 'testpass123', undefined, 'Batman');
+
+  for (const body of [
+    { security_answer: 'Batman', new_password: 'newpass456' },
+    { username, new_password: 'newpass456' },
+    { username, security_answer: 'Batman' },
+    { username, security_answer: 'Batman', new_password: 'short' },
+  ]) {
+    assert.equal((await resetPassword(body)).status, 400, JSON.stringify(body));
+  }
+  assert.equal((await login(username, 'testpass123')).status, 200);
+});
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I read through each test to make sure it checks a real rule for this feature, including the failing cases (400, 401), and ran them against my local database before committing. The register and resetPassword helpers at the top of this file were also updated for it.
