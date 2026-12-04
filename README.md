@@ -18,6 +18,14 @@ e2e/      End-to-end tests (Playwright)
 
 Component diagram (run-time view). The React web client calls the Express API server over HTTP with JSON and the login cookie (a JWT), and the server reads and writes the MySQL database. Made with the [SE Book UML Editor](https://tobiasduerschmid.github.io/SEBook/tools/uml-editor.html); the source is `docs/diagrams/components.archuml`.
 
+### Joining a class
+
+![Sequence diagram of a student joining a class](docs/diagrams/join-class-sequence.svg)
+
+Sequence diagram of a student joining a class with a join code. The teacher gives the student the class's code, and the student enters it in `JoinClassForm`, which sends `POST /api/classes/join` through `api/classes.js`. On the server, `requireAuth` checks the login cookie (401 if there's no valid token) and `requireRole('student')` turns away teachers (403). The `joinClass` handler then looks the code up in MySQL (404 if no class has it) and adds the enrollment (409 if the student is already in the class). On 201 the form shows "You joined &lt;name&gt;." and the student's calendar (from `GET /api/classes/todo`) and class table reload; on an error it shows the server's message.
+
+Made with the [SE Book UML Editor](https://tobiasduerschmid.github.io/SEBook/tools/uml-editor.html); the source is `docs/diagrams/components.archuml`. //Reviewed by claude opus 5.5 to ensure nothing is missed
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (includes npm; check with `node -v`)
