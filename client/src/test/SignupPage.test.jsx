@@ -135,6 +135,8 @@ test('a 500 response shows "Something went wrong. Please try again."', async () 
   expect(await screen.findByText(/something went wrong\. please try again/i)).toBeTruthy()
 })
 
+// [GenAI Use] Prompt: "Write tests that signing up takes new users to profile setup. Test cases like a new teacher and a new student both landing on /profile?setup=1."
+// [GenAI Use] LLM Response Start
 // Stand-in home page that shows the user it was handed, so the test can check it.
 // Stand-in for the profile page that shows the address it was opened at.
 function FakeProfilePage() {
@@ -167,6 +169,8 @@ test('a successful student sign-up goes to profile setup at /profile?setup=1', a
   await signUpAs('Student', 'new_student')
   expect(await screen.findByText('Profile page at /profile?setup=1')).toBeTruthy()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 // Replaces fetch with a fake that holds back its answer until the test calls respond(status, body).
 function mockSlowFetch() {

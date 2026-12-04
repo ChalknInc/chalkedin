@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+// [GenAI Use] Prompt: "Write a test that clicking My profile on the dashboard opens your own profile. Test case: Alex Kim clicks My profile and sees their profile page."
+// [GenAI Use] LLM Response Start
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -44,3 +46,5 @@ test('clicking "My profile" on the dashboard opens your profile', async () => {
 
   expect(await screen.findByRole('heading', { name: 'Alex Kim' })).toBeTruthy()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.

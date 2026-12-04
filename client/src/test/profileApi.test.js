@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Write tests for getUserProfile and updateMyProfile. Check they call the right URLs and throw the server error when a request fails. Test cases like getUserProfile(7) calling /api/auth/profile/7, updateMyProfile sending the changed fields with PUT, and a bio that's too long throwing an error."
+// [GenAI Use] LLM Response Start
 import { afterEach, expect, test, vi } from 'vitest'
 import { getUserProfile, updateMyProfile } from '../api/auth.js'
 
@@ -47,3 +49,5 @@ test('updateMyProfile throws the server error when the update is rejected', asyn
 
   await expect(updateMyProfile({ bio: 'x'.repeat(1001) })).rejects.toThrow('bio must be at most 1000 characters')
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+// [GenAI Use] Prompt: "Write tests for the assignment calendar. It should open on the current month, mark today, show each assignment on its due date with its class, and let you go to the next and previous months. Test cases like Homework 1 due Dec 15 showing on the 15th, clicking Next to get January 2027, a missing assignment showing Missing, and the today mark moving to the next day after midnight."
+// [GenAI Use] LLM Response Start
 import { afterEach, expect, test, vi } from 'vitest'
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -171,3 +173,5 @@ test('moves the today mark when the clock passes midnight', () => {
     vi.useRealTimers()
   }
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.

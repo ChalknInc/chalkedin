@@ -30,6 +30,8 @@ function AssignmentsTab({ classId, isTeacher }) {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   const [actionError, setActionError] = useState('')
 
+  // [GenAI Use] Prompt: "Links from the to-do list go to #assignment-3 but the page doesn't scroll there because the cards load after. How do I fix this?"
+  // [GenAI Use] LLM Response Start
   // A link like #assignment-3 (from the to-do list) points at one assignment's card.
   const { hash } = useLocation()
   const linkedCardId = hash.startsWith('#assignment-') ? hash.slice(1) : null
@@ -40,6 +42,8 @@ function AssignmentsTab({ classId, isTeacher }) {
     if (status !== 'ready' || !linkedCardId) return
     document.getElementById(linkedCardId)?.scrollIntoView({ block: 'center' })
   }, [status, linkedCardId])
+  // [GenAI Use] LLM Response End
+  // [GenAI Use] Reflection: Works. The page scrolls to the right card and highlights it.
 
   useEffect(() => {
     let ignore = false
