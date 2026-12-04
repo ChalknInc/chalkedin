@@ -187,6 +187,10 @@
   color: var(--ink);
 }
 
+.profile-page-button[type='submit']:disabled {
+  color: var(--board);
+}
+
 .edit-profile-field input,
 .edit-profile-field textarea {
   border: 1px solid var(--line-strong);
