@@ -75,7 +75,7 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | Method | Route         | Description                                    |
 | ------ | ------------- | ---------------------------------------------- |
 | GET    | `/api/health` | Returns server status and database connection status |
-| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"? }`. Teachers start inactive (`teacher_active: false`) and can't use teacher routes until they use a teacher code. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters |
+| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"? }`. Teachers start inactive (`teacher_active: false`) and can't use teacher routes until they use a teacher code. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters with at least one capital letter, one number and one special character, and no spaces |
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
 | GET    | `/api/auth/me`       | Returns the logged-in user with `role` and `teacher_active`, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |

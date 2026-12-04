@@ -43,7 +43,7 @@ async function login(username, password) {
 
 test('register creates an account with a default role of student', async () => {
   const username = registeredUsername(randomUsername());
-  const res = await register(username, 'testpass123');
+  const res = await register(username, 'Testpass123!');
   assert.equal(res.status, 201);
   const data = await res.json();
   assert.equal(data.user.username, username);
@@ -52,7 +52,7 @@ test('register creates an account with a default role of student', async () => {
 });
 
 test('a teacher signs up inactive', async () => {
-  const res = await register(registeredUsername(randomUsername()), 'testpass123', 'teacher');
+  const res = await register(registeredUsername(randomUsername()), 'Testpass123!', 'teacher');
   assert.equal(res.status, 201);
   const { user } = await res.json();
   assert.equal(user.role, 'teacher');
@@ -60,43 +60,45 @@ test('a teacher signs up inactive', async () => {
 });
 
 test('register rejects an invalid role', async () => {
-  const res = await register(randomUsername(), 'testpass123', 'admin');
+  const res = await register(randomUsername(), 'Testpass123!', 'admin');
   assert.equal(res.status, 400);
 });
 
 test('register rejects a duplicate username', async () => {
   const username = registeredUsername(randomUsername());
-  await register(username, 'testpass123');
-  const res = await register(username, 'testpass123');
+  await register(username, 'Testpass123!');
+  const res = await register(username, 'Testpass123!');
   assert.equal(res.status, 409);
 });
 
-test('register rejects a short password', async () => {
-  const res = await register(randomUsername(), 'short');
-  assert.equal(res.status, 400);
+test('register rejects a password missing a capital letter, number or special character, or with a space', async () => {
+  for (const password of ['Short1!', 'testpass123!', 'Testpass!!', 'Testpass123', 'Pass word1', 'Pass word1!']) {
+    const res = await register(randomUsername(), password);
+    assert.equal(res.status, 400, password);
+  }
 });
 
 test('register rejects a short username', async () => {
-  const res = await register('ab', 'testpass123');
+  const res = await register('ab', 'Testpass123!');
   assert.equal(res.status, 400);
 });
 
 test('register only allows letters, numbers, underscores, dots and hyphens in usernames', async () => {
   for (const username of ['alex kim', '<b>alex</b>', 'alex/kim', 'alex?kim', 'alex@kim','ålex_kim']) {
-    const res = await register(username, 'testpass123');
+    const res = await register(username, 'Testpass123!');
     assert.equal(res.status, 400, `${username} should be rejected`);
   }
   for (const prefix of ['Ok_', 'ok.', 'ok-']) {
-    const res = await register(registeredUsername(`${prefix}${randomUsername()}`.slice(0, 30)), 'testpass123');
+    const res = await register(registeredUsername(`${prefix}${randomUsername()}`.slice(0, 30)), 'Testpass123!');
     assert.equal(res.status, 201);
   }
 });
 
 test('login succeeds with the correct password and fails with the wrong one', async () => {
   const username = registeredUsername(randomUsername());
-  await register(username, 'testpass123');
+  await register(username, 'Testpass123!');
 
-  const good = await login(username, 'testpass123');
+  const good = await login(username, 'Testpass123!');
   assert.equal(good.status, 200);
   const goodData = await good.json();
   assert.equal(goodData.user.username, username);
@@ -117,7 +119,7 @@ test('me requires a valid session', async () => {
 
 test('me returns the user when logged in', async () => {
   const username = registeredUsername(randomUsername());
-  const regRes = await register(username, 'testpass123');
+  const regRes = await register(username, 'Testpass123!');
   const cookie = cookieFrom(regRes);
 
   const meRes = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie } });
@@ -132,7 +134,7 @@ test('me returns the user when logged in', async () => {
 // known trade-off of using JWTs instead of server-tracked sessions.
 test('logout clears the session cookie', async () => {
   const username = registeredUsername(randomUsername());
-  const regRes = await register(username, 'testpass123');
+  const regRes = await register(username, 'Testpass123!');
   const cookie = cookieFrom(regRes);
 
   const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, { method: 'POST', headers: { Cookie: cookie } });
