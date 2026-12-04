@@ -24,6 +24,12 @@ function searchPattern(q) {
   return `%${q.trim().replace(/[\\%_]/g, '\\$&')}%`;
 }
 
+// True if an id from the URL is a whole number. MySQL errors when an update or delete
+// compares an id column with text like "abc", so routes check first and answer 404.
+function isId(value) {
+  return /^\d+$/.test(value);
+}
+
 // Returns an 8-character join code, e.g. "A1B2C3D4".
 function generateJoinCode() {
   return crypto.randomBytes(4).toString('hex').toUpperCase();
@@ -289,6 +295,9 @@ router.get('/:classId/students/search', teachers, searchStudents);
 // Removes a student from the class and from its study groups. Their submissions and grades
 // are kept, so nothing is lost if they rejoin. Role restricted to class teacher.
 async function removeStudent(req, res) {
+  if (!isId(req.params.studentId)) {
+    return res.status(404).json({ error: 'That student is not in this class' });
+  }
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -519,6 +528,9 @@ router.get('/:classId/announcements', members, getAnnouncements);
 // Edits an announcement, changing only the fields sent, and records when it was edited.
 // Sending null or "" for the title clears it. Role restricted to class teacher.
 async function updateAnnouncement(req, res) {
+  if (!isId(req.params.announcementId)) {
+    return res.status(404).json({ error: 'Announcement not found' });
+  }
   const { title, body } = req.body ?? {};
   if (title === undefined && body === undefined) {
     return res.status(400).json({ error: 'Send at least one of: title, body' });
@@ -555,6 +567,9 @@ router.put('/:classId/announcements/:announcementId', teachers, updateAnnounceme
 
 // Deletes an announcement. Role restricted to class teacher.
 async function deleteAnnouncement(req, res) {
+  if (!isId(req.params.announcementId)) {
+    return res.status(404).json({ error: 'Announcement not found' });
+  }
   try {
     const [result] = await pool.execute('delete from announcements where id = ? and class_id = ?', [
       req.params.announcementId,
