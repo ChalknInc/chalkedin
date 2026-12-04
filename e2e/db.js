@@ -6,7 +6,10 @@ const crypto = require('crypto');
 const path = require('path');
 
 process.loadEnvFile(path.join(__dirname, '..', 'server', '.env'));
-const pool = require('../server/src/db');
+// Its own pool, not the server's shared one: Playwright runs every e2e file in the same
+// process, so another file closing the shared pool in its cleanup would close this one too.
+const mysql = require(require.resolve('mysql2/promise', { paths: [path.join(__dirname, '..', 'server')] }));
+const pool = mysql.createPool({ uri: process.env.DATABASE_URL });
 
 // Adds a new one-time teacher code and returns it.
 async function createTeacherCode() {
