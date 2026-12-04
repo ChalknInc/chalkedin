@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import {Link, useNavigate} from 'react-router'
+import { SECURITY_QUESTION } from '../securityQuestion.js'
 import './SignupPage.css'
 
 // Sign-up page for students and teachers.
@@ -8,6 +9,8 @@ function SignupPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [role, setRole] = useState("student");
+  // The answer to the security question, used to reset a forgotten password.
+  const [securityAnswer, setSecurityAnswer] = useState("");
 
   // Error message variable
   const [error, setError] = useState("");
@@ -21,7 +24,7 @@ function SignupPage() {
     setError("");
 
     // Don't contact the server if a field is empty or the passwords differ.
-    if (!username || !password || !confirmPassword) {
+    if (!username || !password || !confirmPassword || !securityAnswer.trim()) {
       setError("Please fill out all fields");
       return;
     }
@@ -35,7 +38,7 @@ function SignupPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, role }),
+        body: JSON.stringify({ username, password, role, security_answer: securityAnswer }),
       });
 
       if (res.status === 400 || res.status === 409) {
@@ -121,6 +124,22 @@ function SignupPage() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
           />
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="security-answer">{SECURITY_QUESTION}</label>
+          <input
+            id="security-answer"
+            name="security-answer"
+            type="text"
+            autoComplete="off"
+            aria-describedby="security-answer-hint"
+            value={securityAnswer}
+            onChange={(e) => setSecurityAnswer(e.target.value)}
+          />
+          <p id="security-answer-hint" className="form-hint">
+            You'll answer this to reset your password if you forget it. Capitals don't matter.
+          </p>
         </div>
 
         <p>
