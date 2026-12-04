@@ -123,3 +123,80 @@
 .grading-page-error {
   color: #b00020;
 }
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: chalk rules for the submissions table, a recessed panel for the student's text. */
+.grading-page {
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+
+.grading-page-details {
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.grading-page-table th,
+.grading-page-table td {
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 11px 12px 10px 0;
+}
+
+.grading-page-table th {
+  background: transparent;
+  border-bottom-color: var(--line-strong);
+}
+
+.grading-page-submission {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--tint);
+}
+
+.grading-page-submission-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.grading-page-submission-text {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--board-deep);
+}
+
+.grade-form {
+  border-top: 1px solid var(--line);
+}
+
+.grade-form input,
+.grade-form textarea {
+  padding: 6px 8px;
+}
+
+.grade-form-saved,
+.grading-page-empty {
+  color: var(--muted);
+}
+
+.grade-form-error,
+.grading-page-error {
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .grading-page-main {
+    padding: 16px;
+  }
+
+  .grading-page-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */

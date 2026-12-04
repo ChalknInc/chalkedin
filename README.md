@@ -51,7 +51,12 @@ scripts/  Project setup script
    mysql -u root chalkedin -e "alter table users add column teacher_active boolean not null default false after role; update users set teacher_active = true where role = 'teacher'"
    ```
 
-   To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123`.
+   If your database was made before security questions were added, run this once to add the `security_answer_hash` column. Existing accounts never chose an answer, so it sets every one of them to `spider-man`:
+   ```bash
+   mysql -u root chalkedin < db/add-security-answer.sql
+   ```
+
+   To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123` and every security answer is `spider-man`.
 
 4. If your MySQL `root` user has a password, set it in `DATABASE_URL` in `server/.env`: `mysql://root:PASSWORD@127.0.0.1:3306/chalkedin`. Do not commit `.env`.
 
@@ -74,10 +79,12 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | Method | Route         | Description                                    |
 | ------ | ------------- | ---------------------------------------------- |
 | GET    | `/api/health` | Returns server status and database connection status |
-| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"? }`. Teachers start inactive (`teacher_active: false`) and can't use teacher routes until they use a teacher code. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters with at least one capital letter, one number and one special character, and no spaces |
+| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"?, "security_answer" }`. `security_answer` answers "Who is your childhood favorite superhero?" (required, up to 100 characters; capitals don't matter). Teachers start inactive (`teacher_active: false`) and can't use teacher routes until they use a teacher code. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters with at least one capital letter, one number and one special character, and no spaces |
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
 | GET    | `/api/auth/me`       | Returns the logged-in user with `role` and `teacher_active`, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
+| GET    | `/api/auth/security-question` | Returns `{ question }`, the security question to show on the sign up and forgot password pages |
+| POST   | `/api/auth/reset-password` | Resets a forgotten password. Body: `{ "username", "security_answer", "new_password" }`. Capitals in the answer don't matter. 401 if the username or answer is wrong (same error for both), 400 if a field is missing or the new password is too weak. Doesn't log in |
 | POST   | `/api/teachers/activate` | Activates the logged-in teacher with a one-time code. Body: `{ "key" }`. Codes expire 24 hours after they are made. 403 for students, 404 if the code is invalid, used or expired, 409 if already active |
 | POST   | `/api/teachers/codes` | Active teachers only. Creates a one-time teacher code and returns `{ code }`. 403 if not an active teacher |
 | POST   | `/api/classes`       | Active teachers only. Creates a class and returns it with a join code. Body: `{ "name" }`, up to 100 characters |

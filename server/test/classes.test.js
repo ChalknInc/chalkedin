@@ -31,7 +31,7 @@ async function registerAndLogin(role) {
   const res = await fetch(`${baseUrl}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password: 'Testpass123!', role }),
+    body: JSON.stringify({ username, password: 'Testpass123!', role, security_answer: 'spider-man' }),
   });
   return { username, cookie: role === 'teacher' ? await makeTeacher(baseUrl, username) : cookieFrom(res) };
 }
