@@ -17,6 +17,7 @@ function json(status, body) {
 const student = { id: 2, username: 'alex_kim', role: 'student' }
 
 // Assignments from two classes, deliberately out of order so the page has to sort them.
+// All still to do, like GET /api/classes/todo sends before anything is turned in.
 const labReport = {
   id: 11,
   class_id: 1,
@@ -24,6 +25,7 @@ const labReport = {
   title: 'Lab report',
   due_date: '2026-12-10T07:59:00.000Z',
   points_possible: 100,
+  status: 'to_do',
 }
 const essay = {
   id: 20,
@@ -32,6 +34,7 @@ const essay = {
   title: 'Essay draft',
   due_date: '2026-12-05T07:59:00.000Z',
   points_possible: 100,
+  status: 'to_do',
 }
 const finalProject = {
   id: 13,
@@ -40,7 +43,11 @@ const finalProject = {
   title: 'Final project',
   due_date: null,
   points_possible: 100,
+  status: 'to_do',
 }
+// Ones the student already turned in.
+const quiz1 = { ...essay, id: 30, title: 'Quiz 1', status: 'submitted' }
+const quiz2 = { ...essay, id: 31, title: 'Quiz 2', status: 'graded' }
 
 // Fakes the API. `todo` is called each time the page asks for the to-do list,
 // so a test can change what it answers between requests.
@@ -118,7 +125,36 @@ test("each assignment's title links to that assignment on its class page", async
 test('says so when there is nothing to do', async () => {
   mockApi({ todo: () => json(200, { assignments: [] }) })
   renderTodoPage()
-  expect(await screen.findByText('You have no assignments. Nothing to do!')).toBeTruthy()
+  expect(await screen.findByText("You're all caught up. Nothing to do!")).toBeTruthy()
+  expect(screen.queryByRole('table')).toBeNull()
+})
+
+test('only lists assignments still to do or missing', async () => {
+  const overdue = { ...labReport, status: 'missing' }
+  mockApi({ todo: () => json(200, { assignments: [overdue, essay, quiz1, quiz2] }) })
+  renderTodoPage()
+  await screen.findByText('Essay draft')
+
+  const titles = bodyRows().map((row) => within(row).getAllByRole('link')[0].textContent)
+  expect(titles).toEqual(['Essay draft', 'Lab report'])
+  expect(screen.queryByText('Quiz 1')).toBeNull()
+  expect(screen.queryByText('Quiz 2')).toBeNull()
+})
+
+test('marks a missing assignment as Missing', async () => {
+  const overdue = { ...labReport, status: 'missing' }
+  mockApi({ todo: () => json(200, { assignments: [overdue, essay] }) })
+  renderTodoPage()
+  await screen.findByText('Essay draft')
+
+  expect(within(screen.getByRole('row', { name: /Lab report/ })).getByText('Missing')).toBeTruthy()
+  expect(within(screen.getByRole('row', { name: /Essay draft/ })).queryByText('Missing')).toBeNull()
+})
+
+test('says there is nothing to do when everything is turned in', async () => {
+  mockApi({ todo: () => json(200, { assignments: [quiz1, quiz2] }) })
+  renderTodoPage()
+  expect(await screen.findByText("You're all caught up. Nothing to do!")).toBeTruthy()
   expect(screen.queryByRole('table')).toBeNull()
 })
 
