@@ -1,12 +1,12 @@
 //GenAI prompt: "Write tests for the ForgotPasswordPage component that cover 
 // the cases where the form is submitted with empty fields, where the new passwords 
 // do not match, and where the 'Back to login' link is clicked."
-
+//GenAI prompt: change the test file to include a fake login page that shows the message it was handed, so tests can check it.
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import ForgotPasswordPage from '../pages/ForgotPasswordPage.jsx'
 import { SECURITY_QUESTION } from '../securityQuestion.js'
 
@@ -28,13 +28,19 @@ function mockFetchResponse(status, body) {
   return fetchMock
 }
 
+// Stand-in for the login page that shows the message it was handed, so tests can check it.
+function FakeLoginPage() {
+  const { state } = useLocation()
+  return <p>Login page (stand-in){state?.message ? `: ${state.message}` : ''}</p>
+}
+
 // Renders the forgot password page inside a router, with a stand-in login page.
 function renderForgotPasswordPage() {
   render(
     <MemoryRouter initialEntries={['/forgot-password']}>
       <Routes>
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/login" element={<p>Login page (stand-in)</p>} />
+        <Route path="/login" element={<FakeLoginPage />} />
       </Routes>
     </MemoryRouter>,
   )
@@ -132,14 +138,16 @@ test('clicking Reset Password sends the username, answer and new password to POS
   })
 })
 
-test('a successful reset goes to the login page', async () => {
+test('a successful reset goes to the login page with a message saying it worked', async () => {
   mockFetchResponse(200, { reset: true })
   const user = userEvent.setup()
   renderForgotPasswordPage()
 
   await submitForm(user, validForm)
 
-  expect(await screen.findByText('Login page (stand-in)')).toBeTruthy()
+  expect(
+    await screen.findByText('Login page (stand-in): Your password was reset. Log in with your new password.'),
+  ).toBeTruthy()
 })
 
 // The server's messages say what went wrong, so the page shows them as-is.
@@ -154,7 +162,7 @@ test.each([
   await submitForm(user, validForm)
 
   expect(await screen.findByText(message)).toBeTruthy()
-  expect(screen.queryByText('Login page (stand-in)')).toBeNull()
+  expect(screen.queryByText(/^Login page/)).toBeNull()
 })
 
 test('when the server cannot be reached, shows "Something went wrong. Please try again."', async () => {

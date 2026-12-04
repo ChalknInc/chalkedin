@@ -37,7 +37,8 @@ function ForgotPasswordPage() {
     try {
       await resetPassword(username, securityAnswer, newPassword);
       // The reset doesn't log the user in, so they log in with the new password.
-      navigate("/login");
+      // The login page shows this message so they know the reset worked.
+      navigate("/login", { state: { message: "Your password was reset. Log in with your new password." } });
     } catch (err) {
       // fetch throws a TypeError when the server can't be reached. Otherwise the server's
       // message says what to fix, e.g. a wrong answer or a password that breaks the rules.
