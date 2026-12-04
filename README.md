@@ -11,6 +11,12 @@ db/       SQL schema
 scripts/  Project setup script
 ```
 
+## Architecture
+
+![Component diagram of ChalkedIn](docs/diagrams/components.svg)
+
+Component diagram (run-time view). The React web client calls the Express API server over HTTP with JSON and the login cookie (a JWT), and the server reads and writes the MySQL database. Made with the [SE Book UML Editor](https://tobiasduerschmid.github.io/SEBook/tools/uml-editor.html); the source is `docs/diagrams/components.archuml`.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (includes npm; check with `node -v`)
