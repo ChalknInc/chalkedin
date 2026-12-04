@@ -61,3 +61,15 @@ export async function updateMyProfile(fields) {
   })
   await readJson(res, 'Could not save your profile')
 }
+
+// Resets a forgotten password, using the answer to the security question chosen at sign up.
+// Doesn't log in: the user logs in with the new password afterwards. Throws the server's
+// message, e.g. "Username or security answer is incorrect" or the password rules.
+export async function resetPassword(username, securityAnswer, newPassword) {
+  const res = await fetch('/api/auth/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, security_answer: securityAnswer, new_password: newPassword }),
+  })
+  await readJson(res, 'Could not reset your password')
+}
