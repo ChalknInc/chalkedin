@@ -23,6 +23,7 @@ test('a new teacher signs up, activates with a teacher code and creates a class'
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Confirm Password').fill(password);
+  await page.getByLabel('Who is your childhood favorite superhero?').fill('spider-man');
   await page.getByRole('button', { name: 'Sign Up' }).click();
 
   // Skip profile setup, which sends teachers to their dashboard.

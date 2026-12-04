@@ -1,3 +1,5 @@
+/* [GenAI Use] Prompt: "Style the create class pop-up using the existing style of the app."
+[GenAI Use] LLM Response Start */
 /* Wireframe layout: gray boxes and borders only. */
 .create-class-backdrop {
   position: fixed;
@@ -64,3 +66,58 @@
 .create-class-button-primary {
   background: #ddd;
 }
+
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Looks good. */
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: a raised slate panel over a dimmed board. */
+.create-class-backdrop {
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.create-class-modal {
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--raised);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+
+.create-class-modal h2 {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.create-class-input {
+  border: 1px solid var(--line-field);
+}
+
+.create-class-error {
+  border: 1px solid rgba(242, 123, 107, 0.5);
+  background: rgba(242, 123, 107, 0.07);
+  color: var(--ink);
+}
+
+.create-class-button {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgba(244, 243, 239, 0.45);
+}
+
+.create-class-button-primary {
+  color: var(--board);
+  background: var(--chalk);
+  border-color: var(--chalk);
+  font-weight: 500;
+}
+
+.create-class-button-primary:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */

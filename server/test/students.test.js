@@ -73,3 +73,13 @@ test('removing a student takes them out of the class study groups', async () => 
   assert.equal(await getGroup(solo), null);
   assert.equal((await getGroup(lab)).member_count, 0);
 });
+
+test('removing a student id that is not a number is not found', async () => {
+  const teacher = await registerAndLogin('teacher');
+  const classId = await createClassWith(teacher);
+
+  for (const id of ['abc', 'undefined', '1.5', '-1']) {
+    const res = await send('DELETE', `/api/classes/${classId}/students/${id}`, teacher.cookie);
+    assert.equal(res.status, 404, id);
+  }
+});

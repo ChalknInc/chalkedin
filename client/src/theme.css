@@ -1,0 +1,254 @@
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: the shared theme every page builds on. Imported once in main.jsx,
+   before any page or component CSS, so their own rules still win where they set something.
+   The fonts and the #chalk text filter are loaded in index.html. */
+:root {
+  --board: #131415;
+  --board-deep: #0e0f10;
+  --raised: #1a1b1c;
+  --ink: #f4f3ef;
+  --muted: #c9cac5;
+  --label: #e2e2dd;
+  --accent: #f27b6b;
+  --ok: #b5d8a8;
+  --chalk: #eceae3;
+  --line: rgba(236, 235, 230, 0.2);
+  --line-strong: rgba(236, 235, 230, 0.36);
+  /* Input edges: a little stronger than --line-strong so a field's outline clears 3:1 on the board. */
+  --line-field: rgba(236, 235, 230, 0.44);
+  --tint: rgba(255, 255, 255, 0.035);
+  --font-ui: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, monospace;
+
+  /* A dense chalk line, drawn once and repeated along an edge. */
+  --chalk-rule: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='6'><filter id='d' x='-0.02' y='-1.5' width='1.04' height='4'><feTurbulence type='fractalNoise' baseFrequency='1.6 0.6' numOctaves='2' seed='5' result='n'/><feDisplacementMap in='SourceGraphic' in2='n' scale='1.6' result='d'/><feColorMatrix in='n' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.6 0 0 0 1.75' result='m'/><feComposite in='d' in2='m' operator='in'/></filter><rect x='0' y='2.3' width='1200' height='1.4' fill='%23ECEBE6' opacity='.36' filter='url(%23d)'/></svg>");
+  /* The heavier chalk stroke under the active tab. */
+  --chalk-stroke: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'><filter id='d' x='-0.02' y='-1.5' width='1.04' height='4'><feTurbulence type='fractalNoise' baseFrequency='1.6 0.6' numOctaves='2' seed='5' result='n'/><feDisplacementMap in='SourceGraphic' in2='n' scale='1.6' result='d'/><feColorMatrix in='n' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.6 0 0 0 1.75' result='m'/><feComposite in='d' in2='m' operator='in'/></filter><path d='M1 4.6 C 30 3.4, 60 3.8, 99 3.2' stroke='%23FBFAF6' stroke-width='3.2' fill='none' stroke-linecap='round' vector-effect='non-scaling-stroke' filter='url(%23d)'/></svg>");
+
+  color-scheme: dark;
+  accent-color: var(--chalk);
+}
+
+html {
+  background: var(--board);
+}
+
+/* The board fills the window; ChalkLoader puts the chalk tray at its foot. */
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--board);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+#root {
+  flex: 1 0 auto;
+}
+
+/* Slate surface: soft mottle and rub marks, fine grain, a dark frame and vignette.
+   Fixed to the window so long pages don't stretch it. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='1.45' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.86  0 0 0 0 0.86  0 0 0 0 0.85  0 0 0 0.075 -0.012'/></filter><rect width='240' height='240' filter='url(%23g)'/></svg>") repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 600' preserveAspectRatio='xMidYMid slice'><filter id='m' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.01' numOctaves='3' seed='11'/><feColorMatrix values='0 0 0 0 0.85  0 0 0 0 0.85  0 0 0 0 0.85  0.08 0 0 0 -0.032'/></filter><filter id='r' x='-0.1' y='-0.1' width='1.2' height='1.2'><feTurbulence type='fractalNoise' baseFrequency='0.03 0.45' numOctaves='2' seed='7' result='n'/><feDisplacementMap in='SourceGraphic' in2='n' scale='22'/><feGaussianBlur stdDeviation='4'/></filter><rect width='960' height='600' filter='url(%23m)'/><g filter='url(%23r)' fill='none' stroke='%23E4E3DE' stroke-linecap='round' opacity='0.022'><path d='M580 80 C 660 70, 730 120, 650 150 S 770 210, 910 180' stroke-width='44'/><path d='M80 470 C 160 440, 240 520, 320 480 S 440 450, 500 500' stroke-width='36'/></g></svg>") center / cover no-repeat;
+  box-shadow: inset 0 0 0 5px #0c0d0d, inset 0 0 90px rgba(0, 0, 0, 0.55);
+}
+
+/* Chalk-written text: the #chalk filter (index.html) roughens the edges of headings and the brand. */
+h1,
+h2,
+.navbar-brand {
+  filter: url(#chalk);
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: rgba(244, 243, 239, 0.4);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: var(--accent);
+}
+
+label {
+  color: var(--label);
+}
+
+/* Inputs: a darker recess in the slate with a chalk hairline. */
+input,
+textarea,
+select {
+  color: var(--ink);
+  background: var(--board-deep);
+  border: 1px solid var(--line-field);
+  border-radius: 2px;
+  font: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8d8e8a;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px rgba(244, 243, 239, 0.16);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: auto;
+  box-shadow: none;
+}
+
+/* Buttons: chalk outline by default; a submit button is a filled chalk stick. */
+button {
+  padding: 6px 14px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgba(244, 243, 239, 0.45);
+  border-radius: 2px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+button[type='submit'] {
+  color: var(--board);
+  background: var(--chalk);
+  border-color: var(--chalk);
+  font-weight: 500;
+}
+
+button[type='submit']:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible,
+a:focus-visible,
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Tables: chalk rules between rows, mono-caps headers, no boxes. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 10px 12px 10px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--label);
+  border-bottom-color: var(--line-strong);
+}
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  margin: 0 0 12px;
+}
+
+legend {
+  color: var(--label);
+  font-weight: 600;
+}
+
+pre,
+code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+
+[role='alert'] {
+  color: var(--ink);
+}
+
+/* Pages that have no wrapper class of their own (grades, API tester, home) still get a page margin. */
+#root .chalk-dest > main:not([class]),
+#root .chalk-dest > h1 {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 26px;
+  }
+
+  #root .chalk-dest > main:not([class]),
+  #root .chalk-dest > h1 {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */

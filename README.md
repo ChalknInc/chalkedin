@@ -12,6 +12,12 @@ scripts/  Project setup script
 e2e/      End-to-end tests (Playwright)
 ```
 
+## Architecture
+
+![Component diagram of ChalkedIn](docs/diagrams/components.svg)
+
+Component diagram (run-time view). The React web client calls the Express API server over HTTP with JSON and the login cookie (a JWT), and the server reads and writes the MySQL database. Made with the [SE Book UML Editor](https://tobiasduerschmid.github.io/SEBook/tools/uml-editor.html); the source is `docs/diagrams/components.archuml`.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (includes npm; check with `node -v`)
@@ -52,7 +58,12 @@ e2e/      End-to-end tests (Playwright)
    mysql -u root chalkedin -e "alter table users add column teacher_active boolean not null default false after role; update users set teacher_active = true where role = 'teacher'"
    ```
 
-   To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123`.
+   If your database was made before security questions were added, run this once to add the `security_answer_hash` column. Existing accounts never chose an answer, so it sets every one of them to `spider-man`:
+   ```bash
+   mysql -u root chalkedin < db/add-security-answer.sql
+   ```
+
+   To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123` and every security answer is `spider-man`.
 
 4. If your MySQL `root` user has a password, set it in `DATABASE_URL` in `server/.env`: `mysql://root:PASSWORD@127.0.0.1:3306/chalkedin`. Do not commit `.env`.
 
@@ -75,10 +86,12 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | Method | Route         | Description                                    |
 | ------ | ------------- | ---------------------------------------------- |
 | GET    | `/api/health` | Returns server status and database connection status |
-| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"? }`. Teachers start inactive (`teacher_active: false`) and can't use teacher routes until they use a teacher code. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters with at least one capital letter, one number and one special character, and no spaces |
+| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"?, "security_answer" }`. `security_answer` answers "Who is your childhood favorite superhero?" (required, up to 100 characters; capitals don't matter). Teachers start inactive (`teacher_active: false`) and can't use teacher routes until they use a teacher code. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters with at least one capital letter, one number and one special character, and no spaces |
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
 | GET    | `/api/auth/me`       | Returns the logged-in user with `role` and `teacher_active`, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
+| GET    | `/api/auth/security-question` | Returns `{ question }`, the security question to show on the sign up and forgot password pages |
+| POST   | `/api/auth/reset-password` | Resets a forgotten password. Body: `{ "username", "security_answer", "new_password" }`. Capitals in the answer don't matter. 401 if the username or answer is wrong (same error for both), 400 if a field is missing or the new password is too weak. Doesn't log in |
 | POST   | `/api/teachers/activate` | Activates the logged-in teacher with a one-time code. Body: `{ "key" }`. Codes expire 24 hours after they are made. 403 for students, 404 if the code is invalid, used or expired, 409 if already active |
 | POST   | `/api/teachers/codes` | Active teachers only. Creates a one-time teacher code and returns `{ code }`. 403 if not an active teacher |
 | POST   | `/api/classes`       | Active teachers only. Creates a class and returns it with a join code. Body: `{ "name" }`, up to 100 characters |
@@ -146,15 +159,24 @@ npm test
 
 These use Vitest and React Testing Library. They fake the server's responses, so they don't need the database or `npm run dev`. `npm test` reruns them whenever you save a file; use `npm test -- --run` to run them once.
 
-End-to-end tests run from the repo root:
+End-to-end tests run from the repo root and live in `e2e/`. They use Playwright: a real browser clicks through the app, which talks to the real server and your local database. `npm run setup` downloads the browser; if you set up before that, download it once:
+
+```bash
+npx playwright install chromium
+```
+
+Then, with MySQL running, `server/.env` set up and the dummy users from `db/seed.sql` loaded:
 
 ```bash
 npm run test:e2e
 ```
 
-These use Playwright to drive the real app in a browser (Chromium), going through the React pages, the server and the database together. Playwright starts the server and client itself, or reuses them if `npm run dev` is already running. Like the server tests, they need MySQL running and `server/.env` set up, and they delete the test data they create. `npm run setup` downloads the browser; if you set up before that, run `npx playwright install chromium` once.
+This starts the server and the client, or uses them if `npm run dev` is already running. The tests delete everything they create afterwards.
 
 - `npm run test:e2e -- --headed` shows the browser while the tests run.
 - `npm run test:e2e -- --ui` lets you step through each action.
 
-Tests live in `e2e/`. `e2e/teacher-onboarding.spec.js` signs up a new teacher, checks that a wrong teacher code is refused, activates the account with a real code, creates a class and checks its join code.
+The tests:
+
+- `e2e/teacher-onboarding.spec.js` signs up a new teacher, checks that a wrong teacher code is refused, activates the account with a real code, creates a class and checks its join code.
+- `e2e/student-onboarding.spec.js` signs up a new student, sets up their profile, joins a class made by the dummy teacher `ms_rivera`, submits an assignment and opens their grades.

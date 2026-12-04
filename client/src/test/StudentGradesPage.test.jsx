@@ -101,6 +101,8 @@ test('shows every assignment in the class with its grade, and none from other cl
   expect(screen.queryByText('Essay draft')).toBeNull()
 })
 
+// [GenAI Use] Prompt: "Write a test that the grades page shows the teacher's feedback. Test cases like Lab report showing Good work, a graded assignment with no feedback showing No feedback, and ungraded work showing nothing."
+// [GenAI Use] LLM Response Start
 test("shows the teacher's feedback next to the grade when there is some", async () => {
   openGradesPage(1)
   await screen.findByText('Cell diagram')
@@ -112,6 +114,8 @@ test("shows the teacher's feedback next to the grade when there is some", async 
   expect(within(rowFor('Reading quiz')).queryByText('No feedback')).toBeNull()
   expect(within(rowFor('Final project')).queryByText('No feedback')).toBeNull()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 test('shows the average of the graded assignments at the end', async () => {
   openGradesPage(1)

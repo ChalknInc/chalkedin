@@ -18,16 +18,25 @@ const PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,}$/;
 
 // Pulls the credential fields out of a request body and trims the username.
 function readCredentials(body) {
-  const { username, password, role } = body ?? {};
+  const { username, password, role, security_answer: securityAnswer } = body ?? {};
   return {
     username: typeof username === 'string' ? username.trim() : username,
     password,
     role,
+    securityAnswer,
   };
 }
 
+// Returns an error message if the password is too weak, otherwise null.
+function checkPassword(password) {
+  if (!PASSWORD_PATTERN.test(password)) {
+    return 'Password must be at least 8 characters with a capital letter, a number and a special character, and no spaces';
+  }
+  return null;
+}
+
 // Returns an error message if the signup fields are invalid, otherwise null.
-function validateCredentials(username, password, role) {
+function validateCredentials(username, password, role, securityAnswer) {
   if (typeof username !== 'string' || typeof password !== 'string') {
     return 'Username and password are required';
   }
@@ -37,29 +46,31 @@ function validateCredentials(username, password, role) {
   if (!USERNAME_PATTERN.test(username)) {
     return 'Username can only use letters, numbers, underscores, dots and hyphens';
   }
-  if (!PASSWORD_PATTERN.test(password)) {
-    return 'Password must be at least 8 characters with a capital letter, a number and a special character, and no spaces';
+  const passwordError = checkPassword(password);
+  if (passwordError) {
+    return passwordError;
   }
   if (role !== undefined && !ROLES.includes(role)) {
     return 'Role must be "student" or "teacher"';
   }
-  return null;
+  return checkSecurityAnswer(securityAnswer);
 }
 
 // Creates an account and logs the user in. Teachers start inactive until they use a teacher code.
 router.post('/register', async (req, res) => {
-  const { username, password, role } = readCredentials(req.body);
+  const { username, password, role, securityAnswer } = readCredentials(req.body);
 
-  const validationError = validateCredentials(username, password, role);
+  const validationError = validateCredentials(username, password, role, securityAnswer);
   if (validationError) {
     return res.status(400).json({ error: validationError });
   }
 
   try {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+    const securityAnswerHash = await bcrypt.hash(normalizeAnswer(securityAnswer), SALT_ROUNDS);
     const [result] = await pool.execute(
-      'insert into users (username, password_hash, role) values (?, ?, ?)',
-      [username, passwordHash, role ?? 'student']
+      'insert into users (username, password_hash, security_answer_hash, role) values (?, ?, ?, ?)',
+      [username, passwordHash, securityAnswerHash, role ?? 'student']
     );
     const [rows] = await pool.execute(
       'select id, username, role, teacher_active, created_at from users where id = ?',
@@ -116,6 +127,69 @@ router.post('/logout', (req, res) => {
 });
 // [GenAI Use] LLM Response End
 // [GenAI Use] Reflection: I checked that passwords are only stored as bcrypt hashes and that the login cookie is httpOnly so page scripts can't read it. Wrong usernames and wrong passwords give the same error so nobody can tell which accounts exist. The automated tests cover signing up, logging in, logging out and the 401s.
+
+// [GenAI Use] Prompt: "I need to implement the reset password part on the backend. It will be done by doing a security question: "Who is your childhood favorite superhero?" That will be the question and if answered correctly then the person can reset the password. We need to be able to input that in the very beginning of account creation ... Also no capital case matching and it should be 1 per user, and we need to add the input to the SQL table to hold for storage."
+// [GenAI Use] LLM Response Start
+// Every account answers this question at sign up, and the answer is used to reset a forgotten password.
+const SECURITY_QUESTION = 'Who is your childhood favorite superhero?';
+const MAX_SECURITY_ANSWER_LENGTH = 100;
+
+// Returns an error message if the security answer is missing or too long, otherwise null.
+function checkSecurityAnswer(answer) {
+  if (typeof answer !== 'string' || !answer.trim()) {
+    return `An answer to "${SECURITY_QUESTION}" is required`;
+  }
+  if (answer.trim().length > MAX_SECURITY_ANSWER_LENGTH) {
+    return `The security answer must be at most ${MAX_SECURITY_ANSWER_LENGTH} characters`;
+  }
+  return null;
+}
+
+// Trims and lowercases a security answer, so " Spider-Man" and "spider-man" match.
+function normalizeAnswer(answer) {
+  return answer.trim().toLowerCase();
+}
+
+// Returns the security question, so the sign up and forgot password pages can show it.
+router.get('/security-question', (req, res) => {
+  res.json({ question: SECURITY_QUESTION });
+});
+
+// Resets a forgotten password when the security answer is right. Capitals in the answer don't matter.
+// A wrong answer and a username that doesn't exist get the same error, so people can't check which
+// accounts exist. Doesn't log the user in; they log in with the new password afterwards.
+router.post('/reset-password', async (req, res) => {
+  const { username, securityAnswer } = readCredentials(req.body);
+  const newPassword = req.body?.new_password;
+
+  if (typeof username !== 'string' || typeof securityAnswer !== 'string' || typeof newPassword !== 'string') {
+    return res.status(400).json({ error: 'Username, security answer and new password are required' });
+  }
+  const passwordError = checkPassword(newPassword);
+  if (passwordError) {
+    return res.status(400).json({ error: passwordError });
+  }
+
+  try {
+    const [rows] = await pool.execute('select id, security_answer_hash from users where username = ?', [username]);
+    const user = rows[0];
+    const answerMatches = Boolean(user?.security_answer_hash)
+      && (await bcrypt.compare(normalizeAnswer(securityAnswer), user.security_answer_hash));
+
+    if (!answerMatches) {
+      return res.status(401).json({ error: 'Username or security answer is incorrect' });
+    }
+    const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await pool.execute('update users set password_hash = ? where id = ?', [passwordHash, user.id]);
+    res.json({ reset: true });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Could not reset password' });
+  }
+});
+
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I decided on the security question approach and its rules: one answer per account set at sign up, capitals ignored, and existing accounts set to spider-man. I checked that a wrong answer and an unknown username give the same error, and that the new password has to follow the password rules. Sign up in the block above also requires the answer now. Tests are covered well.
 
 // [GenAI Use] Prompt: "Check profiles do not return password data, and the listed fields for the profile can be edited only. Test profile edit permission edge cases."
 // [GenAI Use] LLM Response Start

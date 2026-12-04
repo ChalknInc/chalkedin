@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+// [GenAI Use] Prompt: "Write tests for the app routes. Test cases like /profile showing your own profile, /profile/7 showing Ms. Rivera's profile, /classes/7/assignments/3 opening the grading page, and /profile?setup=1 showing profile setup."
+// [GenAI Use] LLM Response Start
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -71,6 +73,8 @@ test('/profile?setup=1, where signup sends new users, shows profile setup', asyn
 
   expect(await screen.findByText('Welcome! Tell us a bit about yourself.')).toBeTruthy()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 test('logged-in pages show the nav bar', async () => {
   openAppAt('/profile')
@@ -82,5 +86,12 @@ test('logged-in pages show the nav bar', async () => {
 test('the login page has no nav bar', () => {
   openAppAt('/login')
 
+  expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
+})
+
+test('the forgot password page opens at /forgot-password, with no nav bar', () => {
+  openAppAt('/forgot-password')
+
+  expect(screen.getByRole('heading', { name: 'Reset your password' })).toBeTruthy()
   expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
 })

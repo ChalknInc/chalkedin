@@ -5,8 +5,31 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ChalkedIn</title>
+    <!-- [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+    [GenAI Use] LLM Response Start -->
+    <!-- Dark board colour before any CSS loads, so there is no white flash. -->
+    <meta name="color-scheme" content="dark" />
+    <style>html { background: #131415; }</style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- [GenAI Use] LLM Response End
+    [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. -->
   </head>
   <body>
+    <!-- [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+    [GenAI Use] LLM Response Start -->
+    <!-- The chalk filter that theme.css applies to headings and the brand: roughens text edges like chalk. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="chalk" x="-2%" y="-10%" width="104%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="1" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" result="d" />
+        <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.45 0 0 0 1.8" result="m" />
+        <feComposite in="d" in2="m" operator="in" />
+      </filter>
+    </svg>
+    <!-- [GenAI Use] LLM Response End
+    [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. -->
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

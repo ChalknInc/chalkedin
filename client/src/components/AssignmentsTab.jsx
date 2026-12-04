@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { createAssignment, deleteAssignment, updateAssignment } from '../api/assignments.js'
 import { getAssignments, getMySubmissions } from '../api/classes.js'
 import AssignmentForm from './AssignmentForm.jsx'
@@ -29,6 +29,21 @@ function AssignmentsTab({ classId, isTeacher }) {
   // The assignment waiting for a second click on "Yes, delete".
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   const [actionError, setActionError] = useState('')
+
+  // [GenAI Use] Prompt: "Links from the to-do list go to #assignment-3 but the page doesn't scroll there because the cards load after. How do I fix this?"
+  // [GenAI Use] LLM Response Start
+  // A link like #assignment-3 (from the to-do list) points at one assignment's card.
+  const { hash } = useLocation()
+  const linkedCardId = hash.startsWith('#assignment-') ? hash.slice(1) : null
+
+  // Once the cards are on screen, scrolls the linked one into view. The browser can't do
+  // this itself because the cards load after the page opens.
+  useEffect(() => {
+    if (status !== 'ready' || !linkedCardId) return
+    document.getElementById(linkedCardId)?.scrollIntoView({ block: 'center' })
+  }, [status, linkedCardId])
+  // [GenAI Use] LLM Response End
+  // [GenAI Use] Reflection: Works. The page scrolls to the right card and highlights it.
 
   useEffect(() => {
     let ignore = false
@@ -117,7 +132,13 @@ function AssignmentsTab({ classId, isTeacher }) {
             onCancel={() => setEditingId(null)}
           />
         ) : (
-          <article key={assignment.id} className="assignment-card">
+          <article
+            key={assignment.id}
+            id={`assignment-${assignment.id}`}
+            className={
+              `assignment-${assignment.id}` === linkedCardId ? 'assignment-card assignment-card-highlight' : 'assignment-card'
+            }
+          >
             <header className="assignment-card-header">
               <h3>
                 {isTeacher ? (

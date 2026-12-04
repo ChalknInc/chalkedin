@@ -1,3 +1,5 @@
+/* [GenAI Use] Prompt: "Style the profile page and the edit profile form using the existing style of the app."
+[GenAI Use] LLM Response Start */
 /* Wireframe layout: gray boxes and borders only, matching the dashboards. */
 .profile-page {
   font-family: system-ui, sans-serif;
@@ -126,3 +128,110 @@
   padding: 12px;
   background: #fafafa;
 }
+
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Looks good. */
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: a chalk-ruled profile sheet with mono-caps field names. */
+.profile-page {
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+
+.profile-page-subtitle {
+  flex-wrap: wrap;
+  border-bottom: none;
+  background: var(--chalk-rule) left bottom / 1200px 6px repeat-x;
+  color: var(--muted);
+}
+
+.profile-page-role {
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--label);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.profile-page-field {
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-page-field dt {
+  padding-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.profile-page-empty {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.profile-page-welcome {
+  border: 1px dashed var(--line-strong);
+  background: var(--tint);
+}
+
+.profile-page-button {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgba(244, 243, 239, 0.45);
+}
+
+.profile-page-button:disabled {
+  color: var(--ink);
+}
+
+.profile-page-button[type='submit']:disabled {
+  color: var(--board);
+  opacity: 1;
+}
+
+.edit-profile-field input,
+.edit-profile-field textarea {
+  border: 1px solid var(--line-field);
+}
+
+/* The rule above outranks the theme's input:focus, so restore the bright edge on focus. */
+.edit-profile-field input:focus,
+.edit-profile-field textarea:focus {
+  border-color: var(--ink);
+}
+
+.profile-page-joined {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.profile-page-loading {
+  color: var(--muted);
+}
+
+.profile-page-error {
+  border: 1px solid rgba(242, 123, 107, 0.5);
+  background: rgba(242, 123, 107, 0.07);
+}
+
+@media (max-width: 640px) {
+  .profile-page-main {
+    padding: 16px;
+  }
+
+  .profile-page-field {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */

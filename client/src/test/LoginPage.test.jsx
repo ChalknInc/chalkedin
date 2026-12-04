@@ -107,6 +107,8 @@ test('a 400 response shows "Please enter your username and password"', async () 
   expect(await screen.findByText(/please enter your username and password/i)).toBeTruthy()
 })
 
+// [GenAI Use] Prompt: "Write tests that logging in takes you to the right dashboard for your role. Test cases like a student going to /dashboard and a teacher going to /teacher-dashboard."
+// [GenAI Use] LLM Response Start
 // Stand-in page that shows its name and the user it was handed, so the test can check both.
 function FakePage({ name }) {
   const { state } = useLocation()
@@ -140,6 +142,8 @@ test('a successful teacher login goes to /teacher-dashboard and passes along the
   await logInAs('teacher')
   expect(await screen.findByText('Teacher dashboard for alex_kim (teacher)')).toBeTruthy()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 test('a 500 response shows "Something went wrong. Please try again."', async () => {
   mockFetchResponse(500, { error: 'Could not log in' })
@@ -199,3 +203,54 @@ test('the "Sign Up" link goes to the sign-up page', async () => {
 
   expect(await screen.findByText('Sign-up page (stand-in)')).toBeTruthy()
 })
+
+//genAI prompt: "Write tests for the LoginPage component that cover the case where a 
+// successful password reset shows a message on the login page, and the case where the 
+// login page is opened normally with no message."
+test('shows the message it was sent with, e.g. after a password reset, until Login is clicked', async () => {
+  mockFetchResponse(401, { error: 'Invalid username or password' })
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={[{ pathname: '/login', state: { message: 'Your password was reset.' } }]}>
+      <LoginPage />
+    </MemoryRouter>,
+  )
+
+  expect(screen.getByRole('status').textContent).toBe('Your password was reset.')
+
+  await user.type(screen.getByLabelText('Username'), 'alex_kim')
+  await user.type(screen.getByLabelText('Password'), 'wrong')
+  await user.click(screen.getByRole('button', { name: 'Login' }))
+
+  expect(await screen.findByText('Invalid username or password')).toBeTruthy()
+  expect(screen.queryByRole('status')).toBeNull()
+})
+
+test('shows no message when opened normally', () => {
+  renderLoginPage()
+
+  expect(screen.queryByRole('status')).toBeNull()
+})
+// genAI response ends
+// Reflection: The tests for the LoginPage component are comprehensive.
+
+// genAI prompt: "Write tests for the LoginPage component that cover the case
+// where the 'Forgot password?' link goes to the forgot password page."
+test('the "Forgot password?" link goes to the forgot password page', async () => {
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/login']}>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<p>Forgot password page (stand-in)</p>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+  await user.click(screen.getByRole('link', { name: 'Forgot password?' }))
+
+  expect(await screen.findByText('Forgot password page (stand-in)')).toBeTruthy()
+})
+// genAI response ends
+// Reflection: The test for the "Forgot password?" link is clear and ensures that 
+// the user is directed to the correct page.

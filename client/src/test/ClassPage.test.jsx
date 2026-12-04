@@ -90,7 +90,7 @@ test('a student has no Students tab, even when the address asks for it', async (
   renderClassPage('?tab=students')
 
   await screen.findByRole('heading', { name: 'CS 35L' })
-  expect(tabNames()).toEqual(['Assignments', 'Announcements', 'Feedback', 'Study groups'])
+  expect(tabNames()).toEqual(['Assignments', 'Grades', 'Announcements', 'Feedback', 'Study groups'])
   expect(await screen.findByText('No assignments yet.')).toBeTruthy()
 })
 
@@ -187,6 +187,8 @@ test('asks the user to log in when they are logged out', async () => {
   expect(screen.getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login')
 })
 
+// [GenAI Use] Prompt: "Write tests for the Taught by link on the class page. Test cases like clicking Ms. Rivera opening her profile and the link showing ms_rivera when she has no display name."
+// [GenAI Use] LLM Response Start
 test("clicking the teacher's name in \"Taught by\" opens their profile", async () => {
   mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
@@ -219,6 +221,8 @@ test('the "Taught by" link shows the username when the teacher has no display na
   const teacherLink = await screen.findByRole('link', { name: 'ms_rivera' })
   expect(teacherLink.getAttribute('href')).toBe('/profile/1')
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 test('a teacher adds a student by username and the roster reloads', async () => {
   let roster = []
@@ -273,6 +277,8 @@ test('typing in the search box searches the roster', async () => {
   expect(searches).toHaveLength(1)
 })
 
+// [GenAI Use] Prompt: "Write a test that clicking a student's username in the roster opens their profile. Test case: clicking alex_kim opens /profile/2."
+// [GenAI Use] LLM Response Start
 test("clicking a student's username in the roster opens their profile", async () => {
   mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'teacher' }),
@@ -294,6 +300,8 @@ test("clicking a student's username in the roster opens their profile", async ()
   await user.click(studentLink)
   expect(await screen.findByText('Profile page')).toBeTruthy()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 test('a teacher creates an assignment', async () => {
   let assignments = []
@@ -388,6 +396,35 @@ test('a student submits text for an assignment', async () => {
   expect(JSON.parse(submitCall[1].body)).toEqual({ text: 'echo hello' })
 })
 
+// [GenAI Use] Prompt: "Write a test that a link to an assignment scrolls to its card and highlights it. Test case: opening #assignment-4 highlights Lab 2 but not Lab 1."
+// [GenAI Use] LLM Response Start
+test('a link to one assignment scrolls to its card and highlights it', async () => {
+  // jsdom has no scrollIntoView, so fake it for this test and take it away after.
+  const scrollIntoView = vi.fn()
+  Element.prototype.scrollIntoView = scrollIntoView
+  try {
+    const otherAssignment = { ...assignment, id: 4, title: 'Lab 2' }
+    mockApi({
+      'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
+      'GET /api/classes/7/assignments': () => json(200, { assignments: [assignment, otherAssignment] }),
+      'GET /api/classes/7/my-submissions': () => json(200, { submissions: [] }),
+    })
+    renderClassPage('?tab=assignments#assignment-4')
+
+    const card = (await screen.findByRole('heading', { name: 'Lab 2' })).closest('article')
+    expect(card.id).toBe('assignment-4')
+    expect(card.classList.contains('assignment-card-highlight')).toBe(true)
+    expect(scrollIntoView.mock.contexts).toEqual([card])
+
+    const otherCard = screen.getByRole('heading', { name: 'Lab 1' }).closest('article')
+    expect(otherCard.classList.contains('assignment-card-highlight')).toBe(false)
+  } finally {
+    delete Element.prototype.scrollIntoView
+  }
+})
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
+
 test('a graded submission shows the score and cannot be resubmitted', async () => {
   mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
@@ -403,6 +440,8 @@ test('a graded submission shows the score and cannot be resubmitted', async () =
   expect(screen.queryByRole('button', { name: /submit/i })).toBeNull()
 })
 
+// [GenAI Use] Prompt: "Write tests for showing teacher feedback on graded assignments. Test cases like a graded submission showing its feedback and one with no feedback not showing a feedback section."
+// [GenAI Use] LLM Response Start
 test("a graded submission shows the teacher's feedback", async () => {
   mockApi({
     'GET /api/classes/7': () => json(200, { class: course, my_role: 'student' }),
@@ -444,6 +483,8 @@ test('a graded submission without feedback shows no feedback section', async () 
   await screen.findByText('Graded: 8 / 10')
   expect(screen.queryByText('Teacher feedback')).toBeNull()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 test('a student cannot submit after the due date', async () => {
   mockApi({

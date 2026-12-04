@@ -32,3 +32,7 @@ test('a student is told the page is for teachers', async () => {
 })
 // [GenAI Use] LLM Response End
 // [GenAI Use] Reflection: The first draft was too rigid: it matched exact markup and class names, so a small styling change would break it (brittle, overspecified tests). I asked it to check what the user sees instead, by role and text.
+
+// [GenAI Use] Prompt: "Class names on the teacher dashboard are links now, so update these tests to render inside a MemoryRouter."
+// [GenAI Use] LLM Response: The MemoryRouter import and the MemoryRouter wrappers in the two tests above.
+// [GenAI Use] Reflection: Tests are comprehensive.

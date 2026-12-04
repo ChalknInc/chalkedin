@@ -60,3 +60,43 @@
 .students-tab-success {
   color: #060;
 }
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: chalk hairlines, mono-caps table headers. */
+.students-tab-add {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--tint);
+}
+
+.students-tab-row input {
+  min-width: 0;
+}
+
+.students-tab-table th,
+.students-tab-table td {
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 11px 12px 10px 0;
+}
+
+.students-tab-table th {
+  background: transparent;
+  border-bottom-color: var(--line-strong);
+}
+
+.students-tab-empty {
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+}
+
+.students-tab-error {
+  color: var(--accent);
+}
+
+.students-tab-success {
+  color: var(--ok);
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+// [GenAI Use] Prompt: "Write tests for creating a class from the teacher dashboard. Test cases like creating CS 35L and seeing it in the list, an empty name showing an error without calling the server, a duplicate name error keeping the pop-up open, and Cancel closing it without creating anything."
+// [GenAI Use] LLM Response Start
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -97,3 +99,5 @@ test('cancel closes the pop-up without creating a class', async () => {
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(createResponse).not.toHaveBeenCalled()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
