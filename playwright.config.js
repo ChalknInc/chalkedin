@@ -1,4 +1,4 @@
-// [GenAI Use] Prompt: "set up playwright for the teacher onboarding test."
+// [GenAI Use] Prompt: "Set up playwright for the teacher onboarding test: testing a user to sign up as a teacher, check to see if code box is there, try a bad teacher code, enter a real generated code, create a class as a teacher, and see the join code of the class."
 // [GenAI Use] LLM Response Start
 const { defineConfig, devices } = require('@playwright/test');
 

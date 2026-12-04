@@ -14,7 +14,7 @@ for (const folder of ['.', 'server', 'client']) {
   execSync('npm install', { cwd: path.join(root, folder), stdio: 'inherit' });
 }
 
-// [GenAI Use] Prompt: "also could we add that install to the script to get everyone to do it?"
+// [GenAI Use] Prompt: "Add to the script the steps to fully adopt e2e testing requirements."
 // [GenAI Use] LLM Response Start
 // The browser the end-to-end tests (npm run test:e2e) use. It's saved in your user
 // folder, not the repo, so it only downloads once per computer.

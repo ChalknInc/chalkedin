@@ -1,4 +1,4 @@
-// [GenAI Use] Prompt: "set up playwright for the teacher onboarding test."
+// [GenAI Use] Prompt: "Set up playwright for the teacher onboarding test: testing a user to sign up as a teacher, check to see if code box is there, try a bad teacher code, enter a real generated code, create a class as a teacher, and see the join code of the class."
 // [GenAI Use] LLM Response Start
 // Database helpers for the end-to-end tests: set up data the browser can't create on its
 // own (like a teacher code) and delete what a test made afterwards.

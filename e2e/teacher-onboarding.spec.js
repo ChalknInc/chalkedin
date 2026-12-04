@@ -1,4 +1,4 @@
-// [GenAI Use] Prompt: "set up playwright for the teacher onboarding test."
+// [GenAI Use] Prompt: "Set up playwright for the teacher onboarding test: testing a user to sign up as a teacher, check to see if code box is there, try a bad teacher code, enter a real generated code, create a class as a teacher, and see the join code of the class."
 // [GenAI Use] LLM Response Start
 const { test, expect } = require('@playwright/test');
 const { pool, createTeacherCode, deleteTeacher } = require('./db');
@@ -52,4 +52,4 @@ test('a new teacher signs up, activates with a teacher code and creates a class'
   await expect(row.getByRole('cell').nth(1)).toHaveText(/^[0-9A-F]{8}$/);
 });
 // [GenAI Use] LLM Response End
-// [GenAI Use] Reflection: I followed the teacher onboarding steps assigned to me: signing up as a teacher, seeing the code box, trying a wrong code, entering a real code, creating a class and seeing its join code. I watched it run in a visible browser, and checked that it fails when new teachers can skip activation (FORCE_ACTIVE_FOR_TESTING set to true), so it catches that bug.
+// [GenAI Use] Reflection: I followed the teacher onboarding test requirements and watched it run in a visible browser, and checked that it fails when new teachers can skip activation (FORCE_ACTIVE_FOR_TESTING set to true), so it catches that bug.
