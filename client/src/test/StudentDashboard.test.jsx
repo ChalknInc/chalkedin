@@ -121,6 +121,22 @@ test('if the class list cannot reload after joining, the error shows under the j
   expect(screen.getByRole('heading', { name: 'My classes' })).toBeTruthy()
 })
 
+test('students see a To-Do List button that goes to the to-do list page', async () => {
+  mockApi({ join: () => json(201, {}) })
+  renderDashboard()
+
+  const link = await screen.findByRole('link', { name: 'To-Do List' })
+  expect(link.getAttribute('href')).toBe('/todo')
+})
+
+test('teachers do not see the To-Do List button', async () => {
+  mockApi({ me: { id: 1, username: 'ms_rivera', role: 'teacher' }, join: () => json(201, {}) })
+  renderDashboard()
+
+  await screen.findByText('My classes')
+  expect(screen.queryByRole('link', { name: 'To-Do List' })).toBeNull()
+})
+
 test('a pasted code with spaces around it is sent whole', async () => {
   const fetchMock = mockApi({ join: () => json(201, { class: { id: 7, name: 'CS 35L' } }) })
   const user = userEvent.setup()

@@ -24,6 +24,12 @@
   margin-bottom: 12px;
 }
 
+/* The card a link pointed at, e.g. from the to-do list. */
+.assignment-card-highlight {
+  border: 2px solid var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .assignment-form {
   background: #fafafa;
 }

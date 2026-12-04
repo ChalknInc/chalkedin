@@ -6,6 +6,7 @@ import ProfilePage from './pages/ProfilePage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 import StudentDashboard from './pages/StudentDashboard.jsx'
 import TeacherDashboard from './pages/TeacherDashboard.jsx'
+import TodoListPage from './pages/TodoListPage.jsx'
 import ClassPage from './pages/ClassPage.jsx'
 import AssignmentGradingPage from './pages/AssignmentGradingPage.jsx'
 import AppLayout from './components/AppLayout.jsx'
@@ -223,6 +224,7 @@ function App() {
         <Route path="/home" element={<HomePlaceholder />} />
         <Route path="/dashboard" element={<StudentDashboard />} />
         <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
+        <Route path="/todo" element={<TodoListPage />} />
         <Route path="/classes/:classId" element={<ClassPage />} />
         <Route path="/classes/:classId/assignments/:assignmentId" element={<AssignmentGradingPage />} />
         <Route path="/profile" element={<ProfilePage />} />
