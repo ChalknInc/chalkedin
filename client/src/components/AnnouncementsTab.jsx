@@ -76,7 +76,7 @@ function AnnouncementsTab({ classId, isTeacher }) {
 
       {announcements.length === 0 && <p>This class has no announcements yet.</p>}
       {announcements.map((announcement) => (
-        <article key={announcement.id}>
+        <article key={announcement.id} className="announcement-post">
           {announcement.title && <h3>{announcement.title}</h3>}
           <p>
             Posted by {announcement.author_display_name || announcement.author_username} on{' '}

@@ -35,6 +35,17 @@
   margin-top: 12px;
 }
 
+/* The same box as an assignment card and a feedback post. */
+.announcement-post {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.announcement-post h3 {
+  margin-top: 0;
+}
+
 .announcements-tab-error {
   color: #a00;
 }
