@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import './AssignmentCalendar.css'
 
@@ -41,10 +41,21 @@ function CalendarItem({ assignment }) {
 
 // A month calendar of the student's assignments across all their classes, each on the day
 // it's due in the student's own time zone. Opens on the month of `today` (a Date; tests pass
-// a fixed one, otherwise the clock is read once when the calendar first shows).
+// a fixed one, otherwise the clock is used and re-read each midnight so the today mark
+// moves if the page stays open overnight).
 // `assignments` is the list GET /api/classes/todo returns.
 function AssignmentCalendar({ assignments, today: todayProp }) {
-  const [today] = useState(() => todayProp ?? new Date())
+  const [clockToday, setClockToday] = useState(() => new Date())
+  const today = todayProp ?? clockToday
+
+  // Re-reads the clock just after the next local midnight.
+  useEffect(() => {
+    if (todayProp) return
+    const nextMidnight = new Date(clockToday.getFullYear(), clockToday.getMonth(), clockToday.getDate() + 1)
+    const timer = setTimeout(() => setClockToday(new Date()), nextMidnight - Date.now())
+    return () => clearTimeout(timer)
+  }, [todayProp, clockToday])
+
   // The first day of the month on screen. Starts on today's month.
   const [shown, setShown] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
 

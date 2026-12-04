@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, expect, test } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import AssignmentCalendar from '../components/AssignmentCalendar.jsx'
@@ -150,4 +150,24 @@ test('the no due date list is hidden when every assignment has a due date', () =
   renderCalendar([assignment({})])
 
   expect(screen.queryByRole('region', { name: 'No due date' })).toBeNull()
+})
+
+test('moves the today mark when the clock passes midnight', () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+  try {
+    vi.setSystemTime(new Date(2026, 11, 2, 23, 59, 0))
+    render(
+      <MemoryRouter>
+        <AssignmentCalendar assignments={[]} />
+      </MemoryRouter>,
+    )
+    expect(dayCell('December 2, 2026').getAttribute('aria-current')).toBe('date')
+
+    act(() => vi.advanceTimersByTime(2 * 60 * 1000))
+
+    expect(dayCell('December 3, 2026').getAttribute('aria-current')).toBe('date')
+    expect(dayCell('December 2, 2026').getAttribute('aria-current')).toBeNull()
+  } finally {
+    vi.useRealTimers()
+  }
 })
