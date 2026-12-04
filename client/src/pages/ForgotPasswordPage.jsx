@@ -1,5 +1,6 @@
 import {useState} from 'react'
-import {Link} from 'react-router'
+import {Link, useNavigate} from 'react-router'
+import { resetPassword } from '../api/auth.js'
 import { SECURITY_QUESTION } from '../securityQuestion.js'
 import './ForgotPasswordPage.css'
 
@@ -13,8 +14,12 @@ function ForgotPasswordPage() {
 
   // Error message variable
   const [error, setError] = useState("");
+  // True while waiting for the server, so Reset Password can't be clicked twice.
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e) {
+  const navigate = useNavigate();
+
+  async function handleSubmit(e) {
     e.preventDefault();
     setError("");
 
@@ -26,6 +31,18 @@ function ForgotPasswordPage() {
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match");
       return;
+    }
+
+    setSubmitting(true);
+    try {
+      await resetPassword(username, securityAnswer, newPassword);
+      // The reset doesn't log the user in, so they log in with the new password.
+      navigate("/login");
+    } catch (err) {
+      // fetch throws a TypeError when the server can't be reached. Otherwise the server's
+      // message says what to fix, e.g. a wrong answer or a password that breaks the rules.
+      setError(err instanceof TypeError ? "Something went wrong. Please try again." : err.message);
+      setSubmitting(false);
     }
   }
 
@@ -89,7 +106,7 @@ function ForgotPasswordPage() {
           <Link to="/login">Back to login</Link>
         </p>
 
-        <button type="submit">Reset Password</button>
+        <button type="submit" disabled={submitting}>Reset Password</button>
       </form>
     </main>
   )
