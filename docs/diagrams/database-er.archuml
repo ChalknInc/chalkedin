@@ -1,0 +1,98 @@
+@startuml
+title ChalkedIn database
+entity users @pos(700, 400) {
+  # id
+  username
+  password_hash
+  role
+  security_answer_hash
+  teacher_active
+}
+entity teacher_codes @pos(0, 400) {
+  # code
+}
+entity classes @pos(750, 1150) {
+  # id
+  name
+  join_code
+}
+entity assignments @pos(1300, 1600) {
+  # id
+  points_possible
+  due_date
+  title
+  description
+}
+entity announcements @pos(200, 1300) {
+  # id
+  title
+  body
+}
+entity feedback_posts @pos(1500, 600) {
+  # id
+  is_anonymous
+  body
+}
+entity feedback_comments @pos(1600, 0) {
+  body
+  # id
+  is_anonymous
+}
+entity study_groups @pos(100, 750) {
+  # id
+  name
+  description
+  max_members
+}
+relationship redeems @pos(250, 380)
+relationship teaches @pos(650, 850)
+relationship enrollments @pos(850, 850)
+relationship has_assignment @pos(780, 1550)
+relationship submissions @pos(1300, 1000) {
+  text
+  score
+  feedback
+}
+relationship posted_in @pos(430, 1350)
+relationship announces @pos(500, 950)
+relationship receives @pos(1050, 950)
+relationship writes_post @pos(1150, 350)
+relationship feedback_votes @pos(1200, 610) {
+  value
+}
+relationship has_comment @pos(1500, 310)
+relationship writes_comment @pos(1250, 160)
+relationship has_study_group @pos(300, 1000)
+relationship owns @pos(380, 560)
+relationship study_group_members @pos(430, 750)
+users "1" -- redeems
+teacher_codes "1" -- redeems
+users "1" -- teaches
+classes "N" == teaches
+users "N" -- enrollments
+classes "M" -- enrollments
+classes "1" -- has_assignment
+assignments "N" == has_assignment
+users "N" -- submissions
+assignments "M" -- submissions
+classes "1" -- posted_in
+announcements "N" == posted_in
+users "1" -- announces
+announcements "N" == announces
+classes "1" -- receives
+feedback_posts "N" == receives
+users "1" -- writes_post
+feedback_posts "N" == writes_post
+users "N" -- feedback_votes
+feedback_posts "M" -- feedback_votes
+feedback_posts "1" -- has_comment
+feedback_comments "N" == has_comment
+users "1" -- writes_comment
+feedback_comments "N" == writes_comment
+classes "1" -- has_study_group
+study_groups "N" == has_study_group
+users "1" -- owns
+study_groups "N" == owns
+users "N" -- study_group_members
+study_groups "M" -- study_group_members
+@enduml

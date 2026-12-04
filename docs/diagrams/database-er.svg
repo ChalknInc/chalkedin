@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1955.122196106498" height="1940.959432006007" viewBox="0 0 1955.122196106498 1940.959432006007" style="font-family: &quot;Segoe UI&quot;, system-ui, -apple-system, sans-serif;" class="" data-uml-pg-static-role="" data-uml-pg-static-label="" role="group" aria-label="UML diagram interactive editor canvas"><defs><filter id="uml-node-shadow" x="-20%" y="-20%" width="150%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feOffset in="blur" dx="1.5" dy="3" result="offsetBlur"/><feFlood flood-color="#000" flood-opacity="0.35" result="shadowColor"/><feComposite in="shadowColor" in2="offsetBlur" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="uml-tx-hatched" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1.2" stroke-opacity="0.22"/></pattern><pattern id="uml-tx-crosshatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1" stroke-opacity="0.22"/><line x1="0" y1="0" x2="8" y2="0" stroke="#000" stroke-width="1" stroke-opacity="0.22"/></pattern><pattern id="uml-tx-dotted" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#000" fill-opacity="0.26"/></pattern><pattern id="uml-tx-grid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0 L9 0 M0 0 L0 9" stroke="#000" stroke-width="0.6" stroke-opacity="0.22" fill="none"/></pattern><pattern id="uml-tx-striped" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><rect width="4" height="10" fill="#000" fill-opacity="0.16"/></pattern></defs><g transform="translate(40.09955679163711,164.26478879419727)">
+<text x="937.461541261612" y="-110.26478879419727" text-anchor="middle" font-size="18" font-weight="600" fill="#222">ChalkedIn database</text>
+<line x1="724.3562835316073" y1="400" x2="686.1365749778417" y2="357.71279217057935" stroke="#000" stroke-width="1.5"/>
+<line x1="732.9649850097327" y1="400" x2="702.1915643803643" y2="326.5879981797842" stroke="#000" stroke-width="1.5"/>
+<line x1="739.072016949443" y1="400" x2="721.1728525307356" y2="297.9975265276799" stroke="#000" stroke-width="1.5"/>
+<line x1="744.2353241678358" y1="400" x2="741.782916664038" y2="328.1477678525712" stroke="#000" stroke-width="1.5"/>
+<line x1="749.2882817518316" y1="400" x2="762.6128941579078" y2="276.126031860116" stroke="#000" stroke-width="1.5"/>
+<line x1="754.9928642455403" y1="400" x2="782.2388895539915" y2="309.16305311679474" stroke="#000" stroke-width="1.5"/>
+<line x1="67.61423244130272" y1="438" x2="57.01313084831624" y2="512.0785690250381" stroke="#000" stroke-width="1.5"/>
+<line x1="841.625" y1="1175.4593440600129" x2="875.0289767497209" y2="1181.6350958550165" stroke="#000" stroke-width="1.5"/>
+<line x1="838.5913701984306" y1="1188" x2="868.9255604577584" y2="1208.0062625024234" stroke="#000" stroke-width="1.5"/>
+<line x1="818.5598380887267" y1="1188" x2="857.2119066460899" y2="1238.7374191436625" stroke="#000" stroke-width="1.5"/>
+<line x1="1401.0982575400499" y1="1600" x2="1435.2208089365154" y2="1577.7222238208126" stroke="#000" stroke-width="1.5"/>
+<line x1="1428.0537109375" y1="1630.7805834563655" x2="1442.706138337496" y2="1642.0055535705437" stroke="#000" stroke-width="1.5"/>
+<line x1="1381.1421917951168" y1="1638" x2="1417.5705359846925" y2="1699.076851003555" stroke="#000" stroke-width="1.5"/>
+<line x1="1365.5058412156238" y1="1638" x2="1370.235382692022" y2="1709.7211682394066" stroke="#000" stroke-width="1.5"/>
+<line x1="1351.6358346046663" y1="1638" x2="1320.3261344729942" y2="1714.0492066428703" stroke="#000" stroke-width="1.5"/>
+<line x1="260.5514423937707" y1="1300" x2="226.22403975327305" y2="1247.5465036142289" stroke="#000" stroke-width="1.5"/>
+<line x1="276.82714156042584" y1="1338" x2="281.6465457119563" y2="1409.7106030593868" stroke="#000" stroke-width="1.5"/>
+<line x1="257.7674457189777" y1="1338" x2="221.034180257646" y2="1388.5624233804067" stroke="#000" stroke-width="1.5"/>
+<line x1="1629.165693431208" y1="600" x2="1651.1830761194155" y2="588.6350360969886" stroke="#000" stroke-width="1.5"/>
+<line x1="1614.1155826491286" y1="638" x2="1647.4848118292007" y2="673.5886893907532" stroke="#000" stroke-width="1.5"/>
+<line x1="1581.8546962431553" y1="638" x2="1600.0356130813454" y2="709.2601013595439" stroke="#000" stroke-width="1.5"/>
+<line x1="1684.6046210621048" y1="0" x2="1661.7059247754223" y2="-68.38517195143845" stroke="#000" stroke-width="1.5"/>
+<line x1="1710.629994056979" y1="0" x2="1747.7032724632957" y2="-46.545686686727564" stroke="#000" stroke-width="1.5"/>
+<line x1="1745.1537275109047" y1="38" x2="1767.7850905039234" y2="60.718114340087084" stroke="#000" stroke-width="1.5"/>
+<line x1="144.8126652543175" y1="750" x2="106.16048402101124" y2="710.9858169331542" stroke="#000" stroke-width="1.5"/>
+<line x1="164.121484677034" y1="750" x2="153.31034316347325" y2="674.4409822747205" stroke="#000" stroke-width="1.5"/>
+<line x1="160.87099535100606" y1="788" x2="140.99138262045307" y2="876.0345913832393" stroke="#000" stroke-width="1.5"/>
+<line x1="140.72759363739897" y1="788" x2="102.27101982900508" y2="840.6970075026331" stroke="#000" stroke-width="1.5"/>
+<line x1="1379.2549467262886" y1="1003.4119101698594" x2="1416.156444368791" y2="947.024004692334" stroke="#000" stroke-width="1.5"/>
+<line x1="1415.0369929074832" y1="1024.4695541698209" x2="1446.6718300550967" y2="1029.935123815496" stroke="#000" stroke-width="1.5"/>
+<line x1="1346.4505780187162" y1="1032.1354095219926" x2="1299.605088793101" y2="1076.5576633982196" stroke="#000" stroke-width="1.5"/>
+<line x1="1276.283339706305" y1="647.2490597678043" x2="1265.8607160978804" y2="723.0607707959217" stroke="#000" stroke-width="1.5"/>
+<line x1="700" y1="416.95454545454544" x2="353.6046511627907" y2="401.2093023255814" stroke="#000" stroke-width="1.5"/>
+<rect x="578.646652434593" y="400.91606765327697" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="589.153488372093" y="416.81606765327695" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="141.96826171875" y1="412.9333916866365" x2="260.90817003923513" y2="402.7682769226449" stroke="#000" stroke-width="1.5"/>
+<rect x="169.52219644380523" y="398.6805549621592" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="180.02903238130523" y="414.58055496215917" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="743.3111111111111" y1="438" x2="706.6385731085849" y2="850.5660525284202" stroke="#000" stroke-width="1.5"/>
+<rect x="721.0690630128028" y="559.0211368090945" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="731.5758989503028" y="574.9211368090945" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="791.9752614485208" y1="1149.4205497202013" x2="712.1211764049804" y2="885.6217828867576" stroke="#000" stroke-width="1.5"/>
+<line x1="788.1468218848127" y1="1150.5794502797987" x2="708.2927368412722" y2="886.780683446355" stroke="#000" stroke-width="1.5"/>
+<rect x="752.2064649214838" y="1054.584394613298" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="764.5077344527338" y="1070.484394613298" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="752.1837771267361" y1="438" x2="908.6718424121045" y2="851.887177729424" stroke="#000" stroke-width="1.5"/>
+<rect x="789.958688486804" y="559.4438968734157" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="802.259958018054" y="575.3438968734157" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="803.3700406901041" y1="1150" x2="908.3701985560315" y2="886.0248417762575" stroke="#000" stroke-width="1.5"/>
+<rect x="823.6981185509509" y="1054.5279493684025" width="26.5439453125" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="836.9700912072009" y="1070.4279493684026" text-anchor="middle" font-size="14" font-weight="600" fill="#222">M</text>
+<line x1="798.8920910644531" y1="1188" x2="857.6796784197401" y2="1550.6988572097328" stroke="#000" stroke-width="1.5"/>
+<rect x="807.197283080645" y="1293.0636343071144" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="817.704119018145" y="1308.9636343071145" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="1300.1976839452839" y1="1610.6501105567465" x2="917.5726408584186" y2="1572.6445888964738" stroke="#000" stroke-width="1.5"/>
+<line x1="1299.8023160547161" y1="1614.6305231272106" x2="917.1772729678511" y2="1576.6250014669379" stroke="#000" stroke-width="1.5"/>
+<rect x="1165.258716680953" y="1589.4785499106913" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="1177.559986212203" y="1605.3785499106914" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="764.702666015625" y1="438" x2="1351.9543389652" y2="1004.3082233233491" stroke="#000" stroke-width="1.5"/>
+<rect x="940.321931828239" y="608.2186314634718" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="952.623201359489" y="624.1186314634717" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="1364.1270043945312" y1="1600" x2="1367.0894532535604" y2="1037.9717217886293" stroke="#000" stroke-width="1.5"/>
+<rect x="1351.8030153731706" y="1409.1509509723614" width="26.5439453125" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="1365.0749880294206" y="1425.0509509723615" text-anchor="middle" font-size="14" font-weight="600" fill="#222">M</text>
+<line x1="766.6235876464843" y1="1188" x2="508.04035311872326" y2="1356.3201277431535" stroke="#000" stroke-width="1.5"/>
+<rect x="673.3701166601008" y="1230.8624408778091" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="683.8769525976008" y="1246.7624408778092" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="350.1830784072229" y1="1338.6079190281625" x2="454.11043552591025" y2="1362.976444147842" stroke="#000" stroke-width="1.5"/>
+<line x1="351.0962184677771" y1="1334.7135416414922" x2="455.0235755864644" y2="1359.0820667611715" stroke="#000" stroke-width="1.5"/>
+<rect x="371.59513318422995" y="1333.4586583731248" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="383.89640271547995" y="1349.3586583731249" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="738.6658176491477" y1="438" x2="567.386038797587" y2="951.7704628509439" stroke="#000" stroke-width="1.5"/>
+<rect x="673.3494524791483" y="591.4065481123021" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="683.8562884166483" y="607.306548112302" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="292.41103719566206" y1="1301.2663659720822" x2="550.7769029314137" y2="985.4402362433244" stroke="#000" stroke-width="1.5"/>
+<line x1="289.3150286525522" y1="1298.7336340279178" x2="547.680894388304" y2="982.90750429916" stroke="#000" stroke-width="1.5"/>
+<rect x="361.2388404282977" y="1187.9356384867974" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="373.5401099595477" y="1203.8356384867975" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="825.1853125" y1="1150" x2="1085.8527813684059" y2="981.3855062909039" stroke="#000" stroke-width="1.5"/>
+<rect x="898.0920666003899" y="1085.0433620130893" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="908.5989025378899" y="1100.9433620130894" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="1549.0685345836273" y1="636.3949164400333" x2="1121.2566104749474" y2="954.4230299667953" stroke="#000" stroke-width="1.5"/>
+<line x1="1551.454918262355" y1="639.6050835599667" x2="1123.642994153675" y2="957.6331970867287" stroke="#000" stroke-width="1.5"/>
+<rect x="1401.0606411769636" y="728.7689963285638" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="1413.3619107082136" y="744.6689963285638" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="790" y1="414.2163516064619" x2="1167.4976013765354" y2="374.0871117311427" stroke="#000" stroke-width="1.5"/>
+<rect x="900.2923965029913" y="390.37499484635975" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="910.7992324404913" y="406.27499484635973" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="1549.564759952375" y1="598.3565657862304" x2="1235.795648481632" y2="380.7444035013601" stroke="#000" stroke-width="1.5"/>
+<line x1="1547.2851775476252" y1="601.6434342137696" x2="1233.5160660768822" y2="384.0312719288994" stroke="#000" stroke-width="1.5"/>
+<rect x="1435.7175835481123" y="519.3641080688415" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="1448.0188530793623" y="535.2641080688414" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="790" y1="436.6826432598719" x2="1249.3673923817987" y2="617.1899704755372" stroke="#000" stroke-width="1.5"/>
+<rect x="924.6962960309256" y="483.4449879688848" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="936.9975655621756" y="499.34498796888477" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="1500" y1="621.5580640617702" x2="1349.0281709797327" y2="626.6516116070219" stroke="#000" stroke-width="1.5"/>
+<rect x="1438.4170420572646" y="612.1879992762507" width="26.5439453125" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="1451.6890147135146" y="628.0879992762507" text-anchor="middle" font-size="14" font-weight="600" fill="#222">M</text>
+<line x1="1575.6225493332436" y1="600" x2="1572.9958100435185" y2="347.94846127255573" stroke="#000" stroke-width="1.5"/>
+<rect x="1564.2751568230315" y="508.3435076072178" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="1574.7819927605315" y="524.2435076072178" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="1683.336521007966" y1="37.27935753183422" x2="1577.5996434261501" y2="311.0194005485646" stroke="#000" stroke-width="1.5"/>
+<line x1="1687.0678341457638" y1="38.72064246816578" x2="1581.330956563948" y2="312.4606854848961" stroke="#000" stroke-width="1.5"/>
+<rect x="1639.0651072194337" y="114.59681376535372" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="1651.3663767506837" y="130.49681376535372" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="790" y1="400.60365059212336" x2="1302.3998243779065" y2="191.13062379677663" stroke="#000" stroke-width="1.5"/>
+<rect x="943.46110786343" y="322.5722820176124" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="953.96794380093" y="338.4722820176124" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="1648.92425816565" y1="36.17198541890214" x2="1359.394399562885" y2="164.68476253709025" stroke="#000" stroke-width="1.5"/>
+<line x1="1650.5470492073969" y1="39.82801458109786" x2="1361.0171906046319" y2="168.34079169928594" stroke="#000" stroke-width="1.5"/>
+<rect x="1544.7848294023886" y="68.1240886778202" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="1557.0860989336386" y="84.0240886778202" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="750" y1="1152.3071796349868" x2="416.34007463769615" y2="1030.7306405446377" stroke="#000" stroke-width="1.5"/>
+<rect x="632.7219879465628" y="1102.402687126075" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="643.2288238840628" y="1118.3026871260752" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="182.5098695395722" y1="789.3095789286148" x2="368.86705027688004" y2="1004.4182133539351" stroke="#000" stroke-width="1.5"/>
+<line x1="185.5331148354278" y1="786.6904210713852" x2="371.8902955727357" y2="1001.7990554967056" stroke="#000" stroke-width="1.5"/>
+<rect x="231.35452049218853" y="845.8347630161026" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="243.65579002343853" y="861.7347630161025" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="708.1875" y1="438" x2="457.05241660993875" y2="567.6181075561607" stroke="#000" stroke-width="1.5"/>
+<rect x="617.3174373776803" y="468.47779441797144" width="21.013671875" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="627.8242733151803" y="484.3777944179714" text-anchor="middle" font-size="14" font-weight="600" fill="#222">1</text>
+<line x1="195.46325506561868" y1="751.6304253564978" x2="418.1641444110072" y2="593.4142544243933" stroke="#000" stroke-width="1.5"/>
+<line x1="193.14660821563132" y1="748.3695746435022" x2="415.84749756101985" y2="590.1534037113978" stroke="#000" stroke-width="1.5"/>
+<rect x="253.2679466998993" y="688.3708253017265" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="265.5692162311493" y="704.2708253017265" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="733.5569001116071" y1="438" x2="544.516897833196" y2="751.879986919721" stroke="#000" stroke-width="1.5"/>
+<rect x="660.7628298512656" y="527.4415958143107" width="24.6025390625" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="673.0640993825156" y="543.3415958143107" text-anchor="middle" font-size="14" font-weight="600" fill="#222">N</text>
+<line x1="235.1220703125" y1="769" x2="430" y2="769" stroke="#000" stroke-width="1.5"/>
+<rect x="284.21103515625" y="758" width="26.5439453125" height="22" rx="11" ry="11" fill="rgba(255,255,255,0.94)" stroke="rgba(64,96,160,0.18)" stroke-width="1"/>
+<text x="297.4830078125" y="773.9" text-anchor="middle" font-size="14" font-weight="600" fill="#222">M</text>
+<g filter="url(#uml-node-shadow)">
+<rect x="700" y="400" width="90" height="38" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="745" y="423.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">users</text>
+<g filter="url(#uml-node-shadow)">
+<rect x="0" y="400" width="141.96826171875" height="38" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="70.984130859375" y="423.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">teacher_codes</text>
+<g filter="url(#uml-node-shadow)">
+<rect x="750" y="1150" width="91.625" height="38" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="795.8125" y="1173.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">classes</text>
+<g filter="url(#uml-node-shadow)">
+<rect x="1300" y="1600" width="128.0537109375" height="38" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1364.02685546875" y="1623.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">assignments</text>
+<g filter="url(#uml-node-shadow)">
+<rect x="200" y="1300" width="150.6396484375" height="38" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="275.31982421875" y="1323.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">announcements</text>
+<g filter="url(#uml-node-shadow)">
+<rect x="1500" y="600" width="151.64111328125" height="38" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1575.820556640625" y="623.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">feedback_posts</text>
+<g filter="url(#uml-node-shadow)">
+<rect x="1600" y="0" width="185.08251953125" height="38" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1692.541259765625" y="23.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">feedback_comments</text>
+<g filter="url(#uml-node-shadow)">
+<rect x="100" y="750" width="135.1220703125" height="38" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="167.56103515625" y="773.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">study_groups</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="305,380 360,399 305,418 250,399" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="305" y="403.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">redeems</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="705,850 760,869 705,888 650,869" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="705" y="873.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">teaches</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="915.14208984375,850 980.2841796875,869 915.14208984375,888 850,869" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="915.14208984375" y="873.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">enrollments</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="860.64599609375,1550 941.2919921875,1569 860.64599609375,1588 780,1569" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="860.64599609375" y="1573.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">has_assignment</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="1367.189453125,1000 1434.37890625,1019 1367.189453125,1038 1300,1019" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1367.189453125" y="1023.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">submissions</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="488.560791015625,1350 547.12158203125,1369 488.560791015625,1388 430,1369" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="488.560791015625" y="1373.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">posted_in</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="561.64208984375,950 623.2841796875,969 561.64208984375,988 500,969" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="561.64208984375" y="973.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">announces</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="1105,950 1160,969 1105,988 1050,969" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1105" y="973.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">receives</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="1215.352294921875,350 1280.70458984375,369 1215.352294921875,388 1150,369" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1215.352294921875" y="373.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">writes_post</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="1279.42236328125,610 1358.8447265625,629 1279.42236328125,648 1200,629" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1279.42236328125" y="633.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">feedback_votes</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="1572.79833984375,310 1645.5966796875,329 1572.79833984375,348 1500,329" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1572.79833984375" y="333.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">has_comment</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="1332.072998046875,160 1414.14599609375,179 1332.072998046875,198 1250,179" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1332.072998046875" y="183.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">writes_comment</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="384.14599609375,1000 468.2919921875,1019 384.14599609375,1038 300,1019" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="384.14599609375" y="1023.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">has_study_group</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="435,560 490,579 435,598 380,579" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="435" y="583.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">owns</text>
+<g filter="url(#uml-node-shadow)">
+<polygon points="534.2060546875,750 638.412109375,769 534.2060546875,788 430,769" fill="#d0ddef" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="534.2060546875" y="773.9" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">study_group_members</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="667.7417546584173" cy="347.8932947835451" rx="25" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="667.7417546584173" y="352.4432947835451" text-anchor="middle" font-size="13" fill="#222">id</text>
+<line x1="662.2192937209173" y1="355.4432947835451" x2="673.2642155959173" y2="355.4432947835451" stroke="#222" stroke-width="1.2"/>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="678.7051906656826" cy="314.33861167845123" rx="43.89111328125" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="678.7051906656826" y="318.88861167845124" text-anchor="middle" font-size="13" fill="#222">username</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="702.9286657412277" cy="284.15559439031176" rx="61.255126953125" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="702.9286657412277" y="288.7055943903118" text-anchor="middle" font-size="13" fill="#222">password_hash</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="740.7604559494981" cy="313.6594967810733" rx="25.42578125" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="740.7604559494981" y="318.2094967810733" text-anchor="middle" font-size="13" fill="#222">role</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="780.4388544548598" cy="261.9818109888106" rx="80.9677734375" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="780.4388544548598" y="266.5318109888106" text-anchor="middle" font-size="13" fill="#222">security_answer_hash</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="809.517217118424" cy="296.32975299878404" rx="58.601806640625" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="809.517217118424" y="300.87975299878406" text-anchor="middle" font-size="13" fill="#222">teacher_active</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="51.94318592242812" cy="526.355744571358" rx="29.03125" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="51.94318592242812" y="530.9057445713579" text-anchor="middle" font-size="13" fill="#222">code</text>
+<line x1="36.91193592242812" y1="533.9057445713579" x2="66.97443592242811" y2="533.9057445713579" stroke="#222" stroke-width="1.2"/>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="899.7841257340086" cy="1183.659503478196" rx="25" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="899.7841257340086" y="1188.209503478196" text-anchor="middle" font-size="13" fill="#222">id</text>
+<line x1="894.2616647965086" y1="1191.209503478196" x2="905.3065866715086" y2="1191.209503478196" stroke="#222" stroke-width="1.2"/>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="896.8876022351836" cy="1213.8919509458888" rx="30.595947265625" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="896.8876022351836" y="1218.4419509458887" text-anchor="middle" font-size="13" fill="#222">name</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="890.4327556491371" cy="1248.0327576053642" rx="43.284912109375" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="890.4327556491371" y="1252.5827576053641" text-anchor="middle" font-size="13" fill="#222">join_code</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1457.4689193951922" cy="1571.108657471661" rx="25" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1457.4689193951922" y="1575.658657471661" text-anchor="middle" font-size="13" fill="#222">id</text>
+<line x1="1451.9464584576922" y1="1578.658657471661" x2="1462.9913803326922" y2="1578.658657471661" stroke="#222" stroke-width="1.2"/>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1503.3214569460445" cy="1644.6294279284944" rx="61.6328125" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1503.3214569460445" y="1649.1794279284943" text-anchor="middle" font-size="13" fill="#222">points_possible</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1445.8654495034339" cy="1709.8502910494112" rx="42.275634765625" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1445.8654495034339" y="1714.4002910494112" text-anchor="middle" font-size="13" fill="#222">due_date</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1372.2140096998537" cy="1724.1774371184918" rx="25.49560546875" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1372.2140096998537" y="1728.7274371184917" text-anchor="middle" font-size="13" fill="#222">title</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1294.118904913195" cy="1726.1946432118098" rx="47.975830078125" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1294.118904913195" y="1730.7446432118097" text-anchor="middle" font-size="13" fill="#222">description</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="210.8816071078115" cy="1236.098153364575" rx="25" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="210.8816071078115" y="1240.648153364575" text-anchor="middle" font-size="13" fill="#222">id</text>
+<line x1="205.3591461703115" y1="1243.648153364575" x2="216.4040680453115" y2="1243.648153364575" stroke="#222" stroke-width="1.2"/>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="283.66284065072443" cy="1424.1651883944205" rx="25.49560546875" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="283.66284065072443" y="1428.7151883944205" text-anchor="middle" font-size="13" fill="#222">title</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="201.21813101215196" cy="1399.2131842669428" rx="29.20263671875" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="201.21813101215196" y="1403.7631842669427" text-anchor="middle" font-size="13" fill="#222">body</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1674.7338634565376" cy="583.7699313832466" rx="25" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1674.7338634565376" y="588.3199313832465" text-anchor="middle" font-size="13" fill="#222">id</text>
+<line x1="1669.2114025190376" y1="591.3199313832465" x2="1680.2563243940376" y2="591.3199313832465" stroke="#222" stroke-width="1.2"/>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1698.8347176298184" cy="680.0332281345278" rx="57.32275390625" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1698.8347176298184" y="684.5832281345278" text-anchor="middle" font-size="13" fill="#222">is_anonymous</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1608.8749067858753" cy="723.0799010510794" rx="29.20263671875" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1608.8749067858753" y="727.6299010510794" text-anchor="middle" font-size="13" fill="#222">body</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1650.4500112026742" cy="-81.76478879419727" rx="29.20263671875" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1650.4500112026742" y="-77.21478879419728" text-anchor="middle" font-size="13" fill="#222">body</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1764.941401431318" cy="-57.04748179123088" rx="25" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1764.941401431318" y="-52.49748179123088" text-anchor="middle" font-size="13" fill="#222">id</text>
+<line x1="1759.418940493818" y1="-49.49748179123088" x2="1770.463862368818" y2="-49.49748179123088" stroke="#222" stroke-width="1.2"/>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1821.699885408611" cy="65.6432006021407" rx="57.32275390625" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1821.699885408611" y="70.19320060214069" text-anchor="middle" font-size="13" fill="#222">is_anonymous</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="86.97281179124913" cy="701.6907268285214" rx="25" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="86.97281179124913" y="706.2407268285214" text-anchor="middle" font-size="13" fill="#222">id</text>
+<line x1="81.45035085374913" y1="709.2407268285214" x2="92.49527272874913" y2="709.2407268285214" stroke="#222" stroke-width="1.2"/>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="147.86017540460247" cy="660.1728908928166" rx="30.595947265625" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="147.86017540460247" y="664.7228908928165" text-anchor="middle" font-size="13" fill="#222">name</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="125.05761842930036" cy="889.7115265859909" rx="47.975830078125" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="125.05761842930036" y="894.2615265859909" text-anchor="middle" font-size="13" fill="#222">description</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="54.47051156773789" cy="849.0761969601332" rx="58.570068359375" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="54.47051156773789" y="853.6261969601331" text-anchor="middle" font-size="13" fill="#222">max_members</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1431.7755816118095" cy="935.5575478382534" rx="25.517822265625" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1431.7755816118095" y="940.1075478382534" text-anchor="middle" font-size="13" fill="#222">text</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1477.255856978809" cy="1031.5819250246211" rx="30.783203125" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1477.255856978809" y="1036.131925024621" text-anchor="middle" font-size="13" fill="#222">score</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1264.064722203088" cy="1084.3162510291695" rx="42.0693359375" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1264.064722203088" y="1088.8662510291695" text-anchor="middle" font-size="13" fill="#222">feedback</text>
+<g filter="url(#uml-node-shadow)">
+<ellipse cx="1260.7849070905868" cy="737.3509071604244" rx="29.942138671875" ry="14.5" fill="#fff" stroke="#4060a0" stroke-width="1.5"/>
+</g>
+<text x="1260.7849070905868" y="741.9009071604244" text-anchor="middle" font-size="13" fill="#222">value</text>
+</g></svg>
