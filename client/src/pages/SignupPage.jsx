@@ -1,10 +1,9 @@
 import {useState} from 'react'
 import {Link, useNavigate} from 'react-router'
+import { SECURITY_QUESTION } from '../securityQuestion.js'
 import './SignupPage.css'
 
-// Must match SECURITY_QUESTION in server/src/routes/auth.js. The answer is used to reset a forgotten password.
-const SECURITY_QUESTION = "Who is your childhood favorite superhero?";
-// The server rejects longer answers.
+// The server rejects longer security answers.
 const MAX_SECURITY_ANSWER_LENGTH = 100;
 
 // Sign-up page for students and teachers.
@@ -12,8 +11,9 @@ function SignupPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [securityAnswer, setSecurityAnswer] = useState("");
   const [role, setRole] = useState("student");
+  // The answer to the security question, used to reset a forgotten password.
+  const [securityAnswer, setSecurityAnswer] = useState("");
 
   // Error message variable
   const [error, setError] = useState("");
@@ -27,7 +27,7 @@ function SignupPage() {
     setError("");
 
     // Don't contact the server if a field is empty or the passwords differ.
-    if (!username || !password || !confirmPassword || !securityAnswer) {
+    if (!username || !password || !confirmPassword || !securityAnswer.trim()) {
       setError("Please fill out all fields");
       return;
     }
@@ -142,7 +142,7 @@ function SignupPage() {
             onChange={(e) => setSecurityAnswer(e.target.value)}
           />
           <p id="security-answer-hint" className="form-field-hint">
-            You'll answer this to reset your password if you forget it. 
+            You'll answer this to reset your password if you forget it. Capitals don't matter.
           </p>
         </div>
 

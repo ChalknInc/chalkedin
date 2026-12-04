@@ -84,3 +84,10 @@ test('the login page has no nav bar', () => {
 
   expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
 })
+
+test('the forgot password page opens at /forgot-password, with no nav bar', () => {
+  openAppAt('/forgot-password')
+
+  expect(screen.getByRole('heading', { name: 'Reset your password' })).toBeTruthy()
+  expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
+})
