@@ -90,7 +90,7 @@ test('a student has no Students tab, even when the address asks for it', async (
   renderClassPage('?tab=students')
 
   await screen.findByRole('heading', { name: 'CS 35L' })
-  expect(tabNames()).toEqual(['Assignments', 'Announcements', 'Feedback', 'Study groups'])
+  expect(tabNames()).toEqual(['Assignments', 'Grades', 'Announcements', 'Feedback', 'Study groups'])
   expect(await screen.findByText('No assignments yet.')).toBeTruthy()
 })
 

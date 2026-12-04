@@ -1,0 +1,7 @@
+.grades-tab-feedback {
+  white-space: pre-wrap;
+}
+
+.grades-tab-error {
+  color: var(--accent);
+}

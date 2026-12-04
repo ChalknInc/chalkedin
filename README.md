@@ -151,3 +151,17 @@ npm test
 ```
 
 These use Vitest and React Testing Library. They fake the server's responses, so they don't need the database or `npm run dev`. `npm test` reruns them whenever you save a file; use `npm test -- --run` to run them once.
+
+End-to-end tests run from the repo root and live in `e2e/`. They use Playwright: a real browser clicks through the app, which talks to the real server and your local database. Before the first run, download the browser once:
+
+```bash
+npx playwright install chromium
+```
+
+Then, with MySQL running and the dummy users from `db/seed.sql` loaded:
+
+```bash
+npm run test:e2e
+```
+
+This starts the server and the client, or uses them if `npm run dev` is already running. The tests make their own classes as the dummy teacher `ms_rivera` and delete everything they create afterwards.

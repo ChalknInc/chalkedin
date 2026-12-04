@@ -3,6 +3,9 @@ import {Link, useNavigate} from 'react-router'
 import { SECURITY_QUESTION } from '../securityQuestion.js'
 import './SignupPage.css'
 
+// The server rejects longer security answers.
+const MAX_SECURITY_ANSWER_LENGTH = 100;
+
 // Sign-up page for students and teachers.
 function SignupPage() {
   const [username, setUsername] = useState("");
@@ -133,11 +136,12 @@ function SignupPage() {
             name="security-answer"
             type="text"
             autoComplete="off"
+            maxLength={MAX_SECURITY_ANSWER_LENGTH}
             aria-describedby="security-answer-hint"
             value={securityAnswer}
             onChange={(e) => setSecurityAnswer(e.target.value)}
           />
-          <p id="security-answer-hint" className="form-hint">
+          <p id="security-answer-hint" className="form-field-hint">
             You'll answer this to reset your password if you forget it. Capitals don't matter.
           </p>
         </div>

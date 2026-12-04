@@ -50,3 +50,39 @@
   margin-top: 12px;
   font-size: 14px;
 }
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: a narrow chalk-written sign-in column. */
+.login-page {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  padding-top: 56px;
+}
+
+.login-page h1 {
+  padding-bottom: 12px;
+  border-bottom: none;
+  background: var(--chalk-rule) left bottom / 1200px 6px repeat-x;
+}
+
+.login-page [role='alert'] {
+  border: 1px solid rgba(242, 123, 107, 0.5);
+  background: rgba(242, 123, 107, 0.07);
+}
+
+.login-page input {
+  padding: 8px 10px;
+}
+
+.login-page button {
+  margin-top: 4px;
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */
+
+/* The "Your password was reset" message, in the slate theme's green instead of the error red. */
+.login-page [role='status'] {
+  border: 1px solid rgba(181, 216, 168, 0.5);
+  background: rgba(181, 216, 168, 0.07);
+}
