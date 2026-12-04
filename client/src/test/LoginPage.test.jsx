@@ -227,5 +227,26 @@ test('shows no message when opened normally', () => {
 
   expect(screen.queryByRole('status')).toBeNull()
 })
-//genAI response ends
+// genAI response ends
 // Reflection: The tests for the LoginPage component are comprehensive.
+
+// genAI prompt: "Write tests for the LoginPage component that cover the case
+// where the 'Forgot password?' link goes to the forgot password page."
+test('the "Forgot password?" link goes to the forgot password page', async () => {
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/login']}>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<p>Forgot password page (stand-in)</p>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+  await user.click(screen.getByRole('link', { name: 'Forgot password?' }))
+
+  expect(await screen.findByText('Forgot password page (stand-in)')).toBeTruthy()
+})
+// genAI response ends
+// Reflection: The test for the "Forgot password?" link is clear and ensures that 
+// the user is directed to the correct page.

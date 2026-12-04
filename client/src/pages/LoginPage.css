@@ -44,3 +44,9 @@
 }
 /* [GenAI Use] LLM Response End
 // [GenAI Use] Reflection: Just some styling to make the login page nicer looking */
+
+/* The link to the forgot password page, under the Login button. */
+.login-page .forgot-password {
+  margin-top: 12px;
+  font-size: 14px;
+}

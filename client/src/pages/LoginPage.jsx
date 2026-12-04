@@ -95,9 +95,10 @@ function LoginPage() {
         </p>
 
         <button type="submit" disabled={submitting}>Login</button>
-        <button type="button" className="forgot-password">
-          Forgot password
-        </button>
+
+        <p className="forgot-password">
+          <Link to="/forgot-password">Forgot password?</Link>
+        </p>
       </form>
    </main>
   )
