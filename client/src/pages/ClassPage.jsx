@@ -6,12 +6,14 @@ import AssignmentsTab from '../components/AssignmentsTab.jsx'
 import StudyGroupsTab from '../components/StudyGroupsTab.jsx'
 import AnnouncementsTab from '../components/AnnouncementsTab.jsx'
 import FeedbackTab from '../components/FeedbackTab.jsx'
+import GradesTab from '../components/GradesTab.jsx'
 import './ClassPage.css'
 
-// The tabs on a class page. Students don't see the Students tab.
+// The tabs on a class page. Students don't see the Students tab, and teachers don't see the Grades tab.
 const TABS = [
   { id: 'students', label: 'Students', teacherOnly: true },
   { id: 'assignments', label: 'Assignments' },
+  { id: 'grades', label: 'Grades', studentOnly: true },
   { id: 'announcements', label: 'Announcements' },
   { id: 'feedback', label: 'Feedback' },
   { id: 'study-groups', label: 'Study groups' },
@@ -75,7 +77,7 @@ function ClassPage() {
   }
 
   const isTeacher = role === 'teacher'
-  const tabs = TABS.filter((tab) => isTeacher || !tab.teacherOnly)
+  const tabs = TABS.filter((tab) => (isTeacher ? !tab.studentOnly : !tab.teacherOnly))
   const requestedTab = searchParams.get('tab')
   const activeTab = tabs.some((tab) => tab.id === requestedTab) ? requestedTab : tabs[0].id
 
@@ -106,6 +108,7 @@ function ClassPage() {
         <section className="class-page-panel" role="tabpanel">
           {activeTab === 'students' && <StudentsTab classId={classId} />}
           {activeTab === 'assignments' && <AssignmentsTab classId={classId} isTeacher={isTeacher} />}
+          {activeTab === 'grades' && <GradesTab classId={classId} />}
           {activeTab === 'study-groups' && <StudyGroupsTab classId={classId} isTeacher={isTeacher} />}
           {activeTab === 'announcements' && <AnnouncementsTab classId={classId} isTeacher={isTeacher} />}
           {activeTab === 'feedback' && <FeedbackTab classId={classId} isTeacher={isTeacher} />}
