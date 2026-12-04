@@ -1,3 +1,5 @@
+/* [GenAI Use] Prompt: "Style the grading page using the existing style of the app."
+[GenAI Use] LLM Response Start */
 /* Wireframe layout: gray boxes and borders only, like the class page. */
 .grading-page {
   font-family: system-ui, sans-serif;
@@ -123,6 +125,9 @@
 .grading-page-error {
   color: #b00020;
 }
+
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Looks good. */
 
 /* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
 [GenAI Use] LLM Response Start */

@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Write tests for the grading API functions getAssignment, getSubmissions and gradeSubmission. Check they call the right URLs and throw the server error when a request fails. Test cases like getAssignment(7, 3) calling /api/classes/7/assignments/3 and a score of 11 out of 10 throwing an error."
+// [GenAI Use] LLM Response Start
 import { afterEach, expect, test, vi } from 'vitest'
 import { getAssignment, getSubmissions, gradeSubmission } from '../api/assignments.js'
 
@@ -64,3 +66,5 @@ test('gradeSubmission throws the server error when the score is out of range', a
 
   await expect(gradeSubmission(7, 3, 11, { score: 11 })).rejects.toThrow('score must be a number from 0 to 10')
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.

@@ -48,6 +48,8 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
   const [clockToday, setClockToday] = useState(() => new Date())
   const today = todayProp ?? clockToday
 
+  // [GenAI Use] Prompt: "Today in the calendar only gets read once, so it goes stale if the page stays open past midnight. How can I update it at midnight?"
+  // [GenAI Use] LLM Response Start
   // Re-reads the clock just after the next local midnight.
   useEffect(() => {
     if (todayProp) return
@@ -55,6 +57,8 @@ function AssignmentCalendar({ assignments, today: todayProp }) {
     const timer = setTimeout(() => setClockToday(new Date()), nextMidnight - Date.now())
     return () => clearTimeout(timer)
   }, [todayProp, clockToday])
+  // [GenAI Use] LLM Response End
+  // [GenAI Use] Reflection: Works. I checked the today mark moves at midnight with a fake clock test.
 
   // The first day of the month on screen. Starts on today's month.
   const [shown, setShown] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))

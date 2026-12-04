@@ -26,9 +26,13 @@ const joinedClass = {
 
 // Fakes the API. `join` answers POST /api/classes/join. Joining adds the class to the enrolled list.
 // With failReload, getting the class list after a join answers 500.
+// [GenAI Use] Prompt: "Fake the to-do API for the calendar tests below so they can change the assignments after a join or make it fail."
+// [GenAI Use] LLM Response Start
 // `todo` is the assignments GET /api/classes/todo returns before a join, and `todoAfterJoin` after one.
 // With failTodo, GET /api/classes/todo answers 500.
 function mockApi({ me = student, join, failReload = false, todo = [], todoAfterJoin = todo, failTodo = false }) {
+  // [GenAI Use] LLM Response End
+  // [GenAI Use] Reflection: Tests are comprehensive.
   let enrolled = []
   let joined = false
   const fetchMock = vi.fn(async (url, options = {}) => {
@@ -37,10 +41,14 @@ function mockApi({ me = student, join, failReload = false, todo = [], todoAfterJ
       if (failReload && joined) return json(500, { error: 'Server error' })
       return json(200, { classes: enrolled })
     }
+    // [GenAI Use] Prompt: "Fake the to-do API for the calendar tests below so they can change the assignments after a join or make it fail."
+    // [GenAI Use] LLM Response Start
     if (url === '/api/classes/todo') {
       if (failTodo) return json(500, { error: 'Could not get to-do list' })
       return json(200, { assignments: joined ? todoAfterJoin : todo })
     }
+    // [GenAI Use] LLM Response End
+    // [GenAI Use] Reflection: Tests are comprehensive.
     if (url === '/api/classes/join' && options.method === 'POST') {
       const res = join(JSON.parse(options.body))
       if (res.status === 201) {
@@ -121,6 +129,8 @@ test('if the class list cannot reload after joining, the error shows under the j
   expect(screen.getByRole('heading', { name: 'My classes' })).toBeTruthy()
 })
 
+// [GenAI Use] Prompt: "Write tests for the To-Do List button on the student dashboard. Test cases like a student seeing the button linking to /todo and a teacher not seeing it."
+// [GenAI Use] LLM Response Start
 test('students see a To-Do List button that goes to the to-do list page', async () => {
   mockApi({ join: () => json(201, {}) })
   renderDashboard()
@@ -136,6 +146,8 @@ test('teachers do not see the To-Do List button', async () => {
   await screen.findByText('My classes')
   expect(screen.queryByRole('link', { name: 'To-Do List' })).toBeNull()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 test('a pasted code with spaces around it is sent whole', async () => {
   const fetchMock = mockApi({ join: () => json(201, { class: { id: 7, name: 'CS 35L' } }) })
@@ -150,6 +162,8 @@ test('a pasted code with spaces around it is sent whole', async () => {
   expect(JSON.parse(joinCall[1].body)).toEqual({ join_code: 'A1B2C3D4' })
 })
 
+// [GenAI Use] Prompt: "Write tests for the calendar on the student dashboard. Test cases like Homework 1 due this month showing on the calendar, teachers not seeing it, a calendar error still showing the classes, and joining a class adding Lab 1 to the calendar."
+// [GenAI Use] LLM Response Start
 // A to-do assignment due on the 15th of the current month at 11:59 PM local time,
 // so it lands in the month the calendar opens on.
 function dueThisMonth(fields) {
@@ -217,3 +231,5 @@ test('joining a class adds its assignments to the calendar', async () => {
 
   expect(await within(calendar).findByText('Lab 1')).toBeTruthy()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.

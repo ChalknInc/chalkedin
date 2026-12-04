@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+// [GenAI Use] Prompt: "Write tests for the profile page. You should see your own info with Not added yet for empty fields, other people's profiles should hide empty fields, and grade should never show. Test cases like editing only the bio sending just the bio, a failed save keeping the form open, and Skip for now in profile setup taking a teacher to the teacher dashboard."
+// [GenAI Use] LLM Response Start
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -403,6 +405,9 @@ test('without ?setup=1 there is no welcome message', async () => {
   await screen.findByRole('heading', { name: 'Alex Kim' })
   expect(screen.queryByText('Welcome! Tell us a bit about yourself.')).toBeNull()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
+
 //GenAI prompt: Check that the nav bar has a "Back to dashboard" link on the class page, but not on the profile page.
 //GenAI response:
 

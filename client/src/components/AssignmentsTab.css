@@ -24,11 +24,15 @@
   margin-bottom: 12px;
 }
 
+/* [GenAI Use] Prompt: "Style the highlighted assignment card using the existing style of the app."
+[GenAI Use] LLM Response Start */
 /* The card a link pointed at, e.g. from the to-do list. */
 .assignment-card-highlight {
   border: 2px solid var(--ink);
   background: rgba(255, 255, 255, 0.06);
 }
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: The card's text was hard to read, so I adjusted the colors for readability. */
 
 .assignment-form {
   background: #fafafa;
@@ -94,6 +98,8 @@
   white-space: pre-wrap;
 }
 
+/* [GenAI Use] Prompt: "Style the teacher feedback on graded assignments using the existing style of the app."
+[GenAI Use] LLM Response Start */
 .submission-form-feedback {
   border-left: 3px solid #999;
   padding-left: 8px;
@@ -103,6 +109,8 @@
   font-weight: 600;
   margin: 0;
 }
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Looks good. */
 
 .submission-form-closed,
 .assignments-tab-empty {

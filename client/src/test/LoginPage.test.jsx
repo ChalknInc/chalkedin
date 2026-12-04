@@ -107,6 +107,8 @@ test('a 400 response shows "Please enter your username and password"', async () 
   expect(await screen.findByText(/please enter your username and password/i)).toBeTruthy()
 })
 
+// [GenAI Use] Prompt: "Write tests that logging in takes you to the right dashboard for your role. Test cases like a student going to /dashboard and a teacher going to /teacher-dashboard."
+// [GenAI Use] LLM Response Start
 // Stand-in page that shows its name and the user it was handed, so the test can check both.
 function FakePage({ name }) {
   const { state } = useLocation()
@@ -140,6 +142,8 @@ test('a successful teacher login goes to /teacher-dashboard and passes along the
   await logInAs('teacher')
   expect(await screen.findByText('Teacher dashboard for alex_kim (teacher)')).toBeTruthy()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 test('a 500 response shows "Something went wrong. Please try again."', async () => {
   mockFetchResponse(500, { error: 'Could not log in' })

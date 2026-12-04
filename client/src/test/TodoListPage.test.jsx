@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+// [GenAI Use] Prompt: "Write tests for the to-do list page. It should only show assignments that are to do or missing, sorted by due date, with each title linking to the assignment. Test cases like an essay due Dec 5 showing before a lab due Dec 10, a missing lab getting a Missing tag, only submitted and graded work showing the all caught up message, and a teacher being told the page is for students."
+// [GenAI Use] LLM Response Start
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -189,3 +191,5 @@ test('a teacher is told the page is for students', async () => {
   expect(await screen.findByText('The to-do list is for student accounts.')).toBeTruthy()
   expect(fetchMock.mock.calls.some(([url]) => url === '/api/classes/todo')).toBe(false)
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.

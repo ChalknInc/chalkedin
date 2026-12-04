@@ -1,3 +1,5 @@
+/* [GenAI Use] Prompt: "Style the student dashboard and the To-Do List button using the existing style of the app."
+[GenAI Use] LLM Response Start */
 /* Wireframe layout: gray boxes and borders only. */
 .student-dashboard {
   font-family: system-ui, sans-serif;
@@ -38,6 +40,9 @@
   padding: 12px;
   background: #fafafa;
 }
+
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: The To-Do List button didn't fit the dark theme, so I adjusted it for readability. */
 
 /* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
 [GenAI Use] LLM Response Start */

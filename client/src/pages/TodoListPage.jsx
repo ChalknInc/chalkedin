@@ -46,6 +46,8 @@ function TodoListPage({ refreshMs = REFRESH_MS }) {
     let ignore = false // stops state updates if the page closes mid-request
     let timer = null
 
+    // [GenAI Use] Prompt: "Make the to-do list refresh every 30 seconds so new assignments show up without reloading. Stop when the page closes."
+    // [GenAI Use] LLM Response Start
     // Fetches the list and shows it. Only the first load shows errors; if a later
     // refresh fails, the list already on screen stays until the next one works.
     async function refresh(isFirstLoad) {
@@ -61,6 +63,8 @@ function TodoListPage({ refreshMs = REFRESH_MS }) {
         setStatus('error')
       }
     }
+    // [GenAI Use] LLM Response End
+    // [GenAI Use] Reflection: Works. I made it only show errors on the first load so a failed refresh doesn't wipe the list.
 
     async function load() {
       try {

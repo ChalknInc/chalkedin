@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+// [GenAI Use] Prompt: "Write tests for the assignment grading page. Teachers open it by clicking an assignment title and see every student with their submission status. Test cases like a student with nothing turned in after the due date showing Missing, clicking View on bea_lopez to see her submission, and saving a grade of 8.5 with feedback updating her row to Graded (8.5 / 10)."
+// [GenAI Use] LLM Response Start
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -331,6 +333,8 @@ test('an empty feedback box sends no feedback', async () => {
   await screen.findByText('Grade saved')
   expect(gradeRequests(fetchMock)[0].body).toEqual({ score: 10, feedback: null })
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
 
 test('a score is rounded to 2 decimal places, like the database keeps it', async () => {
   const fetchMock = gradingApi({
@@ -346,6 +350,8 @@ test('a score is rounded to 2 decimal places, like the database keeps it', async
   expect(within(await findStudentRow('bea_lopez')).getByText('Graded (8.56 / 10)')).toBeTruthy()
 })
 
+// [GenAI Use] Prompt: "Write tests for bad grades and errors on the grading page. Test cases like a score of 11 out of 10 or an empty score not being sent, a failed save showing the error and keeping what was typed, and an error when the submissions can't load."
+// [GenAI Use] LLM Response Start
 test('a score outside 0 to the assignment points is not sent', async () => {
   const fetchMock = gradingApi()
   const user = await openSubmission('bea_lopez')
@@ -393,3 +399,5 @@ test('shows the server error when the submissions cannot be loaded', async () =>
 
   expect(await screen.findByText('Could not get submissions')).toBeTruthy()
 })
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests are comprehensive.
