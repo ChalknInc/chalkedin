@@ -33,18 +33,26 @@ function renderSignupPage() {
 }
 
 // Fills in whichever fields have a value, picks the role if given, then clicks Sign Up.
-async function submitForm(user, { username, password, confirmPassword, role }) {
+async function submitForm(user, { username, password, confirmPassword, securityAnswer, role }) {
   if (role) await user.click(screen.getByLabelText(role))
   if (username) await user.type(screen.getByLabelText('Username'), username)
   if (password) await user.type(screen.getByLabelText('Password'), password)
   if (confirmPassword) await user.type(screen.getByLabelText('Confirm Password'), confirmPassword)
+  if (securityAnswer) {
+    await user.type(screen.getByLabelText('Who is your childhood favorite superhero?'), securityAnswer)
+  }
   await user.click(screen.getByRole('button', { name: 'Sign Up' }))
 }
 
 // A complete, valid form. Tests override the fields they care about.
-const validForm = { username: 'new_teacher', password: 'password123', confirmPassword: 'password123' }
+const validForm = {
+  username: 'new_teacher',
+  password: 'password123',
+  confirmPassword: 'password123',
+  securityAnswer: 'Spider-Man',
+}
 
-test('clicking Sign Up sends the username, password and role to POST /api/auth/register', async () => {
+test('clicking Sign Up sends the username, password, role and security answer to POST /api/auth/register', async () => {
   const fetchMock = mockFetchResponse(201, { user: { id: 99, username: 'new_teacher', role: 'teacher' } })
   const user = userEvent.setup()
   renderSignupPage()
@@ -57,13 +65,19 @@ test('clicking Sign Up sends the username, password and role to POST /api/auth/r
   expect(options.method).toBe('POST')
   expect(new Headers(options.headers).get('Content-Type')).toBe('application/json')
   // Confirm Password is only checked on the page; the server doesn't take it.
-  expect(JSON.parse(options.body)).toEqual({ username: 'new_teacher', password: 'password123', role: 'teacher' })
+  expect(JSON.parse(options.body)).toEqual({
+    username: 'new_teacher',
+    password: 'password123',
+    role: 'teacher',
+    security_answer: 'Spider-Man',
+  })
 })
 
 test.each([
   ['the username is empty', { ...validForm, username: '' }],
   ['the password is empty', { ...validForm, password: '' }],
   ['Confirm Password is empty', { ...validForm, confirmPassword: '' }],
+  ['the security answer is empty', { ...validForm, securityAnswer: '' }],
   ['every field is empty', {}],
 ])('when %s, shows "Please fill out all fields" without contacting the server', async (_, form) => {
   const fetchMock = mockFetchResponse(201, {})

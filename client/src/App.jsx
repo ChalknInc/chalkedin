@@ -12,10 +12,12 @@ import AppLayout from './components/AppLayout.jsx'
 
 const endpoints = [
   { name: 'Health', method: 'GET', path: '/api/health' },
-  { name: 'Sign up', method: 'POST', path: '/api/auth/register', body: ['username', 'password', 'role'] },
+  { name: 'Sign up', method: 'POST', path: '/api/auth/register', body: ['username', 'password', 'role', 'security_answer'] },
   { name: 'Log in', method: 'POST', path: '/api/auth/login', body: ['username', 'password'] },
   { name: 'Current user', method: 'GET', path: '/api/auth/me' },
   { name: 'Log out', method: 'POST', path: '/api/auth/logout' },
+  { name: 'Get security question', method: 'GET', path: '/api/auth/security-question' },
+  { name: 'Reset password', method: 'POST', path: '/api/auth/reset-password', body: ['username', 'security_answer', 'new_password'] },
   { name: 'Activate teacher', method: 'POST', path: '/api/teachers/activate', body: ['key'] },
   { name: 'Create teacher code', method: 'POST', path: '/api/teachers/codes' },
   { name: 'Get profile', method: 'GET', path: '/api/auth/profile' },
