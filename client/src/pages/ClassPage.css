@@ -145,6 +145,10 @@
     gap: 20px;
     overflow-x: auto;
     overflow-y: hidden;
+    /* Room inside the scroll box for a tab's focus ring, which would otherwise be clipped;
+       the negative margins keep the tabs where they were. */
+    margin: -4px -4px 0;
+    padding: 4px 4px 6px;
   }
 
   .class-page-tab {

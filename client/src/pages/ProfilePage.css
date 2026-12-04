@@ -187,9 +187,20 @@
   color: var(--ink);
 }
 
+.profile-page-button[type='submit']:disabled {
+  color: var(--board);
+  opacity: 1;
+}
+
 .edit-profile-field input,
 .edit-profile-field textarea {
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-field);
+}
+
+/* The rule above outranks the theme's input:focus, so restore the bright edge on focus. */
+.edit-profile-field input:focus,
+.edit-profile-field textarea:focus {
+  border-color: var(--ink);
 }
 
 .profile-page-joined {
