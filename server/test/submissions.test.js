@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { randomUsername, startServer, cookieFrom, pool } = require('./helpers');
+const { randomUsername, startServer, cookieFrom, makeTeacher, pool } = require('./helpers');
 
 const server = startServer();
 let baseUrl;
@@ -45,9 +45,9 @@ async function registerAndLogin(role) {
   const res = await fetch(`${baseUrl}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password: 'testpass123', role }),
+    body: JSON.stringify({ username, password: 'Testpass123!', role, security_answer: 'spider-man' }),
   });
-  return { username, cookie: cookieFrom(res) };
+  return { username, cookie: role === 'teacher' ? await makeTeacher(baseUrl, username) : cookieFrom(res) };
 }
 
 // A teacher with one class, one enrolled student and one 100-point assignment
@@ -70,6 +70,8 @@ async function submitAndGetId(ctx, text) {
   return data.submissions[0].id;
 }
 
+// [GenAI Use] Prompt: "Write tests based on my previous testing guidelines. Test boundary cases on both sides for these functions, and edge cases like empty text, missing scores and nulls. Here are the function names: submitAssignment and gradeSubmission."
+// [GenAI Use] LLM Response Start
 test('a student submits, the teacher grades, and the student sees the grade', async () => {
   const ctx = await setUpClass();
   const submit = await api('PUT', `${ctx.base}/submission`, ctx.student.cookie, { text: 'My essay' });
@@ -151,3 +153,5 @@ test('a student cannot see the submissions list', async () => {
   const res = await api('GET', `${ctx.base}/submissions`, ctx.student.cookie);
   assert.equal(res.status, 403);
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: The first tests were too weak: some only checked the status code, so they would pass even if the text or grade was saved wrong (false negatives). I asked for checks on the saved results, while keeping them off implementation details so they don't become brittle.

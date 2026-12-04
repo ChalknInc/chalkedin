@@ -1,0 +1,67 @@
+/* Wireframe styling to match the Assignments tab. Also styles FeedbackForm. */
+.feedback-tab label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+
+.feedback-tab input,
+.feedback-tab textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.feedback-tab-new {
+  margin-bottom: 16px;
+}
+
+.feedback-form {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: #fafafa;
+}
+
+.feedback-form h3 {
+  margin-top: 0;
+}
+
+.feedback-form-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* The same box as an assignment card. */
+.feedback-post {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.feedback-tab-error {
+  color: #a00;
+}
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: posts and the form drawn with chalk hairlines. */
+.feedback-form {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--tint);
+}
+
+.feedback-post {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.feedback-tab-error {
+  color: var(--accent);
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */

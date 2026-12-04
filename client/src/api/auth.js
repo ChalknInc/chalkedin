@@ -11,6 +11,14 @@ export async function getCurrentUser() {
   return data.user
 }
 
+// Logs the current user out. Throws if the server didn't accept the request.
+export async function logout() {
+  const res = await fetch('/api/auth/logout', { method: 'POST' })
+  if (!res.ok) {
+    throw new Error('Could not log out. Please try again.')
+  }
+}
+
 // Gets the logged-in user's profile ({ id, username, role, display_name, ... }),
 // or null if no one is logged in.
 export async function getMyProfile() {
@@ -52,4 +60,16 @@ export async function updateMyProfile(fields) {
     body: JSON.stringify(fields),
   })
   await readJson(res, 'Could not save your profile')
+}
+
+// Resets a forgotten password, using the answer to the security question chosen at sign up.
+// Doesn't log in: the user logs in with the new password afterwards. Throws the server's
+// message, e.g. "Username or security answer is incorrect" or the password rules.
+export async function resetPassword(username, securityAnswer, newPassword) {
+  const res = await fetch('/api/auth/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, security_answer: securityAnswer, new_password: newPassword }),
+  })
+  await readJson(res, 'Could not reset your password')
 }

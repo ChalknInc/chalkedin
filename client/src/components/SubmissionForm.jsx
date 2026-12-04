@@ -34,12 +34,19 @@ function SubmissionForm({ classId, assignment, submission }) {
   }
 
   if (isGraded) {
+    const feedback = submission.feedback?.trim()
     return (
       <div className="submission-form">
         <p className="submission-form-status">
           Graded: {Number(submission.score)} / {assignment.points_possible}
         </p>
         <p className="submission-form-text">{submission.text}</p>
+        {feedback && (
+          <div className="submission-form-feedback">
+            <p className="submission-form-feedback-label">Teacher feedback</p>
+            <p className="submission-form-text">{feedback}</p>
+          </div>
+        )}
       </div>
     )
   }

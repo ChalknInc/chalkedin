@@ -1,3 +1,5 @@
+// [GenAI Use] Prompt: "Lets pivot to working on the posting assignments to the class and students feature." and "We will separate the announcement table, add an optional title for announcements so the creator can add notes or context to the assignment. Edit/Delete options should be kept, but deleting assignments with submissions are refused."
+// [GenAI Use] LLM Response Start
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { useTestApp, pool } = require('./helpers');
@@ -175,3 +177,5 @@ test('an overdue assignment can be edited when its due date is sent unchanged', 
   const otherPastDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
   assert.equal((await send('PUT', path, teacher.cookie, { due_date: otherPastDate })).status, 400);
 });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I read through each test to make sure it checks a real rule for this feature, including the failing cases (401, 403, 404, 409), and ran them against my local database before committing. Using the format of this set of tests, later test files for students, the to-do list, class search and the gradebook reuse this same setup and pattern (useTestApp with send, registerAndLogin and createClassWith), so I treated them as basic code and did not mark them separately.

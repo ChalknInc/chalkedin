@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { getCurrentUser } from '../api/auth.js'
 import { getTaughtClasses } from '../api/classes.js'
 import ActivateTeacherForm from '../components/ActivateTeacherForm.jsx'
@@ -8,7 +7,7 @@ import TaughtClassesTable from '../components/TaughtClassesTable.jsx'
 import './TeacherDashboard.css'
 
 // For local testing only: set to true to see the activated teacher view without an activation key.
-const FORCE_ACTIVE_FOR_TESTING = true
+const FORCE_ACTIVE_FOR_TESTING = false
 
 // Dashboard for teacher accounts.
 // New teachers start inactive until they enter an activation key.
@@ -91,16 +90,6 @@ function TeacherDashboard() {
 
   return (
     <div className="teacher-dashboard">
-      <header className="teacher-dashboard-header">
-        <strong>{user.username}</strong>
-        <div className="teacher-dashboard-header-right">
-          <span className="teacher-dashboard-status">
-            {isActive ? 'Teacher' : 'Inactive teacher'}
-          </span>
-          <Link className="teacher-dashboard-link" to="/profile">My profile</Link>
-        </div>
-      </header>
-
       <main className="teacher-dashboard-main">
         <h1>Teacher Dashboard</h1>
 

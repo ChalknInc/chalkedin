@@ -11,6 +11,12 @@ db/       SQL schema
 scripts/  Project setup script
 ```
 
+## Architecture
+
+![Component diagram of ChalkedIn](docs/diagrams/components.svg)
+
+Component diagram (run-time view). The React web client calls the Express API server over HTTP with JSON and the login cookie (a JWT), and the server reads and writes the MySQL database. Made with the [SE Book UML Editor](https://tobiasduerschmid.github.io/SEBook/tools/uml-editor.html); the source is `docs/diagrams/components.archuml`.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (includes npm; check with `node -v`)
@@ -46,7 +52,17 @@ scripts/  Project setup script
 
    Each developer has their own local database. `db/schema.sql` is the source of truth for the tables.
 
-   To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123`.
+   If your database was made before teacher codes were added, run the `create table teacher_codes` statement from `db/schema.sql` once to add it, then add the `teacher_active` column and keep your existing teachers active:
+   ```bash
+   mysql -u root chalkedin -e "alter table users add column teacher_active boolean not null default false after role; update users set teacher_active = true where role = 'teacher'"
+   ```
+
+   If your database was made before security questions were added, run this once to add the `security_answer_hash` column. Existing accounts never chose an answer, so it sets every one of them to `spider-man`:
+   ```bash
+   mysql -u root chalkedin < db/add-security-answer.sql
+   ```
+
+   To add dummy users, run `mysql -u root chalkedin < db/seed.sql`. Log in as a teacher with `ms_rivera` or a student with `alex_kim`; every dummy password is `password123` and every security answer is `spider-man`.
 
 4. If your MySQL `root` user has a password, set it in `DATABASE_URL` in `server/.env`: `mysql://root:PASSWORD@127.0.0.1:3306/chalkedin`. Do not commit `.env`.
 
@@ -69,16 +85,23 @@ To try the backend directly, open http://localhost:5173/api-tester. The page has
 | Method | Route         | Description                                    |
 | ------ | ------------- | ---------------------------------------------- |
 | GET    | `/api/health` | Returns server status and database connection status |
-| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"? }`. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters |
+| POST   | `/api/auth/register` | Creates an account and logs in. Body: `{ "username", "password", "role"?, "security_answer" }`. `security_answer` answers "Who is your childhood favorite superhero?" (required, up to 100 characters; capitals don't matter). Teachers start inactive (`teacher_active: false`) and can't use teacher routes until they use a teacher code. Username 3-30 letters, numbers, underscores, dots or hyphens (no spaces); password at least 8 characters with at least one capital letter, one number and one special character, and no spaces |
 | POST   | `/api/auth/login`    | Logs in. Body: `{ "username", "password" }` |
-| GET    | `/api/auth/me`       | Returns the logged-in user, or 401 if not logged in |
+| GET    | `/api/auth/me`       | Returns the logged-in user with `role` and `teacher_active`, or 401 if not logged in |
 | POST   | `/api/auth/logout`   | Logs out (clears the login cookie) |
-| POST   | `/api/classes`       | Teacher only. Creates a class and returns it with a join code. Body: `{ "name" }` |
+| GET    | `/api/auth/security-question` | Returns `{ question }`, the security question to show on the sign up and forgot password pages |
+| POST   | `/api/auth/reset-password` | Resets a forgotten password. Body: `{ "username", "security_answer", "new_password" }`. Capitals in the answer don't matter. 401 if the username or answer is wrong (same error for both), 400 if a field is missing or the new password is too weak. Doesn't log in |
+| POST   | `/api/teachers/activate` | Activates the logged-in teacher with a one-time code. Body: `{ "key" }`. Codes expire 24 hours after they are made. 403 for students, 404 if the code is invalid, used or expired, 409 if already active |
+| POST   | `/api/teachers/codes` | Active teachers only. Creates a one-time teacher code and returns `{ code }`. 403 if not an active teacher |
+| POST   | `/api/classes`       | Active teachers only. Creates a class and returns it with a join code. Body: `{ "name" }`, up to 100 characters |
 | GET    | `/api/classes`       | Gets the classes the user teaches |
 | GET    | `/api/classes/enrolled` | Gets the classes the user is enrolled in |
 | GET    | `/api/classes/todo`  | Students only. Gets every assignment in the student's classes, soonest due first (no due date last), each with a `status`: `graded`, `submitted`, `missing` (past due, not turned in) or `to_do` |
 | POST   | `/api/classes/join`  | Students only. Joins a class with its join code. Body: `{ "join_code" }`. 404 if no class has that code, 409 if already in it |
 | GET    | `/api/classes/:classId` | Members only. Gets a class, its teacher and the user's role in it |
+| PUT    | `/api/classes/:classId` | Role restricted to class teacher. Renames the class. Body: `{ "name" }`, up to 100 characters. 409 if you already have a class with that name |
+| DELETE | `/api/classes/:classId` | Role restricted to class teacher. Deletes the class. 409 if it still has students or content |
+| DELETE | `/api/classes/:classId/enrollment` | Role restricted to class students. Leaves the class |
 | POST   | `/api/classes/:classId/students` | Role restricted to class teacher. Adds a student. Body: `{ "username" }`. 404 if no student has that username, 409 if they're already in the class |
 | GET    | `/api/classes/:classId/students` | Role restricted to class teacher. Gets the class's students |
 | GET    | `/api/classes/:classId/students/search?q=` | Role restricted to class teacher. Searches students by username or display name. `q` is required, up to 100 characters |
@@ -134,3 +157,17 @@ npm test
 ```
 
 These use Vitest and React Testing Library. They fake the server's responses, so they don't need the database or `npm run dev`. `npm test` reruns them whenever you save a file; use `npm test -- --run` to run them once.
+
+End-to-end tests run from the repo root and live in `e2e/`. They use Playwright: a real browser clicks through the app, which talks to the real server and your local database. Before the first run, download the browser once:
+
+```bash
+npx playwright install chromium
+```
+
+Then, with MySQL running and the dummy users from `db/seed.sql` loaded:
+
+```bash
+npm run test:e2e
+```
+
+This starts the server and the client, or uses them if `npm run dev` is already running. The tests make their own classes as the dummy teacher `ms_rivera` and delete everything they create afterwards.

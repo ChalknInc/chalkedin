@@ -3,14 +3,20 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { getClass } from '../api/classes.js'
 import StudentsTab from '../components/StudentsTab.jsx'
 import AssignmentsTab from '../components/AssignmentsTab.jsx'
+import StudyGroupsTab from '../components/StudyGroupsTab.jsx'
+import AnnouncementsTab from '../components/AnnouncementsTab.jsx'
+import FeedbackTab from '../components/FeedbackTab.jsx'
+import GradesTab from '../components/GradesTab.jsx'
 import './ClassPage.css'
 
-// The tabs on a class page. Students don't see the Students tab.
+// The tabs on a class page. Students don't see the Students tab, and teachers don't see the Grades tab.
 const TABS = [
   { id: 'students', label: 'Students', teacherOnly: true },
   { id: 'assignments', label: 'Assignments' },
+  { id: 'grades', label: 'Grades', studentOnly: true },
   { id: 'announcements', label: 'Announcements' },
   { id: 'feedback', label: 'Feedback' },
+  { id: 'study-groups', label: 'Study groups' },
 ]
 
 // One page per class, at /classes/:classId. The open tab is kept in the address
@@ -71,20 +77,18 @@ function ClassPage() {
   }
 
   const isTeacher = role === 'teacher'
-  const tabs = TABS.filter((tab) => isTeacher || !tab.teacherOnly)
+  const tabs = TABS.filter((tab) => (isTeacher ? !tab.studentOnly : !tab.teacherOnly))
   const requestedTab = searchParams.get('tab')
   const activeTab = tabs.some((tab) => tab.id === requestedTab) ? requestedTab : tabs[0].id
 
   return (
     <div className="class-page">
-      <header className="class-page-header">
-        <Link to={isTeacher ? '/teacher-dashboard' : '/dashboard'}>&larr; Dashboard</Link>
-        <span>{isTeacher ? 'Teacher' : 'Student'}</span>
-      </header>
-
       <main className="class-page-main">
         <h1>{course.name}</h1>
-        <p className="class-page-teacher">Taught by {course.teacher_display_name || course.teacher_username}</p>
+        <p className="class-page-teacher">
+          Taught by{' '}
+          <Link to={`/profile/${course.teacher_id}`}>{course.teacher_display_name || course.teacher_username}</Link>
+        </p>
 
         <nav className="class-page-tabs" role="tablist">
           {tabs.map((tab) => (
@@ -104,8 +108,10 @@ function ClassPage() {
         <section className="class-page-panel" role="tabpanel">
           {activeTab === 'students' && <StudentsTab classId={classId} />}
           {activeTab === 'assignments' && <AssignmentsTab classId={classId} isTeacher={isTeacher} />}
-          {activeTab === 'announcements' && <p className="class-page-placeholder">Announcements are coming soon.</p>}
-          {activeTab === 'feedback' && <p className="class-page-placeholder">The feedback board is coming soon.</p>}
+          {activeTab === 'grades' && <GradesTab classId={classId} />}
+          {activeTab === 'study-groups' && <StudyGroupsTab classId={classId} isTeacher={isTeacher} />}
+          {activeTab === 'announcements' && <AnnouncementsTab classId={classId} isTeacher={isTeacher} />}
+          {activeTab === 'feedback' && <FeedbackTab classId={classId} isTeacher={isTeacher} />}
         </section>
       </main>
     </div>

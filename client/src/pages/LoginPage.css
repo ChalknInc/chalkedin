@@ -1,0 +1,88 @@
+/* [GenAI Use] Prompt: "Add some CSS to match the style of the student dashboard"
+[GenAI Use] LLM Response Start */
+/* Wireframe layout to match the student dashboard: gray boxes and borders only. */
+.login-page {
+  font-family: system-ui, sans-serif;
+  color: #222;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.login-page h1 {
+  margin-top: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ccc;
+}
+
+.login-page [role='alert'],
+.login-page [role='status'] {
+  border: 1px solid #999;
+  padding: 12px;
+  background: #fafafa;
+}
+
+.login-page .form-field {
+  margin-bottom: 12px;
+}
+
+.login-page label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.login-page input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.login-page button {
+  margin-right: 8px;
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Just some styling to make the login page nicer looking */
+
+/* The link to the forgot password page, under the Login button. */
+.login-page .forgot-password {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: a narrow chalk-written sign-in column. */
+.login-page {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  padding-top: 56px;
+}
+
+.login-page h1 {
+  padding-bottom: 12px;
+  border-bottom: none;
+  background: var(--chalk-rule) left bottom / 1200px 6px repeat-x;
+}
+
+.login-page [role='alert'] {
+  border: 1px solid rgba(242, 123, 107, 0.5);
+  background: rgba(242, 123, 107, 0.07);
+}
+
+.login-page input {
+  padding: 8px 10px;
+}
+
+.login-page button {
+  margin-top: 4px;
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */
+
+/* The "Your password was reset" message, in the slate theme's green instead of the error red. */
+.login-page [role='status'] {
+  border: 1px solid rgba(181, 216, 168, 0.5);
+  background: rgba(181, 216, 168, 0.07);
+}

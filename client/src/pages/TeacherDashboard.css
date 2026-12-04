@@ -4,33 +4,6 @@
   color: #222;
 }
 
-.teacher-dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 24px;
-  border-bottom: 1px solid #999;
-  background: #f0f0f0;
-}
-
-.teacher-dashboard-header-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.teacher-dashboard-link {
-  color: #222;
-  font-size: 14px;
-}
-
-.teacher-dashboard-status {
-  padding: 2px 10px;
-  border: 1px solid #999;
-  background: #fff;
-  font-size: 13px;
-}
-
 .teacher-dashboard-main {
   max-width: 960px;
   margin: 0 auto;
@@ -78,3 +51,55 @@
   padding: 12px;
   background: #fafafa;
 }
+
+/* [GenAI Use] Prompt: "Design a custom style for ChalkedIn based on the idea of whiteboards, chalk and the famous Japanese chalk commercial, and give me 5 options to choose from. I like the black slate one: make 5 more versions based on it and drop the others. I like version 1 — apply that CSS/design to our existing frontend."
+[GenAI Use] LLM Response Start */
+/* Refined slate: a chalk rule under the title, outlined chalk buttons. */
+.teacher-dashboard {
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+
+.teacher-dashboard-main h1 {
+  margin-top: 8px;
+  padding-bottom: 12px;
+  border-bottom: none;
+  background: var(--chalk-rule) left bottom / 1200px 6px repeat-x;
+}
+
+.teacher-dashboard-section h2 {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.teacher-dashboard-section-header {
+  gap: 12px;
+}
+
+.teacher-dashboard-button {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgba(244, 243, 239, 0.45);
+}
+
+.teacher-dashboard-placeholder {
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+}
+
+.teacher-dashboard-loading {
+  color: var(--muted);
+}
+
+.teacher-dashboard-error {
+  border: 1px solid rgba(242, 123, 107, 0.5);
+  background: rgba(242, 123, 107, 0.07);
+}
+
+@media (max-width: 640px) {
+  .teacher-dashboard-main {
+    padding: 16px;
+  }
+}
+/* [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I picked the style myself from two rounds of options: black slate over green board and whiteboard, then the refined slate version over 4 other slate variants, because it was the cleanest and kept text readable. I checked that the pages keep their layout and behaviour and that text is readable on the dark board. */
