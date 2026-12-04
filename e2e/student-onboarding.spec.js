@@ -146,16 +146,13 @@ test('a new student signs up, sets up their profile, joins a class, submits an a
     await expectNoErrors(page, pageErrors)
   })
 
-  await test.step('open the grades page from the Assignments tab', async () => {
-    // The Assignments tab has no grades link yet, so the test fails here until one is added.
-    const gradesLink = page.getByRole('tabpanel').getByRole('link', { name: /grades/i })
-    await expect(gradesLink).toBeVisible()
-    await gradesLink.click()
+  await test.step('open the Grades tab', async () => {
+    await page.getByRole('tab', { name: 'Grades' }).click()
 
-    await expect(page).toHaveURL(new RegExp(`/classes/${course.id}/grades$`))
-    await expect(page.getByRole('heading', { name: 'My Grades' })).toBeVisible()
-    await expect(page.getByText(`Class: ${course.name}`)).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`/classes/${course.id}\\?tab=grades$`))
+    await expect(page.getByRole('tab', { name: 'Grades' })).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByRole('row', { name: new RegExp(ASSIGNMENT_TITLE) })).toContainText('Not graded yet')
+    await expect(page.getByText('Average grade: No graded assignments yet')).toBeVisible()
     await expectNoErrors(page, pageErrors)
   })
 })
