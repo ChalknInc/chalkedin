@@ -14,6 +14,15 @@ for (const folder of ['.', 'server', 'client']) {
   execSync('npm install', { cwd: path.join(root, folder), stdio: 'inherit' });
 }
 
+// [GenAI Use] Prompt: "Add to the script the steps to fully adopt e2e testing requirements."
+// [GenAI Use] LLM Response Start
+// The browser the end-to-end tests (npm run test:e2e) use. It's saved in your user
+// folder, not the repo, so it only downloads once per computer.
+console.log('\nInstalling the Playwright browser for end-to-end tests...');
+execSync('npx playwright install chromium', { cwd: root, stdio: 'inherit' });
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I wanted teammates to get the end-to-end test browser without an extra step, so setup downloads it once per computer. I ran npm run setup and then the e2e test to check it works.
+
 const envFile = path.join(root, 'server', '.env');
 const envExample = path.join(root, 'server', '.env.example');
 
