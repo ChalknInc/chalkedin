@@ -1,36 +1,43 @@
-/* Wireframe layout: gray boxes and borders only, matching the dashboards. */
+/* Slate theme, matching the dashboards: chalk-colored text on the board, a chalk rule under
+   the title, and the shared table style from theme.css (chalk lines between rows, no boxes). */
 .todo-page {
-  font-family: system-ui, sans-serif;
-  color: #222;
+  font-family: var(--font-ui);
+  color: var(--ink);
   max-width: 960px;
   margin: 0 auto;
   padding: 24px;
 }
 
 .todo-page h1 {
-  margin-top: 0;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #ccc;
+  margin-top: 8px;
+  padding-bottom: 12px;
+  background: var(--chalk-rule) left bottom / 1200px 6px repeat-x;
 }
 
-.todo-page-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.todo-page-table th,
-.todo-page-table td {
-  border: 1px solid #ccc;
-  padding: 8px;
-  text-align: left;
-}
-
-.todo-page-table th {
-  background: #f0f0f0;
+/* The empty and status messages: plain chalk text, a little larger so they stand out. */
+.todo-page > p {
+  color: var(--ink);
+  font-size: 16px;
 }
 
 .todo-page-error {
-  border: 1px solid #999;
+  border: 1px solid rgba(242, 123, 107, 0.5);
   padding: 12px;
-  background: #fafafa;
+  background: rgba(242, 123, 107, 0.07);
+}
+
+/* The tag next to an overdue assignment's title, in coral chalk. */
+.todo-page-missing {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  color: var(--accent);
+  font-size: 0.85em;
+}
+
+@media (max-width: 640px) {
+  .todo-page {
+    padding: 16px;
+  }
 }

@@ -7,6 +7,9 @@ import './TodoListPage.css'
 // How often the list is fetched again, so assignments a teacher adds show up on their own.
 const REFRESH_MS = 30_000
 
+// Statuses that still need the student's work. Submitted and graded assignments leave the list.
+const OPEN_STATUSES = new Set(['to_do', 'missing'])
+
 // Formats a due date from the server, e.g. "Dec 5, 2026, 11:59 PM".
 function formatDue(value) {
   return new Date(value).toLocaleString(undefined, {
@@ -30,7 +33,8 @@ function byDueDate(a, b) {
   return new Date(a.due_date) - new Date(b.due_date)
 }
 
-// Shows a student every assignment from all their classes, earliest due first.
+// Shows a student every assignment from all their classes that they still need to turn in,
+// earliest due first.
 // The list is fetched again every refreshMs milliseconds while the page is open.
 function TodoListPage({ refreshMs = REFRESH_MS }) {
   const [assignments, setAssignments] = useState([])
@@ -48,7 +52,7 @@ function TodoListPage({ refreshMs = REFRESH_MS }) {
       try {
         const todo = await getTodo()
         if (ignore) return
-        setAssignments([...todo].sort(byDueDate))
+        setAssignments(todo.filter((assignment) => OPEN_STATUSES.has(assignment.status)).sort(byDueDate))
         setStatus('ready')
       } catch (err) {
         if (ignore || !isFirstLoad) return
@@ -99,7 +103,7 @@ function TodoListPage({ refreshMs = REFRESH_MS }) {
 
       {status === 'error' && <p className="todo-page-error">{error}</p>}
 
-      {status === 'ready' && assignments.length === 0 && <p>You have no assignments. Nothing to do!</p>}
+      {status === 'ready' && assignments.length === 0 && <p>You're all caught up. Nothing to do!</p>}
 
       {status === 'ready' && assignments.length > 0 && (
         <table className="todo-page-table">
@@ -115,6 +119,7 @@ function TodoListPage({ refreshMs = REFRESH_MS }) {
               <tr key={assignment.id}>
                 <td>
                   <Link to={assignmentPath(assignment)}>{assignment.title}</Link>
+                  {assignment.status === 'missing' && <span className="todo-page-missing">Missing</span>}
                 </td>
                 <td>{assignment.class_name}</td>
                 <td>{assignment.due_date ? formatDue(assignment.due_date) : 'No due date'}</td>
